@@ -47,6 +47,10 @@ h2 {
   font-size: clamp(2.25rem, 5.5vw, 4.5rem);
 }
 
+p {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
   text-underline-offset: 0.2em;

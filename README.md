@@ -68,5 +68,5 @@ Add it to `features/projects/projects.ts`, with two pictures of its homepage in 
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved. Quoted posts and pictured websites belong to
-their owners.
+© 2026 Chris Savoia, all rights reserved. Quoted posts, pictured websites and credited
+photographs belong to their owners.
