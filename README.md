@@ -1,0 +1,22 @@
+# Chris Savoia
+
+My personal website, and an example of how I like code to be written. If you are an agent or a person
+about to work on one of my projects, start here.
+
+## How I like to code
+
+- **A mistake becomes a rule.** When something goes wrong twice, add a lint rule or a test whose message
+  says how to fix it. Written instructions get missed. A failing check doesn't.
+- **No comments.** A good name, a type or a test says it better and can't go stale. The one exception is
+  a link to an outside bug the code works around.
+- **Test what a visitor does.** A few broad, fast tests in a real browser beat a pile of unit tests.
+- **Use the platform.** HTML and CSS come first, then strict TypeScript when a page needs it. A
+  dependency has to earn its place.
+- **Keep what changes together in one place.** Each feature gets its own folder, with its page, styles
+  and test, and never imports from another feature.
+- **Small pull requests.** One change each, checked the same way on every machine.
+
+## License
+
+The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
+© 2026 Chris Savoia, all rights reserved.
