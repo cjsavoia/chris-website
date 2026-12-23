@@ -1,6 +1,8 @@
 {
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "chris-website",
   "compatibility_date": "2026-12-17",
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "./public", "not_found_handling": "404-page" },
+  "preview_urls": true,
   "previews": {}
 }
