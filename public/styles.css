@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  padding: 2rem;
+  color: #4af626;
+  background: #0c0c0c;
+  font: 1.25rem / 1.6 ui-monospace, Menlo, Consolas, monospace;
+}
+
+h1,
+p {
+  margin: 0 0 1lh;
+  font: inherit;
+}
+
+h1::before {
+  content: "> ";
+}
+
+.cursor::after {
+  content: "█";
+  margin-left: 1ch;
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor::after {
+    animation: none;
+  }
+}
