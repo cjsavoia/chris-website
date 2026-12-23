@@ -9,9 +9,10 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
+    "build": "node build.ts",
     "dev": "wrangler dev",
     "fix": "oxlint --fix && biome check --write",
-    "lint": "oxlint && biome check --error-on-warnings && html-validate public && tsc && knip",
+    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate dist && tsc && knip",
     "test": "playwright test",
     "check": "npm run lint && npm test"
   },
@@ -23,9 +24,11 @@
     "@types/node": "22.20.8",
     "html-validate": "11.30.0",
     "knip": "6.58.0",
+    "marked": "18.4.4",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2",
-    "wrangler": "4.177.0"
+    "wrangler": "4.177.0",
+    "yaml": "2.9.1"
   }
 }

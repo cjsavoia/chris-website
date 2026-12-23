@@ -1,0 +1,30 @@
+.intro {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(2rem, 9vh, 7rem) var(--gutter) clamp(3rem, 8vw, 7rem);
+}
+
+.intro h1 {
+  margin-left: -0.05em;
+  font-size: clamp(5rem, 16.4vw, 22rem);
+  font-weight: 700;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+}
+
+.intro p {
+  margin: 0;
+}
+
+.intro-line {
+  max-width: 24ch;
+  margin-top: 1rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.intro-links {
+  display: flex;
+  gap: 1.5rem;
+}

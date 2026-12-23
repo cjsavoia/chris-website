@@ -1,0 +1,51 @@
+.projects {
+  padding: 0 var(--gutter) clamp(4rem, 10vw, 9rem);
+}
+
+.projects ul {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 3vw, 3rem);
+  margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects a {
+  text-decoration: none;
+}
+
+.projects img {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.projects h3 {
+  margin: 1.125rem 0 0;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.projects a:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+}
+
+.projects p {
+  margin: 0.25rem 0 0;
+  color: var(--quiet);
+}
+
+@media (min-width: 48rem) {
+  .projects ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .projects li:first-child {
+    grid-column: 1 / -1;
+  }
+}

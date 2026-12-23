@@ -1,0 +1,19 @@
+.message {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: 3rem var(--gutter);
+}
+
+.message h1 {
+  font-size: clamp(3.5rem, 12vw, 10rem);
+  letter-spacing: -0.055em;
+}
+
+.message p {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+}

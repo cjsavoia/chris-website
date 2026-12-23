@@ -33,9 +33,40 @@ npm run dev
 | `npm test`      | The browser tests                                |
 | `npm run check` | Both, exactly as GitHub runs them                |
 
+| Folder      | What goes there                                                           |
+| ----------- | ------------------------------------------------------------------------- |
+| `features/` | One folder per feature: its markup, styles, images and test               |
+| `pages/`    | One file per page, which puts features together. The build finds them all |
+| `shared/`   | What two or more features use                                             |
+| `public/`   | Files served as they are                                                  |
+| `lint/`     | The lint rules no tool had ready                                          |
+
 Merging to `main` publishes the site through Cloudflare Workers.
+
+### Add an AI note
+
+Add a file to `features/ai-notes/entries/`, named with its date, such as `2026-12-23-short-name.md`. The
+newest shows first. `note` is what I think of it, and the text below the lines is the original. Both are
+optional.
+
+```text
+---
+title: Skills For Real Engineers
+author: Matt Pocock
+link: https://github.com/mattpocock/skills
+note: Why this helps me.
+---
+
+The text of the original.
+```
+
+### Add a project
+
+Add it to `features/projects/projects.ts`, with two pictures of its homepage in `features/projects/images/`,
+1600 and 800 pixels wide.
 
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved.
+© 2026 Chris Savoia, all rights reserved. Quoted posts and pictured websites belong to
+their owners.

@@ -1,12 +1,13 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const missingPage = '/no-such-page';
-const publicFiles = readdirSync('public', { recursive: true, encoding: 'utf8' });
-const pages = publicFiles
-  .filter((file) => file.endsWith('.html') && file !== '404.html')
-  .map((file) => `/${file.replace(/(index)?\.html$/, '')}`);
+const pages = globSync('pages/*.ts')
+  .map((file) => `/${basename(file, '.ts')}`)
+  .filter((path) => path !== '/404')
+  .map((path) => path.replace(/^\/index$/, '/'));
 const screenWidths = [320, 390, 768, 1024, 1440, 1920];
 
 for (const path of [...pages, missingPage]) {
@@ -19,13 +20,17 @@ for (const path of [...pages, missingPage]) {
     });
     await page.goto(path);
     const files = await page
-      .locator('link[href^="/"], a[href^="/"], [src^="/"]')
+      .locator('[href], [src], [srcset]')
       .evaluateAll((elements) =>
-        elements.map(
-          (element) => element.getAttribute('href') ?? element.getAttribute('src') ?? '',
-        ),
+        elements
+          .flatMap((element) => [
+            element.getAttribute('href') ?? '',
+            element.getAttribute('src') ?? '',
+            ...(element.getAttribute('srcset') ?? '').split(/ \d+w,? ?/),
+          ])
+          .filter((address) => address.startsWith('/')),
       );
-    expect(files).toContain('/styles.css');
+    expect(files).toContain('/site.css');
     for (const file of files) {
       await expect(await request.get(file), file).toBeOK();
     }
@@ -58,12 +63,6 @@ for (const path of [...pages, missingPage]) {
   });
 }
 
-test('the homepage says hello', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveTitle('Chris Savoia');
-  await expect(page.getByRole('main')).toHaveText(/Hello World\s+Peace,\s+-Chris/);
-});
-
 test('an unknown address leads back to the homepage', async ({ page }) => {
   const response = await page.goto(missingPage);
   expect(response?.status()).toBe(404);
@@ -71,8 +70,8 @@ test('an unknown address leads back to the homepage', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('pages and styles carry no code comments', () => {
-  for (const file of publicFiles.filter((name) => /\.(html|css)$/.test(name))) {
-    expect(readFileSync(`public/${file}`, 'utf8'), file).not.toMatch(/<!--|\/\*/);
+test('styles carry no code comments', () => {
+  for (const file of globSync('{shared,features/*}/*.css')) {
+    expect(readFileSync(file, 'utf8'), file).not.toContain('/*');
   }
 });
