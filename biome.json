@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "html": { "experimentalFullSupportEnabled": true, "formatter": { "enabled": true } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": { "noExcessiveCognitiveComplexity": "error" },
+      "correctness": { "noPlaywrightMissingAwait": "error" },
+      "style": {
+        "noExcessiveLinesPerFile": { "level": "error", "options": { "maxLines": 200 } },
+        "noNonNullAssertion": "error",
+        "useBlockStatements": "error",
+        "useErrorCause": "error"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noImportCycles": "error",
+        "noPlaywrightWaitForTimeout": "error",
+        "noShadow": "error",
+        "useAwait": "error"
+      }
+    }
+  }
+}

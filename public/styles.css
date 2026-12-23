@@ -3,7 +3,11 @@ body {
   padding: 2rem;
   color: #4af626;
   background: #0c0c0c;
-  font: 1.25rem / 1.6 ui-monospace, Menlo, Consolas, monospace;
+  font:
+    1.25rem / 1.6 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
 }
 
 h1,
@@ -32,4 +36,8 @@ h1::before {
   .cursor::after {
     animation: none;
   }
+}
+
+a {
+  color: inherit;
 }

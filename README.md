@@ -8,13 +8,32 @@ about to work on one of my projects, start here.
 - **A mistake becomes a rule.** When something goes wrong twice, add a lint rule or a test whose message
   says how to fix it. Written instructions get missed. A failing check doesn't.
 - **No comments.** A good name, a type or a test says it better and can't go stale. The one exception is
-  a link to an outside bug the code works around.
+  a link to an outside bug the code works around. [The lint rule](lint/no-comments.ts) enforces it.
 - **Test what a visitor does.** A few broad, fast tests in a real browser beat a pile of unit tests.
 - **Use the platform.** HTML and CSS come first, then strict TypeScript when a page needs it. A
   dependency has to earn its place.
 - **Keep what changes together in one place.** Each feature gets its own folder, with its page, styles
   and test, and never imports from another feature.
 - **Small pull requests.** One change each, checked the same way on every machine.
+
+## Work on it
+
+You need Node 22.
+
+```sh
+npm ci
+npx playwright install chromium webkit
+npm run dev
+```
+
+| Command         | What it does                                     |
+| --------------- | ------------------------------------------------ |
+| `npm run fix`   | Fixes what the linters can, and removes comments |
+| `npm run lint`  | Lint, formatting, HTML, types and unused code    |
+| `npm test`      | The browser tests                                |
+| `npm run check` | Both, exactly as GitHub runs them                |
+
+Merging to `main` publishes the site through Cloudflare Workers.
 
 ## License
 
