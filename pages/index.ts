@@ -6,7 +6,7 @@ import type { Page } from '../shared/page.ts';
 export const page: Page = {
   title: 'Chris Savoia',
   description:
-    'The personal site of Chris Savoia, a techie and space enthusiast into robotics, travel and food.',
+    'Robots. Space. Food. Chris Savoia is a builder, tinkerer and traveler, always learning how things work.',
   scripts: ['steel'],
   main: html`${intro}${about}`,
 };
