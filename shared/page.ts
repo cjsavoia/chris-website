@@ -14,14 +14,13 @@ export const renderPage = ({ title, description, main, scripts = [] }: Page): st
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="light">
     <title>${title}</title>
     <meta name="description" content="${description}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="preload" href="/fonts/saira-expanded.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/site.css">${scripts.map(
       (name) => html`
     <script type="module" src="/scripts/${name}.js"></script>`,
@@ -29,23 +28,23 @@ export const renderPage = ({ title, description, main, scripts = [] }: Page): st
   </head>
   <body>
     <header class="site-header">
-      <a href="/">Chris Savoia</a>
       <nav aria-label="Main">
-        <a href="/#work" data-theme="robots">Work</a>
-        <a href="/#websites" data-theme="websites">Websites</a>
-        <a href="/notes" data-theme="ai">Notes</a>
-        <a href="/#space" data-theme="space">Space</a>
+        <a href="/">Home</a>
+        <a href="/#about">About</a>
+        <a href="/#family">Family</a>
+        <a href="/notes">Notes</a>
         <a href="/contact">Contact</a>
       </nav>
     </header>
     <main>${main}</main>
-    <footer class="site-footer">
-      <p>© 2026 Chris Savoia</p>
+    <footer class="site-footer night">
       <nav aria-label="Elsewhere">
-        <a href="${github}">GitHub</a>
+        <a href="/contact">Contact</a>
         <a href="${linkedin}">LinkedIn</a>
+        <a href="${github}">GitHub</a>
         <a href="${sourceCode}">How this site is built</a>
       </nav>
+      <p class="caption">© 2026 Chris Savoia</p>
     </footer>
   </body>
 </html>

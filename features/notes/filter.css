@@ -1,8 +1,8 @@
 .notes-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 2rem 0;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
   padding: 0;
   border: 0;
 }
@@ -12,26 +12,31 @@
 }
 
 .notes-filter legend {
-  margin-bottom: 0.5rem;
-  color: var(--quiet);
+  padding: 0;
 }
 
 .notes-filter label {
-  padding: 0.375rem 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: 2rem;
+  position: relative;
+  padding-block: 0.5rem;
+  color: var(--soft);
   cursor: pointer;
 }
 
+.notes-filter label:hover {
+  color: var(--press);
+}
+
 .notes-filter label:has(:checked) {
-  color: var(--page);
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--press);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.35em;
 }
 
 .notes-filter label:has(:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--press);
+  outline-offset: 2px;
 }
 
 .notes-filter input {

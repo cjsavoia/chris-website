@@ -1,15 +1,16 @@
+import { about } from '../features/about/view.ts';
+import { family } from '../features/family/view.ts';
 import { intro } from '../features/intro/view.ts';
 import { latestNotes } from '../features/notes/view.ts';
-import { projectList } from '../features/projects/view.ts';
-import { space } from '../features/space/view.ts';
-import { work } from '../features/work/view.ts';
+import { robots } from '../features/robots/view.ts';
+import { tubeWelding } from '../features/tube-welding/view.ts';
 import { html } from '../shared/html.ts';
 import type { Page } from '../shared/page.ts';
 
 export const page: Page = {
-  title: 'Chris Savoia, Global Head of UR+ Ecosystem',
+  title: 'Chris Savoia',
   description:
-    'Chris Savoia runs the UR+ ecosystem at Universal Robots, the collaborative robot company.',
-  scripts: ['steel'],
-  main: html`${intro}${work}${projectList}${latestNotes}${space}`,
+    'Robots, lasers and the people behind the websites: the personal site of Chris Savoia.',
+  scripts: ['steel', 'robots', 'tube-welding'],
+  main: html`${intro}${robots}${tubeWelding}${about}${latestNotes}${family}`,
 };

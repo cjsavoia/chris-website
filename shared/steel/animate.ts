@@ -1,86 +1,80 @@
-import { drawLettering } from './lettering.ts';
+import { isStill } from '../light/stage.ts';
+import { drawEngraving, type Engraving } from './engraving.ts';
 import type { Point, Steel } from './steel.ts';
 
-const writingTime = 2600;
+const engravingTime = 7500;
 const restAfter = 14_000;
 const sharpest = 2;
 
-export const animate = (
-  plate: HTMLElement,
-  heading: HTMLElement,
-  canvas: HTMLCanvasElement,
-  steel: Steel,
-) => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const dark = matchMedia('(prefers-color-scheme: dark)');
-  let started = performance.now();
+export const animate = (plate: HTMLElement, canvas: HTMLCanvasElement, steel: Steel): void => {
+  const started = performance.now();
   let awakeUntil = started + restAfter;
   let visible = true;
   let frame = 0;
-  let light: Point = { x: 0.25, y: 0.5 };
-  let aim: Point = { x: 0.7, y: 0.5 };
-  let last: Point | undefined;
-  let next: Point | undefined;
+  let light: Point = { x: 0.1, y: 0.5 };
+  let aim: Point = { x: 0.62, y: 0.5 };
+  let finger: Point | undefined;
+  let nextFinger: Point | undefined;
+  let spot: ReturnType<Engraving['spotAt']>;
+  let engraving: Engraving | undefined;
 
   const show = (now: number): void => {
-    light = { x: light.x + (aim.x - light.x) * 0.05, y: light.y + (aim.y - light.y) * 0.05 };
+    light = isStill.matches
+      ? { x: 0.62, y: 0.5 }
+      : { x: light.x + (aim.x - light.x) * 0.04, y: light.y + (aim.y - light.y) * 0.04 };
+    const progress = isStill.matches ? 1 : Math.min((now - started) / engravingTime, 1);
+    const nextSpot = engraving?.spotAt(progress);
     steel.draw({
-      progress: still.matches ? 1 : Math.min(Math.max(now - started, 0) / writingTime, 1),
-      seconds: (now - started) / 1000,
-      light: still.matches ? { x: 0.62, y: 0.5 } : light,
-      dim: dark.matches ? 0.82 : 1,
-      stroke: last && next ? { from: last, to: next } : undefined,
+      progress,
+      light,
+      finger: finger && nextFinger ? { from: finger, to: nextFinger } : undefined,
+      beam: nextSpot && { from: spot?.stroke === nextSpot.stroke ? spot : nextSpot, to: nextSpot },
     });
-    last = next ?? last;
-    next = undefined;
+    spot = nextSpot;
+    finger = nextFinger ?? finger;
+    nextFinger = undefined;
   };
 
   const loop = (now: number): void => {
-    show(now);
+    show(Math.max(now, started));
     frame = visible && now < awakeUntil ? requestAnimationFrame(loop) : 0;
   };
 
   const wake = (): void => {
     awakeUntil = performance.now() + restAfter;
-    if (still.matches) {
+    if (isStill.matches) {
       show(performance.now());
     } else if (frame === 0) {
       frame = requestAnimationFrame(loop);
     }
   };
 
-  const engrave = (): void => {
-    steel.engrave(drawLettering(heading, plate, Math.min(devicePixelRatio, sharpest)));
-    wake();
-  };
-
   plate.addEventListener('pointermove', (event) => {
-    if (still.matches) {
+    if (isStill.matches) {
       return;
     }
     const area = canvas.getBoundingClientRect();
-    next = {
+    nextFinger = {
       x: (event.clientX - area.left) / area.width,
       y: 1 - (event.clientY - area.top) / area.height,
     };
-    aim = next;
+    aim = nextFinger;
     wake();
   });
   for (const ending of ['pointerleave', 'pointerup', 'pointercancel']) {
     plate.addEventListener(ending, () => {
-      last = undefined;
+      finger = undefined;
     });
   }
   addEventListener(
     'scroll',
     () => {
-      aim = { x: aim.x, y: 0.5 + Math.min(scrollY / innerHeight, 1) * 0.8 };
+      aim = { x: aim.x, y: 0.5 + Math.min(scrollY / innerHeight, 1) * 0.9 };
       wake();
     },
     { passive: true },
   );
-  dark.addEventListener('change', wake);
-  still.addEventListener('change', wake);
+  isStill.addEventListener('change', wake);
   canvas.addEventListener('webglcontextlost', () => {
     plate.classList.remove('is-drawn');
   });
@@ -95,10 +89,11 @@ export const animate = (
   new ResizeObserver(() => {
     if (plate.clientWidth !== width) {
       width = plate.clientWidth;
-      engrave();
+      const scale = Math.min(devicePixelRatio, sharpest);
+      engraving = drawEngraving(plate, scale);
+      steel.engrave(engraving, scale);
+      wake();
     }
   }).observe(plate);
-
-  started = performance.now();
   plate.classList.add('is-drawn');
 };

@@ -1,5 +1,4 @@
 import { type Html, html } from '../../shared/html.ts';
-import { steelTitle } from '../../shared/steel/view.ts';
 import { type Entry, entries, type Find, type Thought } from './entries.ts';
 import { topics } from './topics.ts';
 
@@ -25,17 +24,16 @@ const originalReader = (link: string, original: Html): Html => html`
 
 const findBody = ({ title, author, link, note, excerpt, original }: Find): Html => html`
       <h2><a href="${link}">${title}</a></h2>
-      <p class="notes-source">${author}, ${siteName(link)}</p>${noteLine(note)}${
+      <p class="notes-source caption">${author}, ${siteName(link)}</p>${noteLine(note)}${
         excerpt
           ? html`<blockquote class="notes-excerpt" cite="${link}"><p>${excerpt}</p></blockquote>`
           : ''
       }${original ? originalReader(link, original) : ''}`;
 
 const noteItem = (entry: Entry): Html => {
-  const { name, theme } = topics[entry.topic];
   return html`
-    <li id="${entry.id}" data-topic="${entry.topic}" data-theme="${theme}">
-      <p class="notes-meta"><span class="notes-topic">${name}</span> <a href="#${entry.id}">${dateOf(entry)}</a></p>
+    <li id="${entry.id}" data-topic="${entry.topic}">
+      <p class="notes-meta caption"><span class="notes-topic">${topics[entry.topic]}</span> <a href="#${entry.id}">${dateOf(entry)}</a></p>
       <div class="notes-body">${'thought' in entry ? thoughtBody(entry) : findBody(entry)}</div>
     </li>`;
 };
@@ -49,11 +47,11 @@ const usedTopics = Object.entries(topics).filter(([topic]) =>
 
 export const notes: Html = html`<div class="notes">
   <header class="notes-opening">
-    ${steelTitle('Field', 'notes')}
+    <h1>Field notes</h1>
     <p>Short thoughts, links and excerpts.</p>
     <fieldset class="notes-filter" hidden>
-      <legend>Topic</legend>
-      ${choice('', 'All')}${usedTopics.map(([topic, { name }]) => choice(topic, name))}
+      <legend class="caption">Topic</legend>
+      ${choice('', 'All')}${usedTopics.map(([topic, name]) => choice(topic, name))}
     </fieldset>
   </header>
   <ol class="notes-list">${entries.map(noteItem)}
@@ -61,16 +59,15 @@ export const notes: Html = html`<div class="notes">
 </div>`;
 
 const latestItem = (entry: Entry): Html => {
-  const { name, theme } = topics[entry.topic];
   const body =
     'thought' in entry
       ? thoughtBody(entry)
-      : html`<h3><a href="${entry.link}">${entry.title}</a></h3><p class="notes-source">${entry.author}</p>${noteLine(entry.note)}`;
+      : html`<h3><a href="${entry.link}">${entry.title}</a></h3><p class="notes-source caption">${entry.author}</p>${noteLine(entry.note)}`;
   return html`
-    <li data-theme="${theme}"><p class="notes-topic">${name}</p>${body}</li>`;
+    <li><p class="notes-topic caption">${topics[entry.topic]}</p>${body}</li>`;
 };
 
-export const latestNotes: Html = html`<section class="latest-notes" id="notes" data-theme="ai" aria-labelledby="notes-title">
+export const latestNotes: Html = html`<section class="latest-notes night" id="notes" aria-labelledby="notes-title">
   <div>
     <h2 id="notes-title">Field notes</h2>
     <p>Short thoughts, links and excerpts.</p>
