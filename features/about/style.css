@@ -1,0 +1,55 @@
+.about {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.about figcaption {
+  padding: 0.75rem var(--gutter) 0;
+}
+
+.about-words {
+  display: grid;
+  gap: 1.5rem;
+  align-content: center;
+  padding: 0 var(--gutter) var(--spacing-far);
+}
+
+.about-lead {
+  max-width: 24em;
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+}
+
+.about dl {
+  display: grid;
+  gap: 1.125rem;
+  margin: 0.5rem 0;
+}
+
+.about dt {
+  font-weight: 560;
+}
+
+.about dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+.about-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .about {
+    grid-template-columns: 5fr 7fr;
+    gap: 6vw;
+  }
+
+  .about-words {
+    padding-block: var(--spacing-far);
+    padding-left: 0;
+  }
+}

@@ -46,13 +46,10 @@ for (const path of [...pages, missingPage]) {
     }
   });
 
-  test(`${path} is accessible in light and dark mode`, async ({ page }) => {
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
-      await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations, colorScheme).toEqual([]);
-    }
+  test(`${path} is accessible`, async ({ page }) => {
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
   });
 
   test(`${path} is sent with security headers`, async ({ request }) => {

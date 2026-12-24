@@ -8,7 +8,7 @@ export default defineConfig({
   testMatch: '{features,shared}/**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: onGitHub,
-  use: { baseURL },
+  use: { baseURL, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'chrome', use: devices['Desktop Chrome'] },
     { name: 'safari', use: devices['Desktop Safari'] },

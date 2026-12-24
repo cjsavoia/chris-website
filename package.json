@@ -12,25 +12,26 @@
     "build": "node build.ts",
     "dev": "wrangler dev",
     "fix": "oxlint --fix && biome check --write",
-    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate dist && tsc && knip",
+    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate dist && tsc && knip && designmd lint DESIGN.md",
     "test": "playwright test",
     "check": "npm run lint && npm test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.12",
+    "@google/design.md": "0.5.0",
     "@oxlint/plugins": "1.99.0",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
+    "@types/three": "0.188.0",
     "esbuild": "0.28.2",
     "html-validate": "11.30.0",
     "knip": "6.58.0",
     "maplibre-gl": "6.23.1",
-    "marked": "18.4.4",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
+    "three": "0.188.0",
     "typescript": "7.1.2",
-    "wrangler": "4.177.0",
-    "yaml": "2.9.1"
+    "wrangler": "4.177.0"
   }
 }
