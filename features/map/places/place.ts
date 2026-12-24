@@ -15,6 +15,7 @@ export type Place = {
   readonly name: string;
   readonly kind: Kind;
   readonly at: Coordinates;
+  readonly city?: string;
   readonly site?: WebAddress;
   readonly book?: WebAddress;
   readonly rating?: 1 | 2 | 3 | 4 | 5;

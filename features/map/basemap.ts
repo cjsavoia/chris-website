@@ -4,10 +4,11 @@ type Style = Exclude<MapOptions['style'], string | undefined>;
 type Layer = Style['layers'][number];
 
 export const color = (name: string): string =>
-  getComputedStyle(document.documentElement).getPropertyValue(`--map-${name}`);
+  getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 
 export const font = ['Noto Sans Regular'];
 
+const streetLevel = 4;
 const source = 'openmaptiles';
 const byZoom = (...stops: [zoom: number, value: number][]): ExpressionSpecification => [
   'interpolate',
@@ -21,10 +22,17 @@ const fill = (id: string, name: string, opacity = 1): Layer => ({
   type: 'fill',
   source,
   'source-layer': id,
+  minzoom: streetLevel,
   paint: { 'fill-color': color(name), 'fill-opacity': opacity },
 });
 
-const road = (id: string, classes: string[], minzoom: number, width: number): Layer => ({
+const road = (
+  id: string,
+  classes: string[],
+  name: string,
+  minzoom: number,
+  width: number,
+): Layer => ({
   id,
   type: 'line',
   source,
@@ -32,7 +40,7 @@ const road = (id: string, classes: string[], minzoom: number, width: number): La
   minzoom,
   filter: ['match', ['get', 'class'], classes, true, false],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
-  paint: { 'line-color': color('road'), 'line-width': byZoom([minzoom, 0.4], [18, width]) },
+  paint: { 'line-color': color(name), 'line-width': byZoom([minzoom, 0.4], [18, width]) },
 });
 
 const placeNames = (id: string, classes: string[], minzoom: number, maxzoom: number): Layer => ({
@@ -50,8 +58,8 @@ const placeNames = (id: string, classes: string[], minzoom: number, maxzoom: num
     'text-max-width': 8,
   },
   paint: {
-    'text-color': color('label'),
-    'text-halo-color': color('land'),
+    'text-color': color('color-night-soft'),
+    'text-halo-color': color('color-night'),
     'text-halo-width': 1.5,
   },
 });
@@ -69,8 +77,8 @@ const streetNames: Layer = {
     'text-size': 11,
   },
   paint: {
-    'text-color': color('label'),
-    'text-halo-color': color('land'),
+    'text-color': color('color-night-soft'),
+    'text-halo-color': color('color-night'),
     'text-halo-width': 1.5,
   },
 };
@@ -82,7 +90,7 @@ const buildings: Layer = {
   'source-layer': 'building',
   minzoom: 13,
   paint: {
-    'fill-extrusion-color': color('building'),
+    'fill-extrusion-color': color('map-building'),
     'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
     'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
     'fill-extrusion-opacity': 0.85,
@@ -95,34 +103,34 @@ const borders: Layer = {
   type: 'line',
   source,
   'source-layer': 'boundary',
+  minzoom: streetLevel,
   filter: ['==', ['get', 'admin_level'], 2],
-  paint: { 'line-color': color('road'), 'line-width': 0.8 },
+  paint: { 'line-color': color('map-street'), 'line-width': 0.8 },
 };
 
 export const basemap = (): Style => ({
   version: 8,
   projection: { type: 'globe' },
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-  light: { anchor: 'viewport', color: color('light'), intensity: 0.35 },
-  sky: {
-    'sky-color': color('space'),
-    'horizon-color': color('glow'),
-    'fog-color': color('land'),
-    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.8, 6, 0],
-  },
+  light: { anchor: 'viewport', color: color('color-night-text'), intensity: 0.4 },
   sources: { [source]: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
   layers: [
-    { id: 'land', type: 'background', paint: { 'background-color': color('land') } },
-    fill('park', 'park', 0.6),
-    fill('water', 'water'),
+    {
+      id: 'land',
+      type: 'background',
+      minzoom: streetLevel,
+      paint: { 'background-color': color('color-night') },
+    },
+    fill('park', 'map-park'),
+    fill('water', 'map-water'),
     borders,
-    road('streets', ['minor', 'service', 'tertiary'], 12, 14),
-    road('main-roads', ['primary', 'secondary', 'trunk'], 8, 20),
-    road('motorways', ['motorway'], 5, 24),
+    road('streets', ['minor', 'service', 'tertiary'], 'map-street', 12, 14),
+    road('main-roads', ['primary', 'secondary', 'trunk'], 'map-road', 8, 14),
+    road('motorways', ['motorway'], 'map-road', 5, 16),
     buildings,
     streetNames,
-    placeNames('countries', ['country'], 1, 5),
-    placeNames('cities', ['city'], 4, 12),
+    placeNames('countries', ['country'], 4, 6),
+    placeNames('cities', ['city'], 5, 12),
     placeNames('towns', ['town', 'village', 'suburb'], 10, 16),
   ],
 });

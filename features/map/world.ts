@@ -1,74 +1,118 @@
-import {
-  type CenterZoomBearing,
-  type GeoJSONSource,
-  LngLatBounds,
-  Map as MapView,
-  NavigationControl,
-  setWorkerUrl,
-} from 'maplibre-gl';
+import { LngLatBounds, Map as MapView, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { basemap } from './basemap.ts';
+import type { Position } from './globe/sphere.ts';
+import { globeLayer } from './globe-layer.ts';
 import { type PlaceItem, placeItems } from './listing.ts';
-import {
-  drawPlaces,
-  flightData,
-  flightsSource,
-  followClicks,
-  placeData,
-  placesSource,
-} from './markers.ts';
+import { drawPlaces, lightUp, placesUnder, showPlaces } from './markers.ts';
 
 type World = {
   readonly show: (places: readonly PlaceItem[]) => void;
   readonly visit: (place: PlaceItem) => void;
+  readonly leave: () => void;
 };
 
-const wholeWorld = { center: [-55, 42], zoom: 1.9 } satisfies CenterZoomBearing;
-const widestFrame = 120;
-const darkMode = matchMedia('(prefers-color-scheme: dark)');
+const home: Position = [-71.0589, 42.3601];
+const overview: Position = [-48, 34];
+const farSide: Position = [150, 10];
+const turnPerSecond = 0.9;
+const widestFrame = 100;
+const globeShare = 1.12;
+const headerSpace = 72;
+const closest = 12;
 
-export const drawMap = (container: HTMLElement): World => {
+const zoomToFit = (container: HTMLElement, latitude: number): number => {
+  const size = Math.min(container.clientWidth, container.clientHeight - headerSpace) * globeShare;
+  return Math.log2((size * Math.PI * Math.cos((latitude * Math.PI) / 180)) / 512);
+};
+
+export const drawMap = (container: HTMLElement, open: (place: PlaceItem) => void): World => {
   setWorkerUrl('/scripts/maplibre-gl-worker.mjs');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   let shown: readonly PlaceItem[] = placeItems;
+  let atRest = false;
   const map = new MapView({
     container,
     style: basemap(),
-    center: [-150, 30],
-    zoom: 0.8,
-    attributionControl: { compact: true },
+    center: farSide,
+    zoom: zoomToFit(container, farSide[1]),
+    pixelRatio: Math.min(devicePixelRatio, 2),
+    attributionControl: { compact: false },
   });
-  map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
-  map.on('style.load', () => drawPlaces(map, shown));
-  followClicks(map);
-  darkMode.addEventListener('change', () => map.setStyle(basemap(), { diff: false }));
+  map.setPadding({ top: headerSpace });
+  const globe = globeLayer(
+    map,
+    home,
+    still,
+    shown.map(({ at }) => at),
+  );
+  map.on('style.load', () => {
+    map.addLayer(globe.layer);
+    drawPlaces(map, shown);
+  });
 
+  const move = { pitch: 0, bearing: 0, duration: 2600 };
+  const showWorld = () => {
+    atRest = true;
+    map.flyTo({ ...move, center: overview, zoom: zoomToFit(container, overview[1]) });
+  };
   const frame = (places: readonly PlaceItem[]) => {
+    atRest = false;
     const bounds = new LngLatBounds();
     for (const { at } of places) {
       bounds.extend(at);
     }
-    if (bounds.getEast() - bounds.getWest() > widestFrame) {
-      map.flyTo({ ...wholeWorld, pitch: 0, bearing: 0, duration: 2500 });
-    } else if (!bounds.isEmpty()) {
-      map.fitBounds(bounds, { padding: 64, maxZoom: 14, pitch: 0, bearing: 0, duration: 2500 });
+    if (bounds.isEmpty() || bounds.getEast() - bounds.getWest() > widestFrame) {
+      showWorld();
+    } else {
+      map.fitBounds(bounds, { ...move, padding: 72, maxZoom: closest });
     }
   };
 
-  map.once('load', () => {
-    if (!location.hash) {
-      frame(shown);
+  map.on('click', ({ point }) => {
+    const [first, ...others] = placesUnder(map, point);
+    if (first && (others.length === 0 || map.getZoom() >= closest)) {
+      open(first);
+    } else if (first) {
+      frame([first, ...others]);
     }
   });
+  for (const touch of ['mousedown', 'touchstart', 'wheel'] as const) {
+    map.on(touch, () => {
+      atRest = false;
+    });
+  }
+
+  let last = performance.now();
+  const animate = (now: number) => {
+    const seconds = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (!still.matches && map.getZoom() < 6.5) {
+      if (atRest && !map.isMoving()) {
+        const { lng, lat } = map.getCenter();
+        map.jumpTo({ center: [lng + seconds * turnPerSecond, lat] });
+      }
+      map.triggerRepaint();
+    }
+    requestAnimationFrame(animate);
+  };
+  requestAnimationFrame(animate);
 
   return {
     show: (places) => {
       shown = places;
-      void map.getSource<GeoJSONSource>(placesSource)?.setData(placeData(places));
-      void map.getSource<GeoJSONSource>(flightsSource)?.setData(flightData(places));
+      showPlaces(map, places);
+      globe.show(places.map(({ at }) => at));
       frame(places);
     },
-    visit: ({ at }) => {
-      map.flyTo({ center: at, zoom: 14.5, pitch: 60, bearing: -20, duration: 3500 });
+    visit: ({ id, at }) => {
+      atRest = false;
+      lightUp(map, id);
+      map.flyTo({ center: at, zoom: 14, pitch: 58, bearing: -20, duration: 4200, curve: 1.5 });
+    },
+    leave: () => {
+      lightUp(map, '');
+      frame(shown);
     },
   };
 };

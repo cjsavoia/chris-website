@@ -68,12 +68,24 @@ Add it to `features/projects/projects.ts`, with two pictures of its homepage in 
 ### Add a place to the map
 
 Add it to its region's file in `features/map/places/`. In Google Maps, right-click the place to copy the two
-numbers for `at`. A `site` brings in that website's share picture. `book`, `rating` from 1 to 5, and `note`
-are optional too.
+numbers for `at`. Only `name`, `kind` and `at` are required. The more stars it has, the brighter it shines on
+the globe. A `site` brings in that website's share picture, and `book` takes a link from Resy, OpenTable or
+any other booking page.
 
 ```ts
-{ name: 'Lake Bled', kind: 'travel', at: [46.3636, 14.09381], note: 'What I think of it.' }
+{
+  name: 'Name of the restaurant',
+  kind: 'eat',
+  at: [42.36008, -71.05888],
+  city: 'Boston',
+  rating: 5,
+  note: 'What I think of it.',
+  site: 'https://example.com',
+  book: 'https://resy.com/cities/boston-ma/venues/example',
+}
 ```
+
+The globe's two pictures are NASA's Blue Marble and Black Marble, turned into brightness only.
 
 ## License
 

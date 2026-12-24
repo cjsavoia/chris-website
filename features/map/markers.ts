@@ -1,120 +1,119 @@
-import type { ExpressionSpecification, GeoJSONSource, LngLat, Map as MapView } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  GeoJSONSource,
+  Map as MapView,
+  PointLike,
+} from 'maplibre-gl';
 import { color, font } from './basemap.ts';
-import { shortestFlight } from './flights.ts';
 import { type PlaceItem, placeItems } from './listing.ts';
 
 type Features = Exclude<Parameters<GeoJSONSource['setData']>[0], string>;
 
-export const placesSource = 'places';
-const dots = 'place-dots';
-const groups = 'place-groups';
-const isGroup: ExpressionSpecification = ['has', 'point_count'];
+const source = 'places';
+const lights = 'place-lights';
+const chosen = ['chosen-glow', 'chosen'] as const;
+const fingertip = 18;
 
-export const placeData = (places: readonly PlaceItem[]): Features => ({
+const placeData = (places: readonly PlaceItem[]): Features => ({
   type: 'FeatureCollection',
-  features: places.map(({ id, kind, at }) => ({
+  features: places.map(({ id, name, rating, at }) => ({
     type: 'Feature',
-    properties: { id, kind },
+    properties: { id, name, rating },
     geometry: { type: 'Point', coordinates: at },
   })),
 });
 
-const home = placeItems.find(({ id }) => id === 'boston');
+const isPlace = (id: string): ExpressionSpecification => ['==', ['get', 'id'], id];
 
-export const flightData = (places: readonly PlaceItem[]): Features => ({
-  type: 'FeatureCollection',
-  features: places
-    .filter((place) => home && place !== home)
-    .map(({ at }) => ({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'LineString', coordinates: shortestFlight(home?.at ?? at, at) },
-    })),
-});
+const brighter = (dimmest: number, perStar: number): ExpressionSpecification => [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  1,
+  ['+', dimmest, ['*', perStar, ['get', 'rating']]],
+  6,
+  ['*', 1.6, ['+', dimmest, ['*', perStar, ['get', 'rating']]]],
+  14,
+  ['*', 3, ['+', dimmest, ['*', perStar, ['get', 'rating']]]],
+];
 
-export const flightsSource = 'flights';
-
-const drawFlights = (map: MapView, places: readonly PlaceItem[]): void => {
-  map.addSource(flightsSource, { type: 'geojson', data: flightData(places) });
-  const line = { type: 'line', source: flightsSource, maxzoom: 9 } as const;
-  map.addLayer({
-    ...line,
-    id: 'flight-glow',
-    paint: { 'line-color': color('glow'), 'line-width': 5, 'line-blur': 5, 'line-opacity': 0.3 },
-  });
-  map.addLayer({
-    ...line,
-    id: 'flights',
-    paint: { 'line-color': color('accent'), 'line-width': 0.8, 'line-opacity': 0.7 },
-  });
-};
+const circle = { type: 'circle', source } as const;
 
 export const drawPlaces = (map: MapView, places: readonly PlaceItem[]): void => {
-  drawFlights(map, places);
-  map.addSource(placesSource, {
-    type: 'geojson',
-    data: placeData(places),
-    cluster: true,
-    clusterRadius: 36,
-    clusterMaxZoom: 12,
-  });
-  const ring = { 'circle-stroke-width': 2, 'circle-stroke-color': color('land') } as const;
+  map.addSource(source, { type: 'geojson', data: placeData(places) });
   map.addLayer({
-    id: groups,
-    type: 'circle',
-    source: placesSource,
-    filter: isGroup,
-    paint: { ...ring, 'circle-color': color('accent'), 'circle-radius': 15 },
-  });
-  map.addLayer({
-    id: 'place-counts',
-    type: 'symbol',
-    source: placesSource,
-    filter: isGroup,
-    layout: { 'text-field': ['get', 'point_count'], 'text-font': font, 'text-size': 13 },
-    paint: { 'text-color': color('land') },
-  });
-  map.addLayer({
-    id: dots,
-    type: 'circle',
-    source: placesSource,
-    filter: ['!', isGroup],
+    ...circle,
+    id: 'place-glow',
     paint: {
-      ...ring,
-      'circle-radius': 9,
-      'circle-color': [
-        'match',
-        ['get', 'kind'],
-        'work',
-        color('work'),
-        'company',
-        color('company'),
-        'travel',
-        color('travel'),
-        color('table'),
-      ],
+      'circle-color': color('color-beam'),
+      'circle-radius': brighter(6, 2.6),
+      'circle-blur': 1,
+      'circle-opacity': ['+', 0.3, ['*', 0.12, ['get', 'rating']]],
+    },
+  });
+  map.addLayer({
+    ...circle,
+    id: lights,
+    paint: { 'circle-color': color('color-night-text'), 'circle-radius': brighter(1.5, 0.35) },
+  });
+  map.addLayer({
+    ...circle,
+    id: chosen[0],
+    filter: isPlace(''),
+    paint: {
+      'circle-color': color('color-beam'),
+      'circle-radius': 40,
+      'circle-blur': 1,
+      'circle-opacity': 0.7,
+    },
+  });
+  map.addLayer({
+    ...circle,
+    id: chosen[1],
+    filter: isPlace(''),
+    paint: { 'circle-color': '#ffffff', 'circle-radius': 7 },
+  });
+  map.addLayer({
+    id: 'place-names',
+    type: 'symbol',
+    source,
+    minzoom: 3,
+    layout: {
+      'symbol-sort-key': ['-', ['get', 'rating']],
+      'text-field': ['concat', ['get', 'name'], '\n', ['slice', '★★★★★', 0, ['get', 'rating']]],
+      'text-font': font,
+      'text-size': 13,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.8],
+      'text-max-width': 11,
+    },
+    paint: {
+      'text-color': color('color-night-text'),
+      'text-halo-color': color('color-night'),
+      'text-halo-width': 1.5,
     },
   });
 };
 
-const openGroup = async (map: MapView, group: number, center: LngLat): Promise<void> => {
-  const zoom = await map.getSource<GeoJSONSource>(placesSource)?.getClusterExpansionZoom(group);
-  map.easeTo({ center, zoom: (zoom ?? map.getZoom()) + 0.5 });
+export const showPlaces = (map: MapView, places: readonly PlaceItem[]): void => {
+  void map.getSource<GeoJSONSource>(source)?.setData(placeData(places));
 };
 
-export const followClicks = (map: MapView): void => {
-  map.on('click', dots, ({ features }) => {
-    location.hash = String(features?.[0]?.properties.id);
-  });
-  map.on('click', groups, ({ features, lngLat }) => {
-    void openGroup(map, Number(features?.[0]?.properties.cluster_id), lngLat);
-  });
-  for (const layer of [dots, groups]) {
-    map.on('mouseenter', layer, () => {
-      map.getCanvas().style.cursor = 'pointer';
-    });
-    map.on('mouseleave', layer, () => {
-      map.getCanvas().style.cursor = '';
-    });
+export const lightUp = (map: MapView, id: string): void => {
+  for (const layer of chosen) {
+    if (map.getLayer(layer)) {
+      map.setFilter(layer, isPlace(id));
+    }
   }
+};
+
+export const placesUnder = (map: MapView, { x, y }: { x: number; y: number }): PlaceItem[] => {
+  const area: [PointLike, PointLike] = [
+    [x - fingertip, y - fingertip],
+    [x + fingertip, y + fingertip],
+  ];
+  const found = new Set(
+    map.queryRenderedFeatures(area, { layers: [lights] }).map(({ properties }) => properties.id),
+  );
+  return placeItems.filter(({ id }) => found.has(id));
 };

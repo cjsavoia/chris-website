@@ -1,100 +1,40 @@
-@property --map-land {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #0b1016;
-}
-
-@property --map-water {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #16222e;
-}
-
-@property --map-park {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #111c22;
-}
-
-@property --map-road {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #34424f;
-}
-
-@property --map-building {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #7f8e9b;
-}
-
-@property --map-label {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #c3ced8;
-}
-
-@property --map-space {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #05080c;
-}
-
-@property --map-glow {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #8fd3ff;
-}
-
-@property --map-accent {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #9bdcff;
-}
-
-@property --map-table {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #5cc4ff;
-}
-
-@property --map-work {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffb454;
-}
-
-@property --map-company {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #b79cff;
-}
-
-@property --map-travel {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #e3e9ee;
-}
-
-@property --map-light {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffffff;
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/fonts/mona-sans.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
 }
 
 :root {
-  --map-light: light-dark(#ffffff, #dce5ec);
-  --map-land: light-dark(#eef2f5, #0b1016);
-  --map-water: light-dark(#bcdcf0, #16222e);
-  --map-park: light-dark(#dbe7e6, #111c22);
-  --map-road: light-dark(#a9b6c1, #34424f);
-  --map-building: light-dark(#c4ced6, #66747f);
-  --map-label: light-dark(#33424f, #c3ced8);
-  --map-space: light-dark(#dfe8ee, #05080c);
-  --map-glow: light-dark(#ffffff, #8fd3ff);
-  --map-accent: light-dark(#0b6fa8, #9bdcff);
-  --map-table: light-dark(#a3265f, #ff8fb8);
-  --map-work: light-dark(#b05c00, #ffb454);
-  --map-company: light-dark(#5a3bb0, #c3b0ff);
-  --map-travel: light-dark(#0b6fa8, #7fd3ff);
+  --color-night: #071019;
+  --color-night-text: #eaf3f8;
+  --color-night-soft: #9fb6c5;
+  --color-beam: #8fd2ff;
+  --color-steel: #a9bbc7;
+  --map-lamp: #ffb765;
+  --map-water: #0d2233;
+  --map-park: #0a1a22;
+  --map-street: #1d3547;
+  --map-road: #4f7f9f;
+  --map-building: #3c5262;
+  --map-line: #1c2f3d;
+  --map-unlit: #30475a;
+  --answer: 160ms ease-out;
+  --develop: 900ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+body:has(.map) {
+  --page: var(--color-night);
+  --ink: var(--color-night-text);
+  --quiet: var(--color-night-soft);
+  --accent: var(--color-beam);
+  --body: "Mona Sans", system-ui, sans-serif;
+  --display: "Mona Sans", system-ui, sans-serif;
+
+  position: relative;
+  color-scheme: dark;
+  color: var(--color-night-text);
+  background: var(--color-night);
+  font-family: var(--body);
 }
