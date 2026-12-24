@@ -6,8 +6,9 @@ import {
   getFloatContext,
   type Target,
 } from '../light/gl.ts';
+import { oxideRamp } from '../light/temper.ts';
 import type { Engraving } from './engraving.ts';
-import { heatShader, oxideRamp, steelShader } from './shaders.ts';
+import { heatShader, steelShader } from './shaders.ts';
 
 export type Point = { readonly x: number; readonly y: number };
 type Trace = { readonly from: Point; readonly to: Point } | undefined;

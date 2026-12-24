@@ -14,30 +14,6 @@
   padding: 0 var(--gutter) var(--spacing-far);
 }
 
-.about h2 {
-  font-size: var(--text-lead);
-}
-
-.about-lead {
-  max-width: 24em;
-  font-size: var(--text-lead);
-  font-weight: var(--font-weight-lead);
-  line-height: var(--leading-lead);
-  letter-spacing: var(--tracking-lead);
-}
-
-.about-loves {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: clamp(3.75rem, 9vw, var(--text-display));
-  font-stretch: 125%;
-  font-weight: var(--font-weight-headline);
-  line-height: 1.02;
-  letter-spacing: var(--tracking-headline-phone);
-}
-
 .about-links {
   display: flex;
   gap: 1.5rem;

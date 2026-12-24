@@ -1,0 +1,14 @@
+.pan {
+  background: var(--color-night);
+}
+
+.pan canvas {
+  display: block;
+  width: 100%;
+  height: min(100svh, 135vw);
+  touch-action: pan-y;
+}
+
+.pan canvas.is-unavailable {
+  display: none;
+}

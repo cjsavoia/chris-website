@@ -1,13 +1,4 @@
-import { oxideColor, thickestOxide } from '../light/temper.ts';
-
-const rampStep = 5;
-const rampSize = thickestOxide / rampStep + 1;
-
-export const oxideRamp = new Float32Array(
-  Array.from({ length: rampSize }, (_, index) =>
-    oxideColor(index * rampStep).map((part) => part ** 1.6),
-  ).flat(),
-);
+import { surface } from '../light/surface.ts';
 
 export const heatShader = `#version 300 es
 precision highp float;
@@ -48,7 +39,6 @@ precision highp float;
 uniform sampler2D heat;
 uniform sampler2D marks;
 uniform sampler2D recipe;
-uniform vec3 ramp[${rampSize}];
 uniform vec2 size;
 uniform vec2 light;
 uniform vec2 spot;
@@ -56,28 +46,7 @@ uniform float spotPower;
 uniform float progress;
 uniform float scale;
 out vec4 color;
-
-float hash(vec2 point) {
-  point = fract(point * vec2(123.34, 456.21));
-  point += dot(point, point + 45.32);
-  return fract(point.x * point.y);
-}
-
-float noise(vec2 point) {
-  vec2 cell = floor(point);
-  vec2 part = fract(point);
-  part = part * part * (3.0 - 2.0 * part);
-  float low = mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x);
-  float high = mix(hash(cell + vec2(0.0, 1.0)), hash(cell + 1.0), part.x);
-  return mix(low, high, part.y);
-}
-
-vec3 oxide(float nanometers) {
-  float place = clamp(nanometers / ${rampStep}.0, 0.0, ${rampSize - 1}.0);
-  int low = min(int(place), ${rampSize - 2});
-  return mix(ramp[low], ramp[low + 1], place - float(low));
-}
-
+${surface}
 vec3 surroundings(float height) {
   vec3 ground = mix(vec3(0.30, 0.38, 0.45), vec3(0.52, 0.60, 0.67), smoothstep(-0.9, -0.1, height));
   vec3 sky = mix(vec3(0.93, 0.96, 0.98), vec3(0.58, 0.72, 0.83), smoothstep(0.05, 0.8, height));
