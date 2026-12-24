@@ -1,0 +1,147 @@
+.notes {
+  padding: 8rem var(--gutter) var(--spacing-scene);
+}
+
+.notes-opening {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.notes-list,
+.latest-notes ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-list {
+  gap: var(--spacing-far);
+  margin-top: var(--spacing-far);
+}
+
+.notes-list > li {
+  display: grid;
+  gap: 1.25rem 5vw;
+  align-items: start;
+  scroll-margin-top: var(--spacing-apart);
+}
+
+.notes-list > li[hidden] {
+  display: none;
+}
+
+.notes-picture img {
+  width: auto;
+  max-width: 100%;
+  max-height: 26rem;
+}
+
+.notes-meta {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.notes-meta a {
+  text-decoration: none;
+}
+
+.notes-body h2,
+.latest-notes h3 {
+  font-size: var(--text-lead);
+  font-stretch: 100%;
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: var(--tracking-lead);
+}
+
+.notes-source {
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.notes-note {
+  max-width: var(--measure);
+  margin-top: 0.875rem;
+}
+
+.notes-excerpt {
+  max-width: 20em;
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-stretch: 125%;
+  font-weight: var(--font-weight-headline);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.notes-body .notes-excerpt {
+  margin-top: 1.75rem;
+}
+
+.notes-excerpt p {
+  text-wrap: inherit;
+}
+
+.notes-excerpt p::before {
+  content: "“";
+}
+
+.notes-excerpt p::after {
+  content: "”";
+}
+
+.notes-thought {
+  max-width: 24em;
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+}
+
+.notes-thought > p + p {
+  margin-top: 1em;
+}
+
+.notes-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+}
+
+.notes details {
+  margin-top: 1.25rem;
+}
+
+.notes summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.notes summary::marker {
+  color: var(--press);
+}
+
+.notes details blockquote {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--measure);
+  margin: 1.25rem 0 0;
+  color: var(--soft);
+}
+
+@media (min-width: 56rem) {
+  .notes-list {
+    gap: var(--spacing-scene);
+  }
+
+  .notes-list > li {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .notes-body {
+    grid-column: 2;
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "id": "0aac2322-fb4b-4e61-9f40-bd57daa4cef9",
+  "prevId": "7d1c5c18-3726-499e-bca2-457c46f5417f",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.website": {
+      "name": "website",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "made_for": {
+          "name": "made_for",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "website_name_unique": {
+          "name": "website_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "website_url_must_start_with_https": {
+          "name": "website_url_must_start_with_https",
+          "value": "\"website\".\"url\" ~ '^https://'"
+        },
+        "website_url_must_not_carry_a_tracking_code": {
+          "name": "website_url_must_not_carry_a_tracking_code",
+          "value": "\"website\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.link": {
+      "name": "link",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "author": {
+          "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "excerpt": {
+          "name": "excerpt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "original": {
+          "name": "original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "link_url_must_start_with_https": {
+          "name": "link_url_must_start_with_https",
+          "value": "\"link\".\"url\" ~ '^https://'"
+        },
+        "link_url_must_not_carry_a_tracking_code": {
+          "name": "link_url_must_not_carry_a_tracking_code",
+          "value": "\"link\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.note": {
+      "name": "note",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "added": {
+          "name": "added",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "topic": {
+          "name": "topic",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "words": {
+          "name": "words",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "note_topic_topic_id_fk": {
+          "name": "note_topic_topic_id_fk",
+          "tableFrom": "note",
+          "tableTo": "topic",
+          "columnsFrom": [
+            "topic"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "note_link_link_url_fk": {
+          "name": "note_link_link_url_fk",
+          "tableFrom": "note",
+          "tableTo": "link",
+          "columnsFrom": [
+            "link"
+          ],
+          "columnsTo": [
+            "url"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "note_link_unique": {
+          "name": "note_link_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "link"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "note_id_must_be_lowercase_words_and_dashes": {
+          "name": "note_id_must_be_lowercase_words_and_dashes",
+          "value": "\"note\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "note_must_have_words_or_a_link": {
+          "name": "note_must_have_words_or_a_link",
+          "value": "num_nonnulls(\"note\".\"words\", \"note\".\"link\") > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.note_vector": {
+      "name": "note_vector",
+      "schema": "",
+      "columns": {
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "measured": {
+          "name": "measured",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "direction": {
+          "name": "direction",
+          "type": "vector(384)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "note_vector_note_note_id_fk": {
+          "name": "note_vector_note_note_id_fk",
+          "tableFrom": "note_vector",
+          "tableTo": "note",
+          "columnsFrom": [
+            "note"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.topic": {
+      "name": "topic",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "topic_name_unique": {
+          "name": "topic_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.experience": {
+      "name": "experience",
+      "schema": "",
+      "columns": {
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization": {
+          "name": "organization",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "joined": {
+          "name": "joined",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "departed": {
+          "name": "departed",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "experience_must_have_a_year": {
+          "name": "experience_must_have_a_year",
+          "value": "num_nonnulls(\"experience\".\"joined\", \"experience\".\"departed\") > 0"
+        },
+        "experience_must_join_before_leaving": {
+          "name": "experience_must_join_before_leaving",
+          "value": "\"experience\".\"joined\" <= \"experience\".\"departed\""
+        },
+        "experience_link_must_start_with_https": {
+          "name": "experience_link_must_start_with_https",
+          "value": "\"experience\".\"link\" ~ '^https://'"
+        },
+        "experience_link_must_not_carry_a_tracking_code": {
+          "name": "experience_link_must_not_carry_a_tracking_code",
+          "value": "\"experience\".\"link\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {
+    "public.note_meaning": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "definition": "select \"note\".\"id\", concat_ws(E'\\n', \"link\".\"title\", \"link\".\"summary\", \"note\".\"words\") as \"text\" from \"note\" left join \"link\" on \"note\".\"link\" = \"link\".\"url\"",
+      "name": "note_meaning",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    }
+  },
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

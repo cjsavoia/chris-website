@@ -8,6 +8,20 @@
       "when": 1798083828014,
       "tag": "0000_work_and_websites",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798083916880,
+      "tag": "0001_enable_vectors",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798083917375,
+      "tag": "0002_notes",
+      "breakpoints": true
     }
   ]
 }
