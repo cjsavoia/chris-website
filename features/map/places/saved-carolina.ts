@@ -119,5 +119,13 @@ export const carolina: Region = {
       site: 'https://www.WickedWeedBrewing.com/',
       google: '18291326020745852774',
     },
+    {
+      name: "Carver's Maggie Valley Restaurant Since 1952",
+      kind: 'eat',
+      at: [35.51216, -83.07559],
+      country: 'United States',
+      address: '2804 Soco Rd',
+      google: '8721868318227409893',
+    },
   ],
 };

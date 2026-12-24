@@ -46,4 +46,4 @@ export const slug = (text: string): string =>
     .replace(/^-|-$/g, '');
 
 export const idOf = ({ name, city = '' }: Pick<Place, 'name' | 'city'>): string =>
-  slug(`${name} ${city}`);
+  slug(`${name} ${city}`).replace(/^(?=\d)/, 'place-');

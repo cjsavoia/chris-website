@@ -54,12 +54,7 @@ export const placeItem = (place: ListedPlace): Html => {
               : ''
           }
         </summary>
-        <div class="map-detail">${address ? html`\n          <p>${address}</p>` : ''}${
-          site
-            ? html`
-          <div class="map-picture"></div>`
-            : ''
-        }
+        <div class="map-detail">${address ? html`\n          <p>${address}</p>` : ''}
           <p class="map-sky"></p>
           <p class="map-links">${links}</p>
         </div>

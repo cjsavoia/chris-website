@@ -1,6 +1,4 @@
 .map-place {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 5rem;
   scroll-margin-top: var(--scroll-gap);
   border-top: 1px solid var(--map-line);
 }
@@ -9,7 +7,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.125rem 1rem;
+  align-content: start;
   align-items: start;
+  min-height: 4.875rem;
   padding: 0.875rem 0;
   list-style: none;
   cursor: pointer;

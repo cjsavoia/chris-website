@@ -13,15 +13,6 @@ export const paris: Region = {
       google: '17294830409925201984',
     },
     {
-      name: 'Omaha Beach',
-      kind: 'see',
-      at: [49.36968, -0.87108],
-      city: 'Saint-Laurent-sur-Mer',
-      country: 'France',
-      site: 'https://www.oti-omaha.fr/',
-      google: '7289995924752309650',
-    },
-    {
       name: 'Le Flash',
       kind: 'drink',
       at: [48.83206, 2.32761],
@@ -182,7 +173,7 @@ export const paris: Region = {
     },
     {
       name: 'LE BHV MARAIS',
-      kind: 'eat',
+      kind: 'shop',
       at: [48.85735, 2.3524],
       city: 'Paris',
       country: 'France',

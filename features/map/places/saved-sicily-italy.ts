@@ -88,6 +88,7 @@ export const sicilyItaly: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.daiquiri-taormina.com',
       google: '17254203469299748896',
+      openStreetMap: 'node/2414888616',
     },
     {
       name: 'Morgana Lounge Bar',
@@ -109,6 +110,7 @@ export const sicilyItaly: Region = {
       address: 'Via Bagnoli Croci 168',
       site: 'https://www.hotelaristontaormina.it/',
       google: '14311283987838909957',
+      openStreetMap: 'way/402628369',
     },
     {
       name: 'Pizzeria Villa Zuccaro',
@@ -125,6 +127,7 @@ export const sicilyItaly: Region = {
       name: 'Ristorante Pizzeria Tiramisù Taormina',
       kind: 'eat',
       at: [37.82584, 15.26938],
+      city: 'Chianchitta',
       country: 'Italy',
       address: 'Via Cappuccini',
       google: '16917073478754730878',
@@ -133,6 +136,7 @@ export const sicilyItaly: Region = {
       name: 'Milazzo Train Station',
       kind: 'travel',
       at: [38.19743, 15.25784],
+      city: 'Milazzo',
       country: 'Italy',
       address: '98057 Milazzo',
       google: '7659648384545008040',
@@ -141,6 +145,7 @@ export const sicilyItaly: Region = {
       name: 'Milazzo',
       kind: 'see',
       at: [38.21895, 15.24421],
+      city: 'Milazzo',
       country: 'Italy',
       address: '98057 Milazzo',
       google: '12291519518662179418',
@@ -154,6 +159,7 @@ export const sicilyItaly: Region = {
       address: 'Porto Levante',
       site: 'https://www.faraglione.com/',
       google: '17438916761792701196',
+      openStreetMap: 'way/301451703',
     },
     {
       name: 'Vulcano view point',
@@ -168,14 +174,17 @@ export const sicilyItaly: Region = {
       name: 'Monte Saraceno',
       kind: 'see',
       at: [38.38938, 14.96072],
+      city: 'Lipari',
       country: 'Italy',
       address: 'Località Piano di Vulcano',
       google: '17114061929613170292',
+      openStreetMap: 'node/3081764557',
     },
     {
       name: "Beach Punta dell'Asino",
       kind: 'see',
       at: [38.37039, 14.99794],
+      city: 'Lipari',
       country: 'Italy',
       address: 'Italy',
       google: '9678564288544984809',
@@ -184,9 +193,12 @@ export const sicilyItaly: Region = {
       name: 'Capo passero',
       kind: 'see',
       at: [36.67262, 15.11007],
+      city: 'Portopalo di Capo Passero',
       country: 'Italy',
       address: 'Unnamed Road',
+      site: 'https://www.campingdelcapo.it/',
       google: '7027836592996493689',
+      openStreetMap: 'way/845508108',
     },
     {
       name: 'Marzamemi',
@@ -243,6 +255,7 @@ export const sicilyItaly: Region = {
       address: 'Valle dei Templi',
       site: 'https://www.valley-of-the-temples.com',
       google: '17767748180696874142',
+      openStreetMap: 'way/39096127',
     },
     {
       name: 'Agrigento',
@@ -253,6 +266,7 @@ export const sicilyItaly: Region = {
       address: 'Piazza Pirro Marconi',
       site: 'https://www.enel.it/',
       google: '4247387107272901043',
+      openStreetMap: 'node/7580049286',
     },
     {
       name: 'Mt Etna',
@@ -272,6 +286,7 @@ export const sicilyItaly: Region = {
       address: 'V. Mura di Porta Carini',
       site: 'https://www.leichic.it/',
       google: '6067174405351406972',
+      openStreetMap: 'node/8842292218',
     },
     {
       name: 'Trattoria la Casalinga',
@@ -292,6 +307,7 @@ export const sicilyItaly: Region = {
       address: 'Piazza della Repubblica',
       site: 'https://www.trenitalia.it/',
       google: '14868910251193030043',
+      openStreetMap: 'node/7237121605',
     },
     {
       name: 'San Vito Lo Capo',
@@ -311,6 +327,7 @@ export const sicilyItaly: Region = {
       address: 'Isola di Vulcano',
       site: 'https://www.therasiaresort.it/it/',
       google: '8336895826642880255',
+      openStreetMap: 'node/3681361308',
     },
   ],
 };

@@ -52,7 +52,7 @@ export const startOpening = (onOpen: (place: PlaceItem) => void, onClose: () => 
       if (place.details?.open) {
         history.replaceState(null, '', `#${place.id}`);
         place.element.querySelector('.map-sky')?.replaceChildren(describe(place.at));
-        place.element.scrollIntoView({ block: 'start' });
+        place.element.scrollIntoView({ behavior: 'instant', block: 'start' });
         onOpen(place);
       } else if (linkedPlace() === place) {
         history.replaceState(null, '', location.pathname);

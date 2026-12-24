@@ -38,15 +38,6 @@ export const mv: Region = {
       google: '11334288741349936316',
     },
     {
-      name: 'Great Rock Bight Preserve',
-      kind: 'see',
-      at: [41.37915, -70.73605],
-      state: 'Massachusetts',
-      country: 'United States',
-      address: '37 Brickyard Rd',
-      google: '18289737414605411224',
-    },
-    {
       name: 'Detente',
       kind: 'eat',
       at: [41.39039, -70.51242],
@@ -134,15 +125,6 @@ export const mv: Region = {
       cuisine: 'Fishmonger',
       site: 'https://menemshafishmarket.com/',
       google: '16649089285484515422',
-    },
-    {
-      name: 'Old House Pond',
-      kind: 'see',
-      at: [41.43121, -70.65774],
-      state: 'Massachusetts',
-      country: 'United States',
-      address: 'West Tisbury',
-      google: '15935152483820911161',
     },
     {
       name: 'The Steamship Authority Vineyard Haven Terminal',

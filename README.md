@@ -70,7 +70,11 @@ Add it to `features/projects/projects.ts`, with two pictures of its homepage in 
 Add it to its region's file in `features/map/places/`. In Google Maps, right-click the place to copy the two
 numbers for `at`. Only `name`, `kind` and `at` are required. The more stars it has, the brighter it shines on
 the globe. A `site` brings in that website's share picture, and `book` takes a link from Resy, OpenTable or
-any other booking page.
+any other booking page. Mark a place that has shut for good with `closed: true`.
+
+The `saved-*.ts` files are my Google Maps lists, one file for each. Their `google` number is Google's own id
+for the place. Addresses, websites and types of food come from Overture Maps and OpenStreetMap, whose
+licenses allow keeping them. Google's do not, so no Google rating or review is stored here.
 
 ```ts
 {
@@ -78,6 +82,9 @@ any other booking page.
   kind: 'eat',
   at: [42.36008, -71.05888],
   city: 'Boston',
+  state: 'Massachusetts',
+  country: 'United States',
+  cuisine: 'Italian',
   rating: 5,
   note: 'What I think of it.',
   site: 'https://example.com',

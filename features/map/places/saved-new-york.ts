@@ -102,7 +102,6 @@ export const newYork: Region = {
       country: 'United States',
       address: '68 W Market St',
       cuisine: 'Burger',
-      site: '',
       google: '1305808373366933876',
     },
     {

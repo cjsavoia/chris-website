@@ -35,7 +35,9 @@ export const austinTx: Region = {
       country: 'United States',
       address: '1800 E 6th St',
       cuisine: 'Mexican',
+      site: 'https://www.suerteatx.com/',
       google: '5197602663932924785',
+      openStreetMap: 'way/379194499',
     },
     {
       name: 'Las Trancas Taco Stand',
@@ -46,7 +48,9 @@ export const austinTx: Region = {
       country: 'United States',
       address: '1210 E Cesar Chavez St',
       cuisine: 'Taco',
+      site: 'https://www.facebook.com/Las-Trancas-Taco-Stand-307145385983596/',
       google: '16057589366301091223',
+      openStreetMap: 'node/5536760821',
     },
     {
       name: 'Hotel San José',
@@ -58,6 +62,7 @@ export const austinTx: Region = {
       address: '1316 S Congress Ave',
       site: 'https://www.sanjosehotel.com/',
       google: '6853976974562515324',
+      openStreetMap: 'node/919336508',
     },
     {
       name: "Terry Black's Barbecue",
@@ -70,6 +75,7 @@ export const austinTx: Region = {
       cuisine: 'Barbecue',
       site: 'https://www.terryblacksbbq.com',
       google: '13851597096564644039',
+      openStreetMap: 'node/5311539330',
     },
     {
       name: 'Barton Springs Municipal Pool',
