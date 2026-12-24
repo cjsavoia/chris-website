@@ -65,8 +65,14 @@ The text of the original.
 Add it to `features/projects/projects.ts`, with two pictures of its homepage in `features/projects/images/`,
 1600 and 800 pixels wide.
 
+## How it looks
+
+[DESIGN.md](DESIGN.md) holds the design system. The build turns its tokens into CSS variables, and
+`npm run lint` checks them, contrast included.
+
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved. Quoted posts, pictured websites and credited
+© 2026 Chris Savoia, all rights reserved. The robot arm
+and the typeface have [their](public/models/LICENSE.txt) [own](public/fonts/LICENSE.txt) licenses. Quoted posts, pictured websites and credited
 photographs belong to their owners.

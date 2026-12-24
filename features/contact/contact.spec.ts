@@ -4,7 +4,10 @@ test('a visitor finds the email address from the homepage, and no phone number',
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Contact' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Contact' })
+    .click();
   await expect(page.getByRole('link', { name: 'info@chrissavoia.com' })).toHaveAttribute(
     'href',
     'mailto:info@chrissavoia.com',
