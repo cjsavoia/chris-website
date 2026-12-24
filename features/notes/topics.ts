@@ -4,6 +4,7 @@ export const topics = {
   electronics: { name: 'Electronics', theme: 'robots' },
   space: { name: 'Space', theme: 'space' },
   physics: { name: 'Physics', theme: 'space' },
+  writing: { name: 'Writing', theme: 'space' },
   cars: { name: 'Cars', theme: 'space' },
   money: { name: 'Money', theme: 'space' },
   puzzles: { name: 'Puzzles', theme: 'space' },
