@@ -22,19 +22,17 @@
   letter-spacing: var(--tracking-lead);
 }
 
-.about dl {
+.about-interests {
   display: grid;
-  gap: 1.125rem;
-  margin: 0.5rem 0;
-}
-
-.about dt {
-  font-weight: 560;
-}
-
-.about dd {
-  margin: 0;
-  color: var(--soft);
+  gap: 0.25rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(var(--text-headline-phone), 5vw, var(--text-headline));
+  font-stretch: 125%;
+  font-weight: var(--font-weight-headline);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-headline-phone);
 }
 
 .about-links {
