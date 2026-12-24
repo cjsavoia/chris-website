@@ -43,6 +43,24 @@ npm run dev
 
 Merging to `main` publishes the site through Cloudflare Workers.
 
+### The database
+
+The site's content lives in PostgreSQL, and each feature owns its part:
+
+| File          | What it holds                                                                |
+| ------------- | ---------------------------------------------------------------------------- |
+| `tables.ts`   | The tables, in [Drizzle](https://orm.drizzle.team), and what a row must obey |
+| `content.sql` | The rows                                                                     |
+
+The build starts a real Postgres inside Node with [PGlite](https://pglite.dev), creates the tables and
+adds the rows. A feature imports `database` from `shared/database/database.ts` and asks for what its page
+needs. There is no server to reach and no password to leak, so every build works the same on a laptop, on
+GitHub and on Cloudflare. The types come from the tables, so renaming a column stops the type check
+wherever the old name is still used.
+
+After changing a `tables.ts`, run `npm run db:migrate` and commit the migration it writes. A test fails
+if you forget. To move to a hosted Postgres, change the driver in `shared/database/database.ts`.
+
 ## How it looks
 
 [DESIGN.md](DESIGN.md) holds the design system. The build turns its tokens into CSS variables, and
