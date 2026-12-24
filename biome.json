@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!package-lock.json", "!DESIGN.md"]
+    "includes": ["**", "!package-lock.json", "!DESIGN.md", "!shared/database/migrations"]
   },
   "formatter": {
     "indentStyle": "space",
