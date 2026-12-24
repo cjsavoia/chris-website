@@ -8,8 +8,19 @@ const showChosen = () => {
   }
 };
 
+const showLinked = () => {
+  const linked = document.getElementById(location.hash.slice(1));
+  const all = filter?.querySelector<HTMLInputElement>('[value=""]');
+  if (linked?.hidden && all) {
+    all.checked = true;
+    showChosen();
+    linked.scrollIntoView();
+  }
+};
+
 if (filter) {
   filter.hidden = false;
   filter.addEventListener('change', showChosen);
   showChosen();
+  addEventListener('hashchange', showLinked);
 }

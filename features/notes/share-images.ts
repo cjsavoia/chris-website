@@ -41,8 +41,8 @@ const saveShareImage = async (id: string, link: string): Promise<void> => {
 mkdirSync(`${imagesFolder}shared`, { recursive: true });
 await Promise.all(
   entries.map(async (entry) => {
-    if ('link' in entry && !pictureName(entry.id)) {
-      await saveShareImage(entry.id, entry.link).catch((error: unknown) => {
+    if (entry.link && !pictureName(entry.id)) {
+      await saveShareImage(entry.id, entry.link.url).catch((error: unknown) => {
         console.warn(`No picture for the note "${entry.id}": ${error}`);
       });
     }
