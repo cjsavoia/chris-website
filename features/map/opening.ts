@@ -34,6 +34,7 @@ export const showPictures = (): void => {
 
 export const openPlace = (place: PlaceItem): void => {
   if (place.details) {
+    place.element.hidden = false;
     place.details.open = true;
   }
 };
@@ -47,6 +48,7 @@ export const closePlaces = (): void => {
 };
 
 export const startOpening = (onOpen: (place: PlaceItem) => void, onClose: () => void): void => {
+  history.scrollRestoration = 'manual';
   for (const place of placeItems) {
     place.details?.addEventListener('toggle', () => {
       if (place.details?.open) {

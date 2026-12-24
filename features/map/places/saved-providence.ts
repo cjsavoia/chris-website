@@ -40,6 +40,7 @@ export const providence: Region = {
       note: 'Top Italian restaurant',
       site: 'https://www.alforno.com/',
       google: '715043712138675933',
+      openStreetMap: 'way/232067506',
     },
     {
       name: 'The Hot Club',
@@ -53,6 +54,7 @@ export const providence: Region = {
       note: 'Best summer views of the water front. Old biker bar redone now in new vibes. Would take a good group of friends here for sunset.',
       site: 'https://Hotclubprov.com/',
       google: '3389653509934657528',
+      openStreetMap: 'way/431683526',
     },
     {
       name: 'Providence GPub',
@@ -79,6 +81,7 @@ export const providence: Region = {
       note: 'Down the street from Julians, another great brunch spot',
       site: 'https://www.nicksonbroadway.com/',
       google: '956260713264495629',
+      openStreetMap: 'node/4432809150',
     },
     {
       name: "Ogie's Trailer Park",
@@ -92,6 +95,7 @@ export const providence: Region = {
       note: 'Hipster trailer park eclectic bar with great music and cocktails, and cheap beer!',
       site: 'https://www.ogiestrailerpark.com/',
       google: '8175037374764932635',
+      openStreetMap: 'node/11006468062',
     },
     {
       name: 'Los Andes',
@@ -118,6 +122,7 @@ export const providence: Region = {
       note: 'Top spot for brunch',
       site: 'https://www.juliansprovidence.com/',
       google: '2249141163811476824',
+      openStreetMap: 'node/6162686785',
     },
     {
       name: 'Bucktown',
@@ -182,6 +187,7 @@ export const providence: Region = {
       cuisine: 'Italian',
       site: 'https://massimori.com/',
       google: '10267159450644119578',
+      openStreetMap: 'node/8593623517',
     },
     {
       name: 'The Eddy',
@@ -195,6 +201,7 @@ export const providence: Region = {
       note: 'Best cocktails in town',
       site: 'https://www.eddybar.com/',
       google: '1258409527093695852',
+      openStreetMap: 'node/13150149333',
     },
     {
       name: 'Den Den Café Asiana',
@@ -208,6 +215,7 @@ export const providence: Region = {
       note: 'Top top',
       site: 'https://www.dendenhospitality.com/',
       google: '16789905955703511828',
+      openStreetMap: 'node/3011787730',
     },
     {
       name: 'Den Den Korean Fried Chicken',
@@ -221,6 +229,7 @@ export const providence: Region = {
       note: 'Top pick',
       site: 'https://www.dendenhospitality.com/dendenfriedchicken',
       google: '13615577975656055812',
+      openStreetMap: 'node/13625867601',
     },
     {
       name: 'PVDonuts',
@@ -233,6 +242,7 @@ export const providence: Region = {
       cuisine: 'Donut shop',
       site: 'https://pvdonuts.com',
       google: '13037378695432194744',
+      openStreetMap: 'node/11125278808',
     },
     {
       name: 'Don Jose Tequilas Restaurant',
@@ -255,7 +265,9 @@ export const providence: Region = {
       country: 'United States',
       address: '33 Aborn St',
       cuisine: 'Barbecue',
+      site: 'https://durksbbq.com/',
       google: '13637422489998575097',
+      openStreetMap: 'node/11447354370',
     },
     {
       name: "Tallulah's Taqueria",
@@ -279,6 +291,7 @@ export const providence: Region = {
       cuisine: 'Bar and grill',
       site: 'https://www.thepointtavernpvd.com/',
       google: '15677343909897009758',
+      openStreetMap: 'node/4417086891',
     },
     {
       name: 'The Slow Rhode',
@@ -303,6 +316,7 @@ export const providence: Region = {
       cuisine: 'Italian',
       site: 'https://cassarinosri.com/',
       google: '13322151483936051546',
+      openStreetMap: 'way/555763538',
     },
   ],
 };

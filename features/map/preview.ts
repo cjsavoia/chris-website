@@ -3,15 +3,19 @@ import { places } from './places.ts';
 
 const hour = 3600;
 const metaTag = /<meta\b[^>]*>/gi;
-const shareName = /(?:property|name)\s*=\s*["']?(?:og:image|twitter:image)["'\s>]/i;
-const contentValue = /content\s*=\s*(["'])(?<address>.*?)\1/i;
+const shareName =
+  /(?:property|name)\s*=\s*["']?(?:og:image(?::(?:secure_)?url)?|twitter:image(?::src)?)["'\s>]/i;
+const contentValue = /content\s*=\s*(["'])(?<address>.+?)\1/i;
+const listedPicture = /"image"\s*:\s*\[?\s*"(?<address>[^"]+)"/i;
+const firstPhoto = /<img\b[^>]*?\ssrc\s*=\s*["'](?<address>[^"']+\.(?:jpe?g|webp)[^"']*)/i;
 const pictureType = /^image\/(?:avif|jpe?g|png|webp)\b/;
 
 const sites = new Map(places.map((place) => [idOf(place), place.site]));
 
 export const sharePicture = (page: string, site: string): URL | undefined => {
   const tag = page.match(metaTag)?.find((candidate) => shareName.test(candidate)) ?? '';
-  const address = contentValue.exec(tag)?.groups?.address?.replaceAll('&amp;', '&');
+  const found = contentValue.exec(tag) ?? listedPicture.exec(page) ?? firstPhoto.exec(page);
+  const address = found?.groups?.address?.replaceAll('&amp;', '&').replaceAll('\\/', '/');
   if (!address || !URL.canParse(address, site)) {
     return;
   }

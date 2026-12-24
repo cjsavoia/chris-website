@@ -13,14 +13,19 @@ export const quebecCity: Region = {
       cuisine: 'Canadian',
       site: 'https://restolabuche.com',
       google: '10333717100816539624',
+      openStreetMap: 'node/5140586128',
     },
     {
       name: 'Chez Boulay-bistro boréal',
       kind: 'eat',
       at: [46.81397, -71.21079],
+      city: 'Quebec',
       country: 'Canada',
       address: '1110 Rue Saint-Jean',
+      cuisine: 'Regional',
+      site: 'https://chezboulay.com/',
       google: '18405926061833651319',
+      openStreetMap: 'node/4330071790',
     },
     {
       name: 'Chez Ashton',
@@ -43,6 +48,7 @@ export const quebecCity: Region = {
       cuisine: 'Gastropub',
       site: 'https://bistrolatelier.com',
       google: '14899951824797098294',
+      openStreetMap: 'node/2826245202',
     },
     {
       name: 'Voltigeurs de Québec Armoury',
@@ -53,6 +59,7 @@ export const quebecCity: Region = {
       address: '805 Wilfrid-Laurier Ave',
       site: 'https://manegemilitaire.ca/contact/',
       google: '1358477708356335656',
+      openStreetMap: 'way/30793055',
     },
     {
       name: 'Hôtel Le Concorde Québec',
@@ -63,6 +70,7 @@ export const quebecCity: Region = {
       address: '1225 Cours du Général de Montcalm',
       site: 'https://hotelleconcordequebec.com/',
       google: '2571012182716897162',
+      openStreetMap: 'way/398063767',
     },
     {
       name: 'Hôtel Château Laurier',
@@ -73,6 +81,7 @@ export const quebecCity: Region = {
       address: '1220 Pl. George-V Ouest',
       site: 'https://www.hotelchateaulaurier.com/',
       google: '12678815926649932816',
+      openStreetMap: 'way/240339698',
     },
   ],
 };

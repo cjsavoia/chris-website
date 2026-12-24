@@ -11,7 +11,9 @@ export const stowe: Region = {
       state: 'Vermont',
       country: 'United States',
       address: 'Sunset Ave',
+      site: 'https://www.stowerec.org/parks-facilities/parks/sunset-rock/',
       google: '7734742865966914587',
+      openStreetMap: 'way/469499460',
     },
     {
       name: 'Stowe Mercantile',
@@ -23,6 +25,7 @@ export const stowe: Region = {
       address: '37 Main St',
       site: 'https://www.stowemercantile.com/',
       google: '7000146078105483387',
+      openStreetMap: 'node/11538085179',
     },
     {
       name: 'Café on Main',
@@ -35,6 +38,7 @@ export const stowe: Region = {
       cuisine: 'Bakery',
       site: 'https://cafeonmainvt.com/',
       google: '7805426206578218271',
+      openStreetMap: 'node/11538085180',
     },
     {
       name: 'Shakedown Street BBQ & Grill',
@@ -58,6 +62,7 @@ export const stowe: Region = {
       address: '17 Town Farm Ln',
       site: 'https://stowecider.com/',
       google: '6993680314169906863',
+      openStreetMap: 'way/558906065',
     },
     {
       name: 'Piecasso',
@@ -70,6 +75,7 @@ export const stowe: Region = {
       cuisine: 'Pizza',
       site: 'https://www.piecasso.com',
       google: '13957276518025118796',
+      openStreetMap: 'node/10719309038',
     },
     {
       name: 'von Trapp Brewery & Bierhall',
@@ -116,6 +122,7 @@ export const stowe: Region = {
       cuisine: 'Chocolatier',
       site: 'https://www.laughingmoonchocolates.com',
       google: '2533059648102819049',
+      openStreetMap: 'way/986768286',
     },
     {
       name: 'Cliff House Restaurant',
@@ -128,6 +135,7 @@ export const stowe: Region = {
       cuisine: 'American',
       site: 'https://www.stowe.com/explore/dining',
       google: '11398509729838258057',
+      openStreetMap: 'way/48465635',
     },
     {
       name: 'Idletyme Brewing Company',
@@ -140,6 +148,7 @@ export const stowe: Region = {
       cuisine: 'Brewery',
       site: 'https://idletymebrewing.com/contact/',
       google: '7825912448221493722',
+      openStreetMap: 'node/11800423135',
     },
     {
       name: 'Trapp Family Lodge',
@@ -152,6 +161,7 @@ export const stowe: Region = {
       cuisine: 'Austrian',
       site: 'https://trappfamily.com/',
       google: '2419013027999807825',
+      openStreetMap: 'way/510224059',
     },
     {
       name: 'The WhistlePig Pavilion',
@@ -186,6 +196,7 @@ export const stowe: Region = {
       cuisine: 'Bar and grill',
       site: 'https://thewhip.com/',
       google: '8255232904352193034',
+      openStreetMap: 'node/11538099281',
     },
     {
       name: 'Green Mountain Inn',
@@ -197,6 +208,7 @@ export const stowe: Region = {
       address: '18 Main St',
       site: 'https://www.greenmountaininn.com',
       google: '6424106152012366759',
+      openStreetMap: 'way/986768276',
     },
     {
       name: "Harrison's Restaurant",
@@ -209,6 +221,7 @@ export const stowe: Region = {
       cuisine: 'American',
       site: 'https://www.harrisonsstowe.com/',
       google: '15883968361392056077',
+      openStreetMap: 'node/4543010102',
     },
     {
       name: 'Edson Hill',
@@ -220,6 +233,7 @@ export const stowe: Region = {
       address: '1500 Edson Hill Rd',
       site: 'https://secure.webrez.com/hotel/1964',
       google: '13878807891610501514',
+      openStreetMap: 'way/559159504',
     },
   ],
 };

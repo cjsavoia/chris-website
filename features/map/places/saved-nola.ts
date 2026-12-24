@@ -13,6 +13,7 @@ export const nola: Region = {
       address: '501 Napoleon Ave',
       site: 'https://www.tipitinas.com/',
       google: '17326778769233659205',
+      openStreetMap: 'way/327857882',
     },
     {
       name: "Pat O'Brien's",
@@ -37,6 +38,7 @@ export const nola: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://tropicalisle.com/',
       google: '3160501903761257204',
+      openStreetMap: 'node/4745247821',
     },
     {
       name: "Lafitte's Blacksmith Shop Bar",
@@ -49,6 +51,7 @@ export const nola: Region = {
       cuisine: 'Bar',
       site: 'https://www.lafittesblacksmithshop.com',
       google: '7362656199387193706',
+      openStreetMap: 'node/3362581429',
     },
     {
       name: 'Port of Call',
@@ -61,6 +64,7 @@ export const nola: Region = {
       cuisine: 'Steakhouse',
       site: 'https://portofcallnola.com',
       google: '11860370603825052258',
+      openStreetMap: 'node/1236502708',
     },
     {
       name: "Molly's at the Market",
@@ -73,6 +77,7 @@ export const nola: Region = {
       cuisine: 'Dive bar',
       site: 'https://www.mollysatthemarket.net/',
       google: '5329201417015564136',
+      openStreetMap: 'node/1254389423',
     },
     {
       name: 'Cafe Du Monde French Market',
@@ -85,6 +90,7 @@ export const nola: Region = {
       cuisine: 'Coffee shop',
       site: 'https://www.cafedumonde.com/locations',
       google: '966301939576190711',
+      openStreetMap: 'node/3362351943',
     },
     {
       name: "Muriel's Jackson Square",
@@ -122,6 +128,7 @@ export const nola: Region = {
       cuisine: 'Cajun and Creole',
       site: 'https://www.restaurantrebirth.com',
       google: '17964098489800308372',
+      openStreetMap: 'node/3348469874',
     },
     {
       name: "Mike Anderson's Seafood",
@@ -146,6 +153,7 @@ export const nola: Region = {
       cuisine: 'Italian',
       site: 'https://www.moscasrestaurant.com/',
       google: '15582576963013234005',
+      openStreetMap: 'way/1111228027',
     },
     {
       name: "Mike Serio's Po-Boys & Deli",
@@ -170,6 +178,7 @@ export const nola: Region = {
       cuisine: 'Cajun and Creole',
       site: 'https://www.coopsplace.net',
       google: '8647131582151577787',
+      openStreetMap: 'node/1254389413',
     },
     {
       name: 'Cafe Maspero',
@@ -182,6 +191,7 @@ export const nola: Region = {
       cuisine: 'Cajun and Creole',
       site: 'https://cafemaspero.com/',
       google: '3654424753530401327',
+      openStreetMap: 'node/3362351741',
     },
     {
       name: "Mother's Restaurant",
@@ -194,6 +204,7 @@ export const nola: Region = {
       cuisine: 'Cajun and Creole',
       site: 'https://www.mothersrestaurant.net/',
       google: '2279995583957645892',
+      openStreetMap: 'node/3354870980',
     },
   ],
 };

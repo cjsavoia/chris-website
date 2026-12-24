@@ -27,6 +27,7 @@ export const rochesterNy: Region = {
       note: 'Best breakfast',
       site: 'https://www.villagebakeries.com/',
       google: '17995786944050306550',
+      openStreetMap: 'node/3222388248',
     },
     {
       name: 'black & blue steak and crab, Rochester NY',
@@ -52,6 +53,7 @@ export const rochesterNy: Region = {
       cuisine: 'Brewery',
       site: 'https://www.nybeerproject.com/',
       google: '15376778719294622382',
+      openStreetMap: 'node/11994864834',
     },
     {
       name: 'Dinosaur Bar-B-Que',
@@ -64,11 +66,13 @@ export const rochesterNy: Region = {
       cuisine: 'Barbecue',
       site: 'https://dinosaurbarbque.com/locations/rochester',
       google: '1879016593810270067',
+      openStreetMap: 'node/5668109483',
     },
     {
       name: 'Full Belly Deli',
       kind: 'eat',
       at: [43.08433, -77.59993],
+      city: 'Town of Henrietta',
       state: 'New York',
       country: 'United States',
       google: '9764876552212882608',
@@ -120,6 +124,7 @@ export const rochesterNy: Region = {
       cuisine: 'Delicatessen',
       site: 'https://www.foxsdeliroc.com/',
       google: '58147792422332017',
+      openStreetMap: 'node/10298226029',
     },
     {
       name: 'Genesee Brew House',
@@ -144,6 +149,7 @@ export const rochesterNy: Region = {
       cuisine: 'American',
       site: 'https://www.owlhouserochester.com/',
       google: '2793762386299616126',
+      openStreetMap: 'way/472244888',
     },
     {
       name: 'Savoia Pastry Shoppe',
@@ -156,11 +162,13 @@ export const rochesterNy: Region = {
       cuisine: 'Bakery',
       site: 'https://www.savoiapastry.com/',
       google: '9461150025091991926',
+      openStreetMap: 'node/13749129201',
     },
     {
       name: 'Twin Elder Brewery',
       kind: 'drink',
       at: [42.97426, -77.40894],
+      city: 'Village of Victor',
       state: 'New York',
       country: 'United States',
       google: '2030107284611528108',

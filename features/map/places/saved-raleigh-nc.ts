@@ -14,6 +14,7 @@ export const raleighNc: Region = {
       cuisine: 'Brewery',
       site: 'https://nextdoor.com/page/crank-arm-brewing-company-raleigh-nc',
       google: '4737669419716836050',
+      openStreetMap: 'way/47663062',
     },
     {
       name: 'Johnson Street Yacht Club',
@@ -26,6 +27,7 @@ export const raleighNc: Region = {
       cuisine: 'Dive bar',
       note: 'Sleepy but awesome',
       google: '2915856555658638807',
+      openStreetMap: 'node/8883930099',
     },
     {
       name: 'Dram & Draught',
@@ -38,6 +40,7 @@ export const raleighNc: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://menuqr.apps.dramanddraught.com/raleigh/apply',
       google: '2478508059131802314',
+      openStreetMap: 'node/6638710070',
     },
     {
       name: 'Watts & Ward',
@@ -50,6 +53,7 @@ export const raleighNc: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.wattsandward.com/',
       google: '6742123260891864960',
+      openStreetMap: 'node/13544480941',
     },
     {
       name: 'Whiskey Kitchen',
@@ -62,6 +66,7 @@ export const raleighNc: Region = {
       cuisine: 'Southern',
       site: 'https://www.whiskey.kitchen/',
       google: '11065964192485374011',
+      openStreetMap: 'node/6173340585',
     },
     {
       name: 'Raleigh Beer Garden',
@@ -75,6 +80,7 @@ export const raleighNc: Region = {
       note: 'World Record for most beers',
       site: 'https://theraleighbeergarden.com/',
       google: '8137351491403478192',
+      openStreetMap: 'node/6484113986',
     },
     {
       name: 'Dorothea Dix Park',
@@ -86,6 +92,7 @@ export const raleighNc: Region = {
       address: '1030 Richardson Dr',
       site: 'https://dixpark.org/',
       google: '17197897820285755227',
+      openStreetMap: 'way/194996668',
     },
     {
       name: 'The Willard Rooftop Lounge',
@@ -109,6 +116,7 @@ export const raleighNc: Region = {
       address: '6901 Play Golf Wy',
       site: 'https://www.driveshack.com/locations/raleigh',
       google: '7306887932856606569',
+      openStreetMap: 'way/759250027',
     },
     {
       name: 'The Avenue Raleigh',
@@ -121,6 +129,7 @@ export const raleighNc: Region = {
       cuisine: 'Bar',
       site: 'https://avenueraleigh.com/',
       google: '4565907026491753428',
+      openStreetMap: 'way/1010738678',
     },
     {
       name: 'Boxcar Bar + Arcade',
@@ -132,6 +141,7 @@ export const raleighNc: Region = {
       address: '330 W Davie St',
       site: 'https://theboxcarbar.com/raleigh',
       google: '5964620302993181981',
+      openStreetMap: 'node/4167502533',
     },
     {
       name: 'Oak Steakhouse',
@@ -144,6 +154,7 @@ export const raleighNc: Region = {
       cuisine: 'Steakhouse',
       site: 'https://www.oaksteakhouse.com/location/oak-steakhouse-raleigh/',
       google: '13376805073786457256',
+      openStreetMap: 'node/8409103920',
     },
     {
       name: 'Morgan Street Food Hall',
@@ -155,6 +166,7 @@ export const raleighNc: Region = {
       address: '411 W Morgan St',
       site: 'https://www.morganfoodhall.com',
       google: '10255392799407420402',
+      openStreetMap: 'way/47776672',
     },
     {
       name: 'AC Hotel by Marriott Raleigh Downtown',
@@ -166,6 +178,7 @@ export const raleighNc: Region = {
       address: '9 Glenwood Ave',
       site: 'https://www.marriott.com/en-us/hotels/rduad-ac-hotel-raleigh-downtown/overview/',
       google: '11859233443853627706',
+      openStreetMap: 'way/843579903',
     },
   ],
 };

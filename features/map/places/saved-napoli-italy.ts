@@ -18,8 +18,7 @@ export const napoliItaly: Region = {
       at: [41.12972, 14.78266],
       city: 'Benevento',
       country: 'Italy',
-      address: 'Via Giovan Battista Perasso, 14',
-      site: 'https://www.youtube.com/@asl-benevento',
+      address: '82100 Benevento',
       google: '9174038230417047033',
     },
     {
@@ -40,8 +39,7 @@ export const napoliItaly: Region = {
       at: [40.8523, 14.27204],
       city: 'Naples',
       country: 'Italy',
-      address: 'Piazza Garibaldi, Piano -1',
-      site: 'https://www.hertz.it/p/noleggio-auto/italia/napoli/napoli-stazione-centrale-corso-arnaldo-lucci',
+      address: '80142 Naples',
       google: '4858804902673847521',
     },
     {

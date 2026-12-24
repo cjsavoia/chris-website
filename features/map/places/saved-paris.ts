@@ -22,6 +22,7 @@ export const paris: Region = {
       cuisine: 'Pub',
       site: 'https://le-flash.net-lab.fr',
       google: '14836025253757889843',
+      openStreetMap: 'node/5951338833',
     },
     {
       name: 'Les enfants du marché',
@@ -44,11 +45,13 @@ export const paris: Region = {
       cuisine: 'Chinese',
       site: 'https://jixiaosbuns.fr/',
       google: '18312278084823117397',
+      openStreetMap: 'node/701748594',
     },
     {
       name: 'Pâtisserie Désiré',
       kind: 'eat',
       at: [48.831, 2.32836],
+      city: 'Paris',
       country: 'France',
       google: '1903900684320792887',
     },
@@ -66,8 +69,6 @@ export const paris: Region = {
       at: [48.5602, 3.29894],
       city: 'Provins',
       country: 'France',
-      address: '5 Place du Maréchal Leclerc',
-      site: 'https://www.mairie-provins.fr',
       google: '291470376679788288',
     },
     {
@@ -85,7 +86,9 @@ export const paris: Region = {
       at: [48.80486, 2.12036],
       city: 'Versailles',
       country: 'France',
+      site: 'https://www.chateauversailles.fr/decouvrir/domaine/chateau',
       google: '376328476344045199',
+      openStreetMap: 'relation/1149002',
     },
     {
       name: 'The Caféothèque of Paris',
@@ -105,9 +108,10 @@ export const paris: Region = {
       city: 'Paris',
       country: 'France',
       address: '4 Av. du Général Leclerc',
-      cuisine: 'Cafe',
+      cuisine: 'French',
       site: 'https://menu.digichef.io/124/',
       google: '14077271302612970973',
+      openStreetMap: 'node/1667546981',
     },
     {
       name: 'Trois Fois plus de Piment',
@@ -119,6 +123,7 @@ export const paris: Region = {
       cuisine: 'Chinese',
       site: 'https://troisfoisplusdepiment.fr/',
       google: '5952635489401482984',
+      openStreetMap: 'node/4549016044',
     },
     {
       name: 'Les Ombres',
@@ -130,6 +135,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.lesombres-restaurant.com/',
       google: '895339776573487107',
+      openStreetMap: 'node/9718100882',
     },
     {
       name: 'FLESH restaurant',
@@ -146,6 +152,7 @@ export const paris: Region = {
       name: 'The Beast',
       kind: 'eat',
       at: [48.86983, 2.37999],
+      city: 'Paris',
       country: 'France',
       google: '8130399554797788133',
     },
@@ -159,6 +166,7 @@ export const paris: Region = {
       cuisine: 'Bakery',
       site: 'https://www.tenbelles.com',
       google: '18322648271558767109',
+      openStreetMap: 'node/4858057864',
     },
     {
       name: 'Comme à Lisbonne',
@@ -170,6 +178,7 @@ export const paris: Region = {
       cuisine: 'Portuguese',
       site: 'https://www.commealisbonne.com/',
       google: '3370189819480239046',
+      openStreetMap: 'node/12851665964',
     },
     {
       name: 'LE BHV MARAIS',
@@ -180,14 +189,18 @@ export const paris: Region = {
       address: '55 Rue de la Verrerie',
       site: 'https://www.bhv.fr/magasins/vivez-bhv/un-petit-creux/la-table-cachee-par-michel-roth',
       google: '17993163838402274376',
+      openStreetMap: 'way/29168869',
     },
     {
       name: 'Printemps Haussmann',
       kind: 'shop',
       at: [48.87398, 2.32806],
+      city: 'Paris',
       country: 'France',
       address: '64 Bd Haussmann',
+      site: 'https://www.printemps.com/fr/fr/printemps-paris-haussmann',
       google: '13558322480885786388',
+      openStreetMap: 'way/69224137',
     },
     {
       name: 'Mandarin Oriental, Paris',
@@ -198,6 +211,7 @@ export const paris: Region = {
       address: '251 Rue Saint-Honoré',
       site: 'https://www.mandarinoriental.com/en/paris/place-vendome',
       google: '8374683058561550747',
+      openStreetMap: 'node/1682768696',
     },
     {
       name: 'Shangri-La Hotel, Paris',
@@ -208,6 +222,7 @@ export const paris: Region = {
       address: "10 avenue d'Iéna",
       site: 'https://www.shangri-la.com/paris',
       google: '1286825328490780832',
+      openStreetMap: 'node/2188238939',
     },
     {
       name: 'Epicure',

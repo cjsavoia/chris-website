@@ -49,6 +49,15 @@ test('a visitor finds places by region, kind, stars and words', async ({ page })
   await expect(page.getByText('1 place', { exact: true })).toBeVisible();
 });
 
+test('a long list opens a page at a time', async ({ page }) => {
+  const shown = page.locator('.map-place').filter({ visible: true });
+  await expect(shown).toHaveCount(60);
+  await page.getByRole('button', { name: 'Show more places' }).click();
+  await expect(shown).toHaveCount(120);
+  await page.getByRole('searchbox').fill('lake bled');
+  await expect(page.getByRole('button', { name: 'Show more places' })).toBeHidden();
+});
+
 test('the best places come first', async ({ page }) => {
   const first = page.locator('.map-place').first();
   await expect(first.getByRole('img', { name: /^[1-5] out of 5 stars$/ })).toBeVisible();
@@ -75,6 +84,7 @@ test('an opened place gets a link to share, and the globe takes a visitor back',
 }) => {
   const back = page.getByRole('button', { name: 'Back to the globe' });
   await expect(back).toBeHidden();
+  await page.getByRole('searchbox').fill('lake bled');
   await page.getByRole('heading', { name: 'Lake Bled', exact: true }).click();
   await expect(page).toHaveURL(/\/map#lake-bled$/);
   await page.reload();
@@ -116,8 +126,10 @@ test('a place shows its share picture when there is one', async ({ page }) => {
   await page.route('/previews/monet-garden', (route) =>
     route.fulfill({ body: dot, contentType: 'image/gif' }),
   );
+  await page.getByRole('searchbox').fill('monet garden');
   await page.getByRole('heading', { name: 'Monet Garden' }).click();
   await expect(page.locator('#monet-garden img')).toHaveJSProperty('naturalWidth', 1);
+  await page.getByRole('searchbox').fill('spacex');
   await page.getByRole('heading', { name: 'SpaceX' }).click();
   await expect(page.locator('#spacex .map-picture')).toHaveCount(0);
 });
@@ -147,6 +159,12 @@ test('the share picture is read from the page of the place', async ({ request })
   expect(
     sharePicture("<meta property='og:image' content='http://cdn.test/b.png'>", site)?.href,
   ).toBe('https://cdn.test/b.png');
+  expect(sharePicture('{"image":["https:\\/\\/example.com\\/c.jpg"]}', site)?.pathname).toBe(
+    '/c.jpg',
+  );
+  expect(sharePicture('<img src="logo.svg"><img src="room.jpg">', site)?.pathname).toBe(
+    '/en/room.jpg',
+  );
   expect(sharePicture('<meta property="og:title" content="No picture">', site)).toBeUndefined();
   expect((await request.get('/previews/no-such-place')).status()).toBe(404);
 });

@@ -206,7 +206,7 @@ export const sicilyItaly: Region = {
       at: [36.74205, 15.11752],
       city: 'Pachino',
       country: 'Italy',
-      address: 'Piazza Regina Margherita, 11',
+      address: '96018 Pachino',
       google: '3095178251334450216',
     },
     {
@@ -263,8 +263,7 @@ export const sicilyItaly: Region = {
       at: [37.30884, 13.58578],
       city: 'Agrigento',
       country: 'Italy',
-      address: 'Piazza Pirro Marconi',
-      site: 'https://www.enel.it/',
+      address: '92100 Agrigento',
       google: '4247387107272901043',
       openStreetMap: 'node/7580049286',
     },

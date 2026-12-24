@@ -7,10 +7,12 @@ export const keyWest: Region = {
       name: 'Edward B. Knight Pier',
       kind: 'see',
       at: [24.54644, -81.78393],
+      city: 'Key West',
       state: 'Florida',
       country: 'United States',
       address: 'White St',
       google: '16267530152000067619',
+      openStreetMap: 'way/389669564',
     },
     {
       name: 'USCGC Ingham Maritime Museum',
@@ -22,6 +24,7 @@ export const keyWest: Region = {
       address: 'Southard St',
       site: 'https://www.uscgcingham.org',
       google: '11243710286500427501',
+      openStreetMap: 'way/339414829',
     },
     {
       name: 'Truman Waterfront Park',
@@ -33,6 +36,7 @@ export const keyWest: Region = {
       address: 'Southard St',
       site: 'https://www.cityofkeywest-fl.gov/department/division.php',
       google: '5662057825172884879',
+      openStreetMap: 'way/550692723',
     },
     {
       name: 'Simonton Beach',
@@ -44,6 +48,7 @@ export const keyWest: Region = {
       address: 'North End Of Simonton St',
       site: 'https://duvalstreet.net/simonton-beach.html',
       google: '3534199447683943213',
+      openStreetMap: 'node/13645480406',
     },
     {
       name: "Ana's Café Cubano ***(GREEN ST LOCATION)**",
@@ -56,6 +61,7 @@ export const keyWest: Region = {
       cuisine: 'Cuban',
       site: 'https://cafecubano.com/',
       google: '12244718882773541739',
+      openStreetMap: 'node/4860845211',
     },
     {
       name: "Willie T's",
@@ -68,6 +74,7 @@ export const keyWest: Region = {
       cuisine: 'Bar and grill',
       site: 'https://www.williets.com',
       google: '3908055562455858746',
+      openStreetMap: 'node/3068226511',
     },
     {
       name: 'Keys Fisheries',
@@ -80,6 +87,7 @@ export const keyWest: Region = {
       cuisine: 'Seafood',
       site: 'https://www.keysfisheries.com/',
       google: '8433653652086432637',
+      openStreetMap: 'node/5196743524',
     },
     {
       name: 'No Name Pub',
@@ -89,9 +97,10 @@ export const keyWest: Region = {
       state: 'Florida',
       country: 'United States',
       address: '30813 Watson Blvd',
-      cuisine: 'Pub',
+      cuisine: 'Pizza',
       site: 'https://www.nonamepub.com/',
       google: '8545475179440840073',
+      openStreetMap: 'way/147639029',
     },
     {
       name: "Lola's Bistro Key West",
@@ -116,6 +125,7 @@ export const keyWest: Region = {
       cuisine: 'Tapas bar',
       site: 'https://www.santiagosbodega.com/',
       google: '3914045088525460177',
+      openStreetMap: 'way/339439048',
     },
     {
       name: 'Truman Little White House',
@@ -127,6 +137,7 @@ export const keyWest: Region = {
       address: '111 Front St',
       site: 'https://www.trumanlittlewhitehouse.com',
       google: '3809817739934498926',
+      openStreetMap: 'way/83424979',
     },
     {
       name: 'The Key West Butterfly and Nature Conservatory',
@@ -143,6 +154,7 @@ export const keyWest: Region = {
       name: 'Fort Zachary Taylor Beach area',
       kind: 'see',
       at: [24.54546, -81.81016],
+      city: 'Key West',
       state: 'Florida',
       country: 'United States',
       address: 'Unnamed Road',
@@ -159,6 +171,7 @@ export const keyWest: Region = {
       note: 'Breakfast',
       site: 'https://moondogcafe.com/',
       google: '4786929757417212907',
+      openStreetMap: 'way/339439042',
     },
     {
       name: 'Green Parrot Bar',
@@ -171,6 +184,7 @@ export const keyWest: Region = {
       cuisine: 'Dive bar',
       site: 'https://www.greenparrot.com/',
       google: '1726477567258437699',
+      openStreetMap: 'node/7918207286',
     },
     {
       name: "Mr. Z's",
@@ -196,6 +210,7 @@ export const keyWest: Region = {
       note: 'Busy, fun beach for day drinks',
       site: 'https://www.keywesttravelguide.com/smathers-beach-key-west.html',
       google: '13531240025012257083',
+      openStreetMap: 'way/336594688',
     },
     {
       name: "Alonzo's Oyster Bar",
@@ -208,6 +223,7 @@ export const keyWest: Region = {
       cuisine: 'Seafood',
       site: 'https://alonzosoysterbar.com/',
       google: '15750944387375881666',
+      openStreetMap: 'node/6112128886',
     },
     {
       name: 'Key West International Airport',
@@ -219,6 +235,7 @@ export const keyWest: Region = {
       address: '3491 S Roosevelt Blvd',
       site: 'https://www.eyw.com',
       google: '10358121015927906632',
+      openStreetMap: 'relation/20417735',
     },
     {
       name: "Rick's Bar",
@@ -231,6 +248,7 @@ export const keyWest: Region = {
       cuisine: 'Bar',
       site: 'https://www.ricksbarkeywest.com',
       google: '7495023437838896968',
+      openStreetMap: 'node/4875072547',
     },
     {
       name: "Sloppy Joe's Bar",
@@ -243,6 +261,7 @@ export const keyWest: Region = {
       cuisine: 'Bar',
       site: 'https://www.sloppyjoes.com',
       google: '12193551168831746605',
+      openStreetMap: 'way/495332246',
     },
     {
       name: 'Prime Steakhouse',
@@ -261,11 +280,14 @@ export const keyWest: Region = {
       name: 'Latitudes',
       kind: 'eat',
       at: [24.56304, -81.81433],
+      city: 'Key West',
       state: 'Florida',
       country: 'United States',
       address: '245 Front St',
       note: 'Dinner option',
+      site: 'https://www.westinsunsetkeycottages.com/latitudes-key-west',
       google: '833661568781061799',
+      openStreetMap: 'node/2851777621',
     },
     {
       name: "Hog's Breath Saloon",
@@ -279,6 +301,7 @@ export const keyWest: Region = {
       note: 'Key Lime Shooters',
       site: 'https://www.hogsbreath.com',
       google: '1038660093958953533',
+      openStreetMap: 'node/4875072539',
     },
     {
       name: 'Sunset Celebration at Mallory Square',
@@ -316,6 +339,7 @@ export const keyWest: Region = {
       cuisine: 'Bar',
       site: 'https://oldcustomshouse.com',
       google: '10176782149975922465',
+      openStreetMap: 'node/8863339217',
     },
     {
       name: 'Southernmost Point of the Continental U.S.A.',
@@ -339,6 +363,7 @@ export const keyWest: Region = {
       cuisine: 'Caribbean',
       site: 'https://www.blueheavenkw.com/',
       google: '15172891216276788505',
+      openStreetMap: 'way/339439050',
     },
   ],
 };

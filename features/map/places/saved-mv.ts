@@ -14,6 +14,7 @@ export const mv: Region = {
       cuisine: 'Diner',
       site: 'https://artcliffdiner.com',
       google: '15614139961556160050',
+      openStreetMap: 'node/9082947277',
     },
     {
       name: 'The Dockside Inn',
@@ -70,6 +71,7 @@ export const mv: Region = {
       country: 'United States',
       address: 'Edgartown',
       google: '12277782966525045902',
+      openStreetMap: 'way/1427616855',
     },
     {
       name: 'Harbor View Hotel',
@@ -80,6 +82,7 @@ export const mv: Region = {
       country: 'United States',
       address: 'Harbor View Hotel, 131 N Water St',
       google: '8934692628897091930',
+      openStreetMap: 'way/212972811',
     },
     {
       name: 'The Dunes',
@@ -109,6 +112,7 @@ export const mv: Region = {
       name: "Wilson's Landing Boat Ramp",
       kind: 'travel',
       at: [41.36678, -70.55043],
+      city: 'Edgartown',
       state: 'Massachusetts',
       country: 'United States',
       address: 'Edgartown',
@@ -125,6 +129,7 @@ export const mv: Region = {
       cuisine: 'Fishmonger',
       site: 'https://menemshafishmarket.com/',
       google: '16649089285484515422',
+      openStreetMap: 'node/12158358779',
     },
     {
       name: 'The Steamship Authority Vineyard Haven Terminal',
@@ -147,6 +152,7 @@ export const mv: Region = {
       address: '1 Cowdry Rd',
       site: 'https://www.steamshipauthority.com/visitors/faqs',
       google: '17308431560743706975',
+      openStreetMap: 'way/1506856819',
     },
     {
       name: 'The Steamship Authority Oak Bluffs Terminal',

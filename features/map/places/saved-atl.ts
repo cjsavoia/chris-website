@@ -225,8 +225,7 @@ export const atl: Region = {
       city: 'Atlanta',
       state: 'Georgia',
       country: 'United States',
-      address: '1503 Hardee St NE',
-      site: 'https://www.wyldecenter.org',
+      address: 'Atlanta',
       google: '10694069265651306836',
     },
     {
@@ -236,8 +235,7 @@ export const atl: Region = {
       city: 'Atlanta',
       state: 'Georgia',
       country: 'United States',
-      address: '2051 Peachtree Rd NE',
-      site: 'https://heartisbuckheadseniorliving.com/',
+      address: 'Atlanta',
       google: '4244364239285077887',
     },
     {

@@ -27,6 +27,7 @@ export const philly: Region = {
       cuisine: 'American',
       site: 'https://www.donkeysplace.com/',
       google: '8469834640131197133',
+      openStreetMap: 'way/363974092',
     },
     {
       name: 'Osteria',
@@ -39,6 +40,7 @@ export const philly: Region = {
       cuisine: 'Italian',
       site: 'https://osteriaphilly.com/',
       google: '13627471493058376259',
+      openStreetMap: 'node/2040436590',
     },
     {
       name: 'Moshulu',
@@ -51,6 +53,7 @@ export const philly: Region = {
       cuisine: 'Seafood',
       site: 'https://www.moshulu.com/',
       google: '1984312548805489692',
+      openStreetMap: 'way/170349587',
     },
     {
       name: 'Zahav',
@@ -63,6 +66,7 @@ export const philly: Region = {
       cuisine: 'Israeli',
       site: 'https://www.zahavrestaurant.com/',
       google: '164267107823081927',
+      openStreetMap: 'node/6374481270',
     },
     {
       name: 'Louie Louie',
@@ -75,6 +79,7 @@ export const philly: Region = {
       cuisine: 'French',
       site: 'https://louielouie.restaurant',
       google: '4789592499218799048',
+      openStreetMap: 'node/2158088061',
     },
     {
       name: 'Kalaya Thai Kitchen',
@@ -123,6 +128,7 @@ export const philly: Region = {
       cuisine: 'Farmers market',
       site: 'https://www.readingterminalmarket.org/',
       google: '14812286431621114625',
+      openStreetMap: 'way/42784822',
     },
   ],
 };

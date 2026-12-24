@@ -12,6 +12,7 @@ export const montreal: Region = {
       address: '1 Place Ville-Marie',
       site: 'https://lecathcart.com/',
       google: '15834374628846094581',
+      openStreetMap: 'node/14099632501',
     },
     {
       name: 'Hôtel Alt Montréal',
@@ -22,6 +23,7 @@ export const montreal: Region = {
       address: '120 Rue Peel',
       site: 'https://www.germainhotels.com/fr/hotel-alt/montreal',
       google: '14590121498153613615',
+      openStreetMap: 'node/3046735142',
     },
     {
       name: 'Joverse',
@@ -44,6 +46,7 @@ export const montreal: Region = {
       cuisine: 'Wine bar',
       site: 'https://www.philemonbar.com/',
       google: '2058606085169174863',
+      openStreetMap: 'node/10278642680',
     },
     {
       name: 'Soubois',
@@ -98,6 +101,7 @@ export const montreal: Region = {
       cuisine: 'Asian fusion',
       site: 'https://www.flyjinmtl.com/',
       google: '5946695792440438436',
+      openStreetMap: 'node/5557628621',
     },
     {
       name: 'Cloakroom Bar',
@@ -120,6 +124,7 @@ export const montreal: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://thecoldroommtl.com/',
       google: '12153342703579644691',
+      openStreetMap: 'node/5417630623',
     },
     {
       name: 'Le Bremner',
@@ -153,6 +158,7 @@ export const montreal: Region = {
       cuisine: 'Steakhouse',
       site: 'https://foxy.restaurant/',
       google: '2190643442351929643',
+      openStreetMap: 'node/2687914646',
     },
     {
       name: 'Le Bon Vivant',
@@ -174,11 +180,13 @@ export const montreal: Region = {
       address: '800 Rue De la Gauchetière O #240',
       site: 'https://www.placebonaventure.com/',
       google: '5263151407189324867',
+      openStreetMap: 'way/21259418',
     },
     {
       name: 'Montréal-Pierre Elliott Trudeau International Airport',
       kind: 'travel',
       at: [45.46579, -73.7454],
+      city: 'Montréal',
       country: 'Canada',
       google: '2175423857934231437',
     },

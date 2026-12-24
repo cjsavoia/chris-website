@@ -48,7 +48,6 @@ export const austinTx: Region = {
       country: 'United States',
       address: '1210 E Cesar Chavez St',
       cuisine: 'Taco',
-      site: 'https://www.facebook.com/Las-Trancas-Taco-Stand-307145385983596/',
       google: '16057589366301091223',
       openStreetMap: 'node/5536760821',
     },
@@ -107,8 +106,8 @@ export const austinTx: Region = {
       country: 'United States',
       address: '416 E 6th St',
       cuisine: 'Cocktail bar',
-      site: 'https://www.eventseeker.com/venue/355177-cheers-shot-bar-austin-tx',
       google: '7279491616683500128',
+      openStreetMap: 'node/3353621861',
     },
     {
       name: 'The Oasis On Lake Travis',
@@ -133,6 +132,7 @@ export const austinTx: Region = {
       cuisine: 'Sushi',
       site: 'https://uchi.uchirestaurants.com/location/austin/',
       google: '7800725174736543982',
+      openStreetMap: 'way/383355208',
     },
     {
       name: "Banger's Sausage House & Beer Garden",
@@ -145,6 +145,7 @@ export const austinTx: Region = {
       cuisine: 'Beer garden',
       site: 'https://www.bangersaustin.com/',
       google: '14296960686564867101',
+      openStreetMap: 'node/12485227010',
     },
     {
       name: 'Austin Motel',
@@ -156,6 +157,7 @@ export const austinTx: Region = {
       address: '1220 S Congress Ave',
       site: 'https://www.austinmotel.com/',
       google: '11066510411509088887',
+      openStreetMap: 'way/383379284',
     },
   ],
 };

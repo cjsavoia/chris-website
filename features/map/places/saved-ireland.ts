@@ -23,6 +23,7 @@ export const ireland: Region = {
       address: "27 St. Stephen's Green",
       site: 'https://www.marriott.com/en-us/hotels/dubdt-the-shelbourne-autograph-collection/overview/',
       google: '5935711609312524772',
+      openStreetMap: 'node/3044894568',
     },
     {
       name: 'Quays',
@@ -34,6 +35,7 @@ export const ireland: Region = {
       cuisine: 'Irish pub',
       site: 'https://quaysdublin.ie/',
       google: '2036521249076814981',
+      openStreetMap: 'node/12035318314',
     },
     {
       name: 'Leo Burdock Christchurch',
@@ -69,6 +71,7 @@ export const ireland: Region = {
       cuisine: 'Irish pub',
       site: 'https://www.darkeykellys.ie/',
       google: '18416888219392952151',
+      openStreetMap: 'node/2349855098',
     },
     {
       name: 'The Black Forge Inn',
@@ -112,6 +115,7 @@ export const ireland: Region = {
       address: '8 Eden Quay',
       site: 'https://www.laughterlounge.com/',
       google: '15279560409357856432',
+      openStreetMap: 'node/2423990584',
     },
     {
       name: 'The Camden',
@@ -123,6 +127,7 @@ export const ireland: Region = {
       cuisine: 'Sports bar',
       site: 'https://www.thecamden.ie/',
       google: '10491849247346195747',
+      openStreetMap: 'node/739756772',
     },
     {
       name: 'The Brazen Head',
@@ -134,6 +139,7 @@ export const ireland: Region = {
       cuisine: 'Irish pub',
       site: 'https://www.brazenhead.com/',
       google: '3561447828044551851',
+      openStreetMap: 'node/10013398691',
     },
     {
       name: 'The Westin Dublin',
@@ -144,6 +150,7 @@ export const ireland: Region = {
       address: '35-39 Westmoreland Street',
       site: 'https://www.starwoodhotels.com/corporate/candidate.html',
       google: '1257915792446822397',
+      openStreetMap: 'way/268550898',
     },
     {
       name: 'Phoenix Park Bikes',
@@ -164,6 +171,7 @@ export const ireland: Region = {
       address: 'Phoenix park',
       site: 'https://phoenixpark.ie/',
       google: '11612206379604728171',
+      openStreetMap: 'relation/4423275',
     },
     {
       name: 'The Vintage Kitchen',
@@ -174,6 +182,7 @@ export const ireland: Region = {
       address: '7 Poolbeg St',
       site: 'https://www.thevintagekitchen.ie',
       google: '5061310181200724351',
+      openStreetMap: 'way/228284419',
     },
     {
       name: 'The Old Spot',
@@ -185,6 +194,7 @@ export const ireland: Region = {
       cuisine: 'Gastropub',
       site: 'https://theoldspot.ie/',
       google: '18031040643822062584',
+      openStreetMap: 'way/96255110',
     },
     {
       name: 'The Fumbally',
@@ -196,6 +206,7 @@ export const ireland: Region = {
       cuisine: 'Cafe',
       site: 'https://thefumbally.ie',
       google: '10013326576093001090',
+      openStreetMap: 'way/256624411',
     },
     {
       name: 'Bunsen Temple Bar',
@@ -206,7 +217,9 @@ export const ireland: Region = {
       address: '22 Essex St E',
       cuisine: 'Burger',
       note: 'Burger',
+      site: 'https://www.bunsen.ie/',
       google: '12494007092180586454',
+      openStreetMap: 'node/3490848628',
     },
     {
       name: 'The Winding Stair',
@@ -218,6 +231,7 @@ export const ireland: Region = {
       cuisine: 'Irish',
       site: 'https://www.winding-stair.com/',
       google: '17156732393871140613',
+      openStreetMap: 'way/660336977',
     },
     {
       name: 'Chapter One Restaurant',
@@ -229,6 +243,7 @@ export const ireland: Region = {
       cuisine: 'Irish',
       site: 'https://www.chapteronerestaurant.com',
       google: '708522748158991526',
+      openStreetMap: 'node/4419601490',
     },
     {
       name: 'Brother Hubbard (North)',
@@ -240,11 +255,13 @@ export const ireland: Region = {
       cuisine: 'Coffee shop',
       site: 'https://brotherhubbard.ie',
       google: '919810580254921373',
+      openStreetMap: 'node/4680376191',
     },
     {
       name: 'Jameson Distillery Bow St.',
       kind: 'see',
       at: [53.34819, -6.27703],
+      city: 'Dublin',
       country: 'Ireland',
       address: 'Bow St',
       google: '316533759331883540',
@@ -256,12 +273,15 @@ export const ireland: Region = {
       city: 'Dublin',
       country: 'Ireland',
       address: "St. James's Gate",
+      site: 'https://www.guinness-storehouse.com/',
       google: '12905402911328429986',
+      openStreetMap: 'way/44597908',
     },
     {
       name: 'Dock St',
       kind: 'other',
       at: [53.26922, -9.05073],
+      city: 'Galway',
       country: 'Ireland',
       google: '3293969672562796203',
     },
@@ -275,6 +295,7 @@ export const ireland: Region = {
       cuisine: 'Asian fusion',
       site: 'https://www.koto.ie/',
       google: '4259722448550686391',
+      openStreetMap: 'node/5203928867',
     },
     {
       name: 'Barnacles Hostel Dublin',
@@ -294,24 +315,27 @@ export const ireland: Region = {
       country: 'Ireland',
       address: '116 Oliver Plunkett St',
       cuisine: 'Irish pub',
+      site: 'https://theoliverplunkett.com/',
       google: '9582906357455722147',
+      openStreetMap: 'node/12739610317',
     },
     {
       name: 'Tig Coili',
       kind: 'drink',
       at: [53.27236, -9.05357],
-      city: 'Gaillimh',
+      city: 'Galway',
       country: 'Ireland',
       address: 'The Latin Quarter, Mainguard St',
       cuisine: 'Irish pub',
       site: 'https://www.tigcoili.com',
       google: '14522072746426381658',
+      openStreetMap: 'node/1861557609',
     },
     {
       name: 'The Quays Bar and Restaurant',
       kind: 'drink',
       at: [53.27114, -9.05396],
-      city: 'Gaillimh',
+      city: 'Galway',
       country: 'Ireland',
       address: 'Quay Ln',
       cuisine: 'Pub',
@@ -327,6 +351,7 @@ export const ireland: Region = {
       cuisine: 'Irish pub',
       site: 'https://corkheritagepubs.com/jazz-festival-2026/',
       google: '8682835625841868892',
+      openStreetMap: 'node/3149954030',
     },
     {
       name: 'The Crane Lane Theatre',
@@ -355,7 +380,9 @@ export const ireland: Region = {
       city: 'Ennis',
       country: 'Ireland',
       address: 'Church St',
+      site: 'https://www.npws.ie/',
       google: '3939253898502664872',
+      openStreetMap: 'node/761839111',
     },
     {
       name: 'The English Market',
@@ -366,11 +393,13 @@ export const ireland: Region = {
       cuisine: 'Farmers market',
       site: 'https://www.englishmarket.ie',
       google: '10249934499091137280',
+      openStreetMap: 'node/11518880337',
     },
     {
       name: 'Bellevue Park',
       kind: 'see',
       at: [51.90527, -8.46215],
+      city: 'Cork',
       country: 'Ireland',
       google: '3283173843309900833',
     },
@@ -383,6 +412,7 @@ export const ireland: Region = {
       cuisine: 'Chocolatier',
       site: 'https://www.hazelmountainchocolate.com',
       google: '13233347362061424449',
+      openStreetMap: 'way/561992467',
     },
     {
       name: 'The Hairy Lemon',
@@ -394,6 +424,7 @@ export const ireland: Region = {
       cuisine: 'Irish pub',
       site: 'https://www.thehairylemon.ie',
       google: '10508213194634997411',
+      openStreetMap: 'way/264741791',
     },
     {
       name: 'Trinity Bar & Venue',
@@ -405,6 +436,7 @@ export const ireland: Region = {
       cuisine: 'Sports bar',
       site: 'https://trinitybarvenue.ie/',
       google: '11351997072851523258',
+      openStreetMap: 'node/1423559526',
     },
     {
       name: 'The Temple Bar',
@@ -416,6 +448,7 @@ export const ireland: Region = {
       cuisine: 'Pub',
       site: 'https://www.oreillysoftemplebar.ie/',
       google: '1165564616374958680',
+      openStreetMap: 'way/294962764',
     },
     {
       name: 'Gallaghers Boxty House',

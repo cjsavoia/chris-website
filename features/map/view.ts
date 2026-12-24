@@ -104,6 +104,7 @@ export const placesMap: Html = html`<link rel="stylesheet" href="/scripts/map.cs
     <p class="map-count" role="status">${String(count)} places</p>
     <ol>${places.toSorted((a, b) => interest(a) - interest(b)).map(placeItem)}
     </ol>
+    <button type="button" class="map-button map-more" hidden>Show more places</button>
     <p class="map-credit">Earth pictures by NASA (Blue Marble and Black Marble, from NASA's Global Imagery Browse Services). Addresses, websites and types of food from <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
   </div>
 </div>`;

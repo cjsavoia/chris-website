@@ -26,6 +26,7 @@ export const dallasTx: Region = {
       cuisine: 'Bar',
       site: 'https://fearingsrestaurant.com',
       google: '13178110311077832288',
+      openStreetMap: 'node/9712738817',
     },
     {
       name: 'Warwick Melrose - Dallas',
@@ -37,6 +38,7 @@ export const dallasTx: Region = {
       address: '3015 Oak Lawn Ave',
       site: 'https://warwickhotels.com/',
       google: '3479615047900405805',
+      openStreetMap: 'way/221380948',
     },
     {
       name: 'The Tipsy Alchemist',
@@ -72,6 +74,7 @@ export const dallasTx: Region = {
       address: '1530 Main Street, Dallas, TX 75201',
       site: 'https://www.lhw.com/hotel/The-Joule-Dallas-TX',
       google: '16296584609269406678',
+      openStreetMap: 'way/923366586',
     },
     {
       name: 'Midnight Rambler',
@@ -84,6 +87,7 @@ export const dallasTx: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.midnightramblerbar.com/',
       google: '11305496418062297123',
+      openStreetMap: 'node/12512702449',
     },
     {
       name: "Rex's Seafood and Market",
@@ -96,6 +100,7 @@ export const dallasTx: Region = {
       cuisine: 'Seafood market',
       site: 'https://www.rexsseafood.com/',
       google: '16922749687576296414',
+      openStreetMap: 'node/11247505790',
     },
     {
       name: 'Hard Eight BBQ',
@@ -108,6 +113,7 @@ export const dallasTx: Region = {
       cuisine: 'Barbecue',
       site: 'https://www.hardeightbbq.com',
       google: '14462968966984313786',
+      openStreetMap: 'node/5750506883',
     },
     {
       name: 'SpringHill Suites by Marriott Dallas Downtown/West End',
@@ -119,6 +125,7 @@ export const dallasTx: Region = {
       address: '1907 N. Lamar St',
       site: 'https://www.marriott.com/en-us/hotels/dalwe-springhill-suites-dallas-downtown-west-end/overview/',
       google: '3266348408308691446',
+      openStreetMap: 'way/30918500',
     },
     {
       name: 'Hyatt House Dallas/Uptown',
@@ -130,6 +137,7 @@ export const dallasTx: Region = {
       address: '2914 Harry Hines Blvd',
       site: 'https://dallasuptown.house.hyatt.com/en/hotel/home.html',
       google: '12356477736529838136',
+      openStreetMap: 'relation/6941432',
     },
     {
       name: 'Dallas Marriott Las Colinas',
@@ -141,6 +149,7 @@ export const dallasTx: Region = {
       address: '223 West Las Colinas Boulevard',
       site: 'https://www.marriott.com/default.mi',
       google: '711863057565410348',
+      openStreetMap: 'way/640668288',
     },
     {
       name: 'STIRR',
@@ -165,6 +174,7 @@ export const dallasTx: Region = {
       cuisine: 'Sports bar',
       site: 'https://www.happiesthourdallas.com/',
       google: '9412674146992683',
+      openStreetMap: 'way/619289815',
     },
     {
       name: 'Katy Trail Ice House',
@@ -180,11 +190,13 @@ export const dallasTx: Region = {
     },
     {
       name: 'Trophy Room',
-      kind: 'other',
+      kind: 'drink',
       at: [32.79802, -96.80105],
+      city: 'Dallas',
       state: 'Texas',
       country: 'United States',
       google: '5502965877519519472',
+      openStreetMap: 'node/4491434809',
     },
     {
       name: 'High & Tight Barbershop',
@@ -208,6 +220,7 @@ export const dallasTx: Region = {
       cuisine: 'Barbecue',
       site: 'https://lockhartsmokehouse.com/',
       google: '11881894154874454528',
+      openStreetMap: 'node/10704924770',
     },
     {
       name: 'Pecan Lodge',
@@ -220,6 +233,7 @@ export const dallasTx: Region = {
       cuisine: 'Barbecue',
       site: 'https://www.pecanlodge.com/',
       google: '8780066691137611247',
+      openStreetMap: 'way/463988073',
     },
   ],
 };

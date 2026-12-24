@@ -13,6 +13,7 @@ export const sanDiego: Region = {
       address: '910 N Harbor Dr',
       site: 'https://www.midway.org/',
       google: '18138116864587682738',
+      openStreetMap: 'way/25965018',
     },
     {
       name: 'San Diego Zoo',
@@ -24,6 +25,7 @@ export const sanDiego: Region = {
       address: '2920 Zoo Dr',
       site: 'https://zoo.sandiegozoo.org/',
       google: '6769178757639299655',
+      openStreetMap: 'way/31274621',
     },
     {
       name: 'Lahaina Beach House',
@@ -35,6 +37,7 @@ export const sanDiego: Region = {
       address: '710 Oliver Ave',
       cuisine: 'Bar and grill',
       google: '13639392910060399980',
+      openStreetMap: 'node/7027984486',
     },
     {
       name: 'Catamaran Resort Hotel and Spa',
@@ -46,6 +49,7 @@ export const sanDiego: Region = {
       address: '3999 Mission Blvd',
       site: 'https://www.catamaranresort.com/',
       google: '1347887596562023238',
+      openStreetMap: 'way/136250908',
     },
     {
       name: 'PB Shore Club',
@@ -58,6 +62,7 @@ export const sanDiego: Region = {
       cuisine: 'Pub',
       site: 'https://www.pbshoreclub.com/',
       google: '10935928883589456996',
+      openStreetMap: 'node/596261552',
     },
     {
       name: 'Palmys Cafe',
@@ -98,6 +103,7 @@ export const sanDiego: Region = {
       name: 'La Perla De Michoacán',
       kind: 'eat',
       at: [32.79813, -117.25637],
+      city: 'San Diego',
       state: 'California',
       country: 'United States',
       address: '745 Emerald St',
@@ -171,6 +177,7 @@ export const sanDiego: Region = {
       address: '421 W B St',
       site: 'https://www.marriott.com/en-us/hotels/sanya-hotel-republic-san-diego-autograph-collection/overview/',
       google: '17709946247808447952',
+      openStreetMap: 'way/497520834',
     },
     {
       name: 'Pacific Terrace Hotel',
@@ -182,6 +189,7 @@ export const sanDiego: Region = {
       address: '610 Diamond St',
       site: 'https://www.pacificterrace.com/',
       google: '15766849881029160312',
+      openStreetMap: 'way/113101757',
     },
     {
       name: 'Din Tai Fung',
@@ -194,15 +202,20 @@ export const sanDiego: Region = {
       cuisine: 'Dim sum',
       site: 'https://dintaifungusa.com/',
       google: '3863277406124070654',
+      openStreetMap: 'node/12838470249',
     },
     {
       name: 'Brigantine Seafood & Oyster Bar',
-      kind: 'drink',
+      kind: 'eat',
       at: [32.71963, -117.1736],
+      city: 'San Diego',
       state: 'California',
       country: 'United States',
       address: '1360 N Harbor Dr',
+      cuisine: 'Seafood',
+      site: 'https://www.brigantine.com/locations/portside-pier/',
       google: '781831163293565907',
+      openStreetMap: 'node/368173980',
     },
     {
       name: 'Moniker Warehouse',
@@ -226,6 +239,7 @@ export const sanDiego: Region = {
       cuisine: 'Bar and grill',
       site: 'https://www.maverickssd.com',
       google: '16558875211881891926',
+      openStreetMap: 'node/12071725618',
     },
     {
       name: 'False Idol',
@@ -238,6 +252,7 @@ export const sanDiego: Region = {
       cuisine: 'Tiki bar',
       site: 'https://www.falseidoltiki.com/',
       google: '8818979904802642823',
+      openStreetMap: 'node/12089777959',
     },
     {
       name: 'Craft & Commerce',
@@ -249,6 +264,7 @@ export const sanDiego: Region = {
       address: '675 W Beech St',
       site: 'https://craft-commerce.com',
       google: '4231741920742823440',
+      openStreetMap: 'node/6374952320',
     },
     {
       name: 'The Grass Skirt',
@@ -261,6 +277,7 @@ export const sanDiego: Region = {
       cuisine: 'Tiki bar',
       site: 'https://www.thegrassskirt.com',
       google: '1546584484677591683',
+      openStreetMap: 'node/1637060098',
     },
     {
       name: 'Seneca Trattoria',
@@ -273,6 +290,7 @@ export const sanDiego: Region = {
       cuisine: 'Italian',
       site: 'https://www.senecatrattoria.com',
       google: '4769397286521790739',
+      openStreetMap: 'node/13178549526',
     },
     {
       name: 'The Henry',
@@ -313,6 +331,7 @@ export const sanDiego: Region = {
       name: 'Ho Chi Minh Trail - Beach Access',
       kind: 'see',
       at: [32.88366, -117.25257],
+      city: 'San Diego',
       state: 'California',
       country: 'United States',
       address: '2800 Torrey Pines Scenic Dr',

@@ -1,4 +1,5 @@
 import { angleBetween, type Position, toVector } from './globe/sphere.ts';
+import { showRows } from './rows.ts';
 
 const all = (selector: string): HTMLElement[] => [
   ...document.querySelectorAll<HTMLElement>(selector),
@@ -95,11 +96,12 @@ export const startControls = (onChange: (results: Results) => void): void => {
             allowed.filter((place) => !found.includes(place)),
           )
         : [];
-    const shown = new Set([...found, ...nearby]);
-    for (const place of placeItems) {
-      place.element.hidden = !shown.has(place);
+    for (const { element } of placeItems) {
+      element.hidden = true;
     }
-    list.append(...[...shown].map(({ element }) => element));
+    const rows = [...found, ...nearby].map(({ element }) => element);
+    list.append(...rows);
+    showRows(rows);
     count.textContent = countOf({ found, nearby });
     return { found, nearby };
   };

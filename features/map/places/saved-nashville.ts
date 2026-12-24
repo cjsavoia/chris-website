@@ -5,7 +5,7 @@ export const nashville: Region = {
   places: [
     {
       name: 'Royal Range USA',
-      kind: 'other',
+      kind: 'shop',
       at: [36.08092, -86.95979],
       city: 'Nashville',
       state: 'Tennessee',
@@ -13,6 +13,7 @@ export const nashville: Region = {
       address: '7741 Us-70S',
       site: 'https://royalrangeusa.com/',
       google: '11080809888448647781',
+      openStreetMap: 'way/544476924',
     },
     {
       name: "Hattie B's Hot Chicken - Nashville - Midtown",
@@ -25,6 +26,7 @@ export const nashville: Region = {
       cuisine: 'Southern',
       site: 'https://www.hattieb.com',
       google: '11608428533289486235',
+      openStreetMap: 'node/5511703496',
     },
     {
       name: 'Nashville Underground',
@@ -59,6 +61,7 @@ export const nashville: Region = {
       address: '404 12th Ave S',
       site: 'https://the404nashville.com/',
       google: '9762889789869961602',
+      openStreetMap: 'node/8108862318',
     },
     {
       name: 'The Mockingbird',
@@ -71,6 +74,7 @@ export const nashville: Region = {
       cuisine: 'Diner',
       site: 'https://www.mockingbirdnashville.com',
       google: '11229118178080628253',
+      openStreetMap: 'node/13337076659',
     },
     {
       name: 'The Southern Steak & Oyster',
@@ -83,6 +87,7 @@ export const nashville: Region = {
       cuisine: 'Steakhouse',
       site: 'https://www.thesouthernnashville.com/',
       google: '9196215542020637725',
+      openStreetMap: 'node/10856074610',
     },
     {
       name: 'The Twelve Thirty Club',
@@ -95,6 +100,7 @@ export const nashville: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://thetwelvethirtyclub.com/',
       google: '4659232115322920165',
+      openStreetMap: 'node/10881941405',
     },
     {
       name: "Hattie B's Hot Chicken - Nashville - Lower Broadway",
@@ -107,6 +113,7 @@ export const nashville: Region = {
       cuisine: 'Chicken',
       site: 'https://hattieb.com',
       google: '10557500632291745027',
+      openStreetMap: 'node/8710461417',
     },
     {
       name: "Kid Rock's Big Ass Honky Tonk Rock N' Roll Steakhouse",
@@ -144,6 +151,7 @@ export const nashville: Region = {
       note: 'Rooftop bar',
       site: 'https://tickets.lineleap.com/e/bKXQOBvgk7uQNxbWEUeQ',
       google: '14886237145666780753',
+      openStreetMap: 'way/464661784',
     },
     {
       name: 'Oak Steakhouse',
@@ -170,11 +178,13 @@ export const nashville: Region = {
       note: 'Good live music',
       site: 'https://www.tootsies.net/',
       google: '2575564174631023828',
+      openStreetMap: 'way/464661786',
     },
     {
       name: 'AC Hotel by Marriott Nashville Downtown',
       kind: 'stay',
       at: [36.15616, -86.7753],
+      city: 'Nashville',
       state: 'Tennessee',
       country: 'United States',
       address: '410 Rep. John Lewis Way S',
@@ -192,6 +202,7 @@ export const nashville: Region = {
       note: 'Best BBQ nearby',
       site: 'https://www.martinsbbqjoint.com/downtown-nashville',
       google: '7874948438422664866',
+      openStreetMap: 'node/6295959086',
     },
     {
       name: 'Bourbon Street Blues and Boogie Bar',
@@ -217,6 +228,7 @@ export const nashville: Region = {
       note: 'Rooftop bar is best',
       site: 'https://www.dierkswhiskeyrow.com/',
       google: '8549736248473384394',
+      openStreetMap: 'way/464661811',
     },
   ],
 };

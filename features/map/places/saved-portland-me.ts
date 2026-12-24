@@ -14,6 +14,7 @@ export const portlandMe: Region = {
       cuisine: 'Brewery',
       site: 'https://brickyardhollow.com/portland',
       google: '1782775030059638199',
+      openStreetMap: 'way/408896825',
     },
     {
       name: 'Novare Res Bier Cafe',
@@ -74,6 +75,7 @@ export const portlandMe: Region = {
       cuisine: 'Gastropub',
       site: 'https://www.lfkportland.me',
       google: '8076739445798159005',
+      openStreetMap: 'node/2150528774',
     },
     {
       name: 'Urban Farm Fermentory & Gruit Brewing Co.',
@@ -98,6 +100,7 @@ export const portlandMe: Region = {
       cuisine: 'Breakfast and brunch',
       site: 'https://www.hotsuppa.com/',
       google: '8292289507814938786',
+      openStreetMap: 'node/1685986150',
     },
     {
       name: "Dutch's",
@@ -134,6 +137,7 @@ export const portlandMe: Region = {
       cuisine: 'Brewery',
       site: 'https://www.allagash.com/visit/scarborough-brewery/',
       google: '11051542584641969733',
+      openStreetMap: 'way/370658256',
     },
     {
       name: 'Shipyard Brewing Company',
@@ -170,15 +174,19 @@ export const portlandMe: Region = {
       cuisine: 'Seafood',
       site: 'https://scalesrestaurant.com/',
       google: '11029678874399394919',
+      openStreetMap: 'node/8617373394',
     },
     {
       name: 'Isa',
       kind: 'eat',
       at: [43.65809, -70.26494],
+      city: 'Portland',
       state: 'Maine',
       country: 'United States',
       address: '79 Portland St',
+      cuisine: 'American',
       google: '11813504237190574574',
+      openStreetMap: 'node/6058408423',
     },
     {
       name: "David's Restaurant",
@@ -191,6 +199,7 @@ export const portlandMe: Region = {
       cuisine: 'American',
       site: 'https://www.davidsrestaurant.com/',
       google: '12143617210065187813',
+      openStreetMap: 'node/14021184052',
     },
     {
       name: 'Nosh Kitchen Bar',
@@ -203,6 +212,7 @@ export const portlandMe: Region = {
       cuisine: 'Gastropub',
       site: 'https://www.noshkitchenbar.com/',
       google: '7654409538839305409',
+      openStreetMap: 'node/6538400465',
     },
     {
       name: "Vena's Fizz House",
@@ -227,6 +237,7 @@ export const portlandMe: Region = {
       cuisine: 'Sandwich shop',
       site: 'https://www.duckfat.com/',
       google: '7779661868763386454',
+      openStreetMap: 'node/6169924885',
     },
     {
       name: 'Cellardoor Winery at The Point',
@@ -251,6 +262,7 @@ export const portlandMe: Region = {
       cuisine: 'Italian',
       site: 'https://tiporestaurant.com/',
       google: '4703443797278645567',
+      openStreetMap: 'way/1595120698',
     },
     {
       name: 'Liquid Riot Bottling Company',
