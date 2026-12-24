@@ -1,6 +1,6 @@
 import { isStill } from './still.ts';
 
-type Size = { readonly width: number; readonly height: number; readonly scale: number };
+export type Size = { readonly width: number; readonly height: number; readonly scale: number };
 
 type Scene = {
   readonly resize: (size: Size) => void;

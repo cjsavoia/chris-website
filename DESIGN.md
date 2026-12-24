@@ -151,6 +151,9 @@ When a picture already says it, leave the words out.
 - **Plate:** `@shared/steel/view.ts` cuts a page's title into steel.
 - **Wordmark:** `@shared/steel/wordmark.ts` holds the drawn letters of the nameplate. Draw a new letter
   there instead of reaching for a font.
+- **Studio:** `@shared/machine/studio.ts` lights every 3D scene with the same softboxes.
+- **Parts:** `@shared/machine/parts.ts` and `@shared/machine/materials.ts` build machines from turned,
+  milled and bolted parts.
 - **Stage:** `@shared/light/stage.ts` sizes a scene's canvas and rests it off screen.
 
 ## Do's and Don'ts

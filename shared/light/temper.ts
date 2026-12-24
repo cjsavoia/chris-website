@@ -26,7 +26,7 @@ const split = (color: number): Color => [
   (color & 255) / bareSteel,
 ];
 
-const oxideColor = (nanometers: number): Color => {
+export const oxideColor = (nanometers: number): Color => {
   const thickness = Math.min(Math.max(nanometers, 0), thickestOxide);
   const above = Math.max(
     calculated.findIndex(([step]) => step >= thickness),

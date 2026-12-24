@@ -32,6 +32,7 @@ await build({
   })),
   outdir: 'dist/scripts',
   bundle: true,
+  splitting: true,
   minify: true,
   format: 'esm',
   target: 'es2022',

@@ -1,0 +1,42 @@
+.experience {
+  display: grid;
+  gap: 2.5rem;
+  padding: var(--spacing-far) var(--gutter);
+}
+
+.experience-opening {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.experience-opening p {
+  max-width: 24em;
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+}
+
+.experience dl {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.experience dt {
+  font-weight: 560;
+}
+
+.experience dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+@media (min-width: 56rem) {
+  .experience {
+    grid-template-columns: 5fr 7fr;
+    gap: 6vw;
+    padding-block: var(--spacing-scene);
+  }
+}
