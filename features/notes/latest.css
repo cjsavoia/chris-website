@@ -1,0 +1,31 @@
+.latest-notes {
+  display: grid;
+  gap: 3rem;
+  padding: var(--spacing-far) var(--gutter);
+}
+
+.latest-notes > div {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.latest-notes ol {
+  gap: 3rem 5vw;
+  align-items: start;
+}
+
+.latest-notes .notes-picture {
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 56rem) {
+  .latest-notes {
+    padding-block: var(--spacing-scene);
+  }
+
+  .latest-notes ol {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 5rem;
+  }
+}
