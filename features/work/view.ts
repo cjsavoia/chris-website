@@ -26,5 +26,10 @@ export const work: Html = html`<section class="work" id="work" data-theme="robot
       <h3>Lead System Engineer, LNA Laser Technology</h3>
       <p>I built laser welding, marking and cutting systems with industrial robots.</p>
     </li>
+    <li>
+      <p class="work-years">2013</p>
+      <h3><a href="https://vimeo.com/108607393">EuroTrip, a thesis film</a></h3>
+      <p>I spent two months in Slovenia writing my engineering thesis, and took a camera to a different European city each week.</p>
+    </li>
   </ol>
 </section>`;

@@ -8,7 +8,7 @@ test('moving over the steel marks it, and the name stays readable to a screen re
   const steel = page.locator('.steel');
   await expect(steel).toHaveClass(/is-drawn/);
 
-  const markedPixels = () =>
+  const heatedPixels = () =>
     steel.locator('canvas').evaluate(
       (canvas: HTMLCanvasElement) =>
         new Promise<number>((resolve) => {
@@ -16,15 +16,18 @@ test('moving over the steel marks it, and the name stays readable to a screen re
             const copy = new OffscreenCanvas(canvas.width, canvas.height).getContext('2d');
             copy?.drawImage(canvas, 0, 0);
             const top = copy?.getImageData(0, 0, canvas.width, canvas.height / 2).data ?? [];
-            resolve(top.filter((value, index) => index % 4 === 0 && value < 70).length);
+            const redBelowBlue = (red: number, index: number) => (top[index + 2] ?? 0) - red > 130;
+            resolve(
+              top.filter((value, index) => index % 4 === 0 && redBelowBlue(value, index)).length,
+            );
           });
         }),
     );
-  const before = await markedPixels();
+  expect(await heatedPixels()).toBeLessThan(50);
   const area = await steel.boundingBox();
   const left = area?.x ?? 0;
   const top = (area?.y ?? 0) + 100;
   await page.mouse.move(left + 200, top);
   await page.mouse.move(left + 500, top + 40, { steps: 12 });
-  await expect.poll(markedPixels).toBeGreaterThan(before + 200);
+  await expect.poll(heatedPixels).toBeGreaterThan(200);
 });
