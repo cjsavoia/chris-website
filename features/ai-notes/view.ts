@@ -17,9 +17,9 @@ const noteItem = ({ added, title, author, link, note, original }: Entry): Html =
     </li>`;
 };
 
-export const aiNotes: Html = html`<section class="ai-notes" aria-labelledby="ai-notes">
+export const aiNotes: Html = html`<section class="ai-notes" id="ai" data-theme="ai" aria-labelledby="ai-title">
   <div class="ai-notes-heading">
-    <h2 id="ai-notes">The meta on AI is changing quickly.</h2>
+    <h2 id="ai-title">The meta on AI is changing quickly.</h2>
     <p>Here are a few things I incorporate into my builds that have helped me.</p>
   </div>
   <ol>${entries.map(noteItem)}</ol>

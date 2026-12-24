@@ -1,33 +1,31 @@
 .intro {
   display: grid;
-  gap: clamp(2rem, 5vw, 4.5rem) 5vw;
-  padding: clamp(2rem, 6vh, 5rem) var(--gutter) clamp(4rem, 9vw, 8rem);
+  gap: clamp(2rem, 4vw, 4rem) 6vw;
+  padding: 0 var(--edge) clamp(3rem, 7vw, 7rem);
 }
 
-.intro h1 {
-  margin-left: -0.05em;
-  font-size: clamp(5rem, 16vw, 22rem);
-  font-weight: 700;
-  line-height: 0.84;
-  letter-spacing: -0.03em;
+.intro-text,
+.intro figure {
+  margin: 0 var(--inset);
 }
 
 .intro-text {
   display: grid;
   gap: 1.5rem;
   align-content: start;
-  max-width: 34rem;
 }
 
-.intro p,
-.intro figure {
+.intro p {
+  max-width: 34rem;
   margin: 0;
 }
 
 .intro .intro-line {
-  font-size: clamp(1.625rem, 2.7vw, 2.625rem);
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  max-width: 46rem;
+  font-size: clamp(1.75rem, 3.6vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .intro-links {
@@ -39,6 +37,7 @@
   display: block;
   width: 100%;
   height: auto;
+  border-radius: calc(var(--corner) * 0.6);
 }
 
 .intro figcaption {
@@ -49,20 +48,18 @@
 
 @media (min-width: 48rem) {
   .intro {
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: 7fr 4fr;
   }
 
-  .intro h1 {
+  .intro .steel {
     grid-column: 1 / -1;
   }
 
-  .intro figure {
-    grid-row: 2;
-    grid-column: 1;
+  .intro-text {
+    margin-right: 0;
   }
 
-  .intro-text {
-    grid-row: 2;
-    grid-column: 2;
+  .intro figure {
+    margin-left: 0;
   }
 }

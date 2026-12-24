@@ -3,8 +3,8 @@ import { type Html, html } from '../../shared/html.ts';
 const podcast =
   'https://podcasts.apple.com/us/podcast/reautomated-a-podcast-by-universal-robots/id1689103395';
 
-export const work: Html = html`<section class="work" aria-labelledby="work">
-  <h2 id="work">Work</h2>
+export const work: Html = html`<section class="work" id="work" data-theme="robots" aria-labelledby="work-title">
+  <h2 id="work-title">Work</h2>
   <ol>
     <li>
       <p class="work-years">Since 2025</p>

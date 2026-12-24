@@ -71,7 +71,7 @@ test('an unknown address leads back to the homepage', async ({ page }) => {
 });
 
 test('styles carry no code comments', () => {
-  for (const file of globSync('{shared,features/*}/*.css')) {
+  for (const file of globSync('{shared,shared/*,features/*}/*.css')) {
     expect(readFileSync(file, 'utf8'), file).not.toContain('/*');
   }
 });
