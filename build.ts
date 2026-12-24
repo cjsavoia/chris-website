@@ -10,11 +10,11 @@ for (const folder of globSync('features/*/images')) {
   cpSync(folder, 'dist/images', { recursive: true, force: false, errorOnExist: true });
 }
 
-const styles = globSync('{shared,features/*}/*.css').sort().reverse();
+const styles = globSync('{shared,shared/*,features/*}/*.css').sort().reverse();
 writeFileSync('dist/site.css', styles.map((file) => readFileSync(file, 'utf8')).join('\n'));
 
 await build({
-  entryPoints: globSync('features/*/browser.ts').map((file) => ({
+  entryPoints: globSync('{shared,features}/*/browser.ts').map((file) => ({
     in: file,
     out: basename(dirname(file)),
   })),

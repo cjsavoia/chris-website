@@ -1,8 +1,12 @@
 .ai-notes {
   display: grid;
   gap: 3rem 5vw;
-  padding: clamp(3rem, 7vw, 6rem) var(--gutter) clamp(4rem, 10vw, 9rem);
-  border-top: 1px solid var(--line);
+  margin: 0 var(--edge);
+  padding: clamp(3rem, 7vw, 7rem) var(--inset);
+  border-radius: var(--corner);
+  color-scheme: dark;
+  color: var(--ink);
+  background: #07111a;
 }
 
 .ai-notes-heading p {
@@ -61,7 +65,8 @@
   max-width: 38rem;
   margin: 1.25rem 0 0;
   padding: 1.5rem;
-  background: light-dark(#e2e9e5, #151b18);
+  border-radius: calc(var(--corner) * 0.5);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .ai-notes blockquote > :first-child {
@@ -75,5 +80,11 @@
 @media (min-width: 60rem) {
   .ai-notes {
     grid-template-columns: 2fr 3fr;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ai-notes {
+    background: var(--panel);
   }
 }

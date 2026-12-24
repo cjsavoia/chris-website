@@ -1,8 +1,8 @@
 import { type Html, html } from '../../shared/html.ts';
 
-export const space: Html = html`<section class="space" aria-labelledby="space">
+export const space: Html = html`<section class="space" id="space" data-theme="space" aria-labelledby="space-title">
   <div>
-    <h2 id="space">I love space.</h2>
+    <h2 id="space-title">I love space.</h2>
     <p>Especially Starship.</p>
   </div>
   <figure>

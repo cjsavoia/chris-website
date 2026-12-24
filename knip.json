@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["pages/*.ts", "features/*/browser.ts"]
+  "entry": ["pages/*.ts", "{shared,features}/*/browser.ts"]
 }

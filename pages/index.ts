@@ -10,5 +10,6 @@ export const page: Page = {
   title: 'Chris Savoia, Global Head of UR+ Ecosystem',
   description:
     'Chris Savoia runs the UR+ ecosystem at Universal Robots, the collaborative robot company.',
+  scripts: ['steel'],
   main: html`${intro}${work}${projectList}${aiNotes}${space}`,
 };
