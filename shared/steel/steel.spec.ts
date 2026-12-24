@@ -16,7 +16,7 @@ test('moving over the steel marks it, and the name stays readable to a screen re
             const copy = new OffscreenCanvas(canvas.width, canvas.height).getContext('2d');
             copy?.drawImage(canvas, 0, 0);
             const top = copy?.getImageData(0, 0, canvas.width, canvas.height / 2).data ?? [];
-            const redBelowBlue = (red: number, index: number) => (top[index + 2] ?? 0) - red > 100;
+            const redBelowBlue = (red: number, index: number) => (top[index + 2] ?? 0) - red > 130;
             resolve(
               top.filter((value, index) => index % 4 === 0 && redBelowBlue(value, index)).length,
             );
