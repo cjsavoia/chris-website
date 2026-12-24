@@ -1,4 +1,4 @@
-import { isStill } from '../light/stage.ts';
+import { isStill } from '../light/still.ts';
 import { drawEngraving, type Engraving } from './engraving.ts';
 import type { Point, Steel } from './steel.ts';
 

@@ -1,9 +1,69 @@
 {
-  "id": "d89e54a6-67c9-4424-b383-c8dec19d58a7",
+  "id": "90b9b960-4495-499b-858d-05ab2e4d9793",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.website": {
+      "name": "website",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "made_for": {
+          "name": "made_for",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "website_name_unique": {
+          "name": "website_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "website_url_must_start_with_https": {
+          "name": "website_url_must_start_with_https",
+          "value": "\"website\".\"url\" ~ '^https://'"
+        },
+        "website_url_must_not_carry_a_tracking_code": {
+          "name": "website_url_must_not_carry_a_tracking_code",
+          "value": "\"website\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.experience": {
       "name": "experience",
       "schema": "",
@@ -66,66 +126,6 @@
         "experience_link_must_not_carry_a_tracking_code": {
           "name": "experience_link_must_not_carry_a_tracking_code",
           "value": "\"experience\".\"link\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.website": {
-      "name": "website",
-      "schema": "",
-      "columns": {
-        "url": {
-          "name": "url",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "made_for": {
-          "name": "made_for",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "summary": {
-          "name": "summary",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "website_name_unique": {
-          "name": "website_name_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "name"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "website_url_must_start_with_https": {
-          "name": "website_url_must_start_with_https",
-          "value": "\"website\".\"url\" ~ '^https://'"
-        },
-        "website_url_must_not_carry_a_tracking_code": {
-          "name": "website_url_must_not_carry_a_tracking_code",
-          "value": "\"website\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
         }
       },
       "isRLSEnabled": false

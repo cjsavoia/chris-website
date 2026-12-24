@@ -2,7 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api';
 import { sql } from 'drizzle-orm';
-import { createDatabase } from './database.ts';
+import { database } from './database.ts';
 
 test('every change to a table has its migration', async () => {
   const tables = await Promise.all(
@@ -40,7 +40,6 @@ const refused = [
 ];
 
 test('the database refuses rows the site could not show', async () => {
-  const database = await createDatabase();
   for (const { row, insert, because } of refused) {
     await expect(database.execute(insert), row).rejects.toMatchObject({
       cause: { constraint: because },
