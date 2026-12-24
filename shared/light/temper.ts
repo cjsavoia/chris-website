@@ -1,6 +1,6 @@
 export type Color = readonly [red: number, green: number, blue: number];
 
-export const thickestOxide = 180;
+const thickestOxide = 180;
 
 const bareSteel = 0xcd;
 const calculated: readonly (readonly [nanometers: number, color: number])[] = [
@@ -40,3 +40,11 @@ export const oxideColor = (nanometers: number): Color => {
   const mix = (index: 0 | 1 | 2) => from[index] + (to[index] - from[index]) * part;
   return [mix(0), mix(1), mix(2)];
 };
+
+export const rampStep = 5;
+
+export const oxideRamp = new Float32Array(
+  Array.from({ length: thickestOxide / rampStep + 1 }, (_, index) =>
+    oxideColor(index * rampStep).map((part) => part ** 1.6),
+  ).flat(),
+);

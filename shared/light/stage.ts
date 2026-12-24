@@ -2,7 +2,7 @@ import { isStill } from './still.ts';
 
 export type Size = { readonly width: number; readonly height: number; readonly scale: number };
 
-export type Scene = {
+type Scene = {
   readonly resize: (size: Size) => void;
   readonly draw: (seconds: number) => void;
 };
