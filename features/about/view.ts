@@ -7,13 +7,7 @@ export const about: Html = html`<section class="about" id="about" aria-labelledb
     <figcaption class="caption">Photo by Christine Semmler, Visual Folklore</figcaption>
   </figure>
   <div class="about-words">
-    <h2 id="about-title">Hi, I'm Chris</h2>
-    <ul class="about-loves">
-      <li>Robots.</li>
-      <li>Space.</li>
-      <li>Food.</li>
-    </ul>
-    <p class="about-lead">Builder, tinkerer, traveler, and always learning how things work.</p>
+    <h2 id="about-title">Builder, traveler, and always learning how things work</h2>
     <p class="about-links"><a href="${linkedin}">LinkedIn</a> <a href="${github}">GitHub</a> <a href="/contact">Contact</a></p>
   </div>
 </section>`;
