@@ -1,5 +1,6 @@
 import { type Html, html } from './html.ts';
 import { github, linkedin, sourceCode } from './links.ts';
+import { wordmark } from './steel/wordmark.ts';
 
 export type Page = {
   readonly title: string;
@@ -28,8 +29,8 @@ export const renderPage = ({ title, description, main, scripts = [] }: Page): st
   </head>
   <body>
     <header class="site-header">
+      <a class="site-mark" href="/" aria-label="Home">${wordmark('cs')}</a>
       <nav aria-label="Main">
-        <a href="/">Home</a>
         <a href="/#about">About</a>
         <a href="/#family">Family</a>
         <a href="/notes">Notes</a>
