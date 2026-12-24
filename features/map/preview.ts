@@ -1,15 +1,13 @@
 import { idOf } from './places/place.ts';
-import { regions } from './places.ts';
+import { places } from './places.ts';
 
 const hour = 3600;
 const metaTag = /<meta\b[^>]*>/gi;
 const shareName = /(?:property|name)\s*=\s*["']?(?:og:image|twitter:image)["'\s>]/i;
 const contentValue = /content\s*=\s*(["'])(?<address>.*?)\1/i;
-const pictureType = /^image\/(?:avif|jpeg|png|webp)\b/;
+const pictureType = /^image\/(?:avif|jpe?g|png|webp)\b/;
 
-const sites = new Map(
-  regions.flatMap(({ places }) => places.map((place) => [idOf(place), place.site] as const)),
-);
+const sites = new Map(places.map((place) => [idOf(place), place.site]));
 
 export const sharePicture = (page: string, site: string): URL | undefined => {
   const tag = page.match(metaTag)?.find((candidate) => shareName.test(candidate)) ?? '';

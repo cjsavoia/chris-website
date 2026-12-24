@@ -1,19 +1,28 @@
+.map-search {
+  position: sticky;
+  z-index: 3;
+  top: 0.75rem;
+  display: block;
+  height: 0;
+  margin-top: 4rem;
+  padding-inline: var(--gutter);
+}
+
+.map-search[hidden] {
+  display: none;
+}
+
 .map-controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 1.5rem;
-  margin-top: 1.5rem;
 }
 
 .map-controls[hidden] {
   display: none;
 }
 
-.map-controls label:first-child {
-  grid-column: 1 / -1;
-}
-
-.map-controls input,
+.map-search input,
 .map-controls select {
   box-sizing: border-box;
   width: 100%;
@@ -25,15 +34,20 @@
   color: var(--color-night-text);
   background: var(--color-night);
   font: inherit;
-  transition: border-color var(--answer);
+  transition: border-color 160ms ease-out;
 }
 
-.map-controls input:hover,
+.map-search input {
+  padding-inline: 1rem;
+  background: var(--map-field);
+}
+
+.map-search input:hover,
 .map-controls select:hover {
   border-color: var(--color-beam);
 }
 
-.map-controls ::placeholder {
+.map-search ::placeholder {
   color: var(--color-night-soft);
   opacity: 1;
 }
@@ -63,4 +77,16 @@
 
 .map:has(.map-place [open]) .map-back {
   display: block;
+}
+
+@media (min-width: 60rem) {
+  .map-search {
+    top: 0;
+    grid-row: 1;
+    grid-column: 1;
+    height: auto;
+    margin-top: 4rem;
+    padding-block: 1rem;
+    background: var(--color-night);
+  }
 }

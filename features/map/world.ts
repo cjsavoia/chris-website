@@ -7,7 +7,7 @@ import { type PlaceItem, placeItems } from './listing.ts';
 import { drawPlaces, lightUp, placesUnder, showPlaces } from './markers.ts';
 
 type World = {
-  readonly show: (places: readonly PlaceItem[]) => void;
+  readonly show: (places: readonly PlaceItem[], around: readonly PlaceItem[]) => void;
   readonly visit: (place: PlaceItem) => void;
   readonly leave: () => void;
 };
@@ -18,13 +18,16 @@ const farSide: Position = [150, 10];
 const turnPerSecond = 0.9;
 const widestFrame = 100;
 const globeShare = 1.12;
-const headerSpace = 72;
+const headerSpace = 124;
 const closest = 12;
 
 const zoomToFit = (container: HTMLElement, latitude: number): number => {
   const size = Math.min(container.clientWidth, container.clientHeight - headerSpace) * globeShare;
   return Math.log2((size * Math.PI * Math.cos((latitude * Math.PI) / 180)) / 512);
 };
+
+const trips = (places: readonly PlaceItem[]): Position[] =>
+  places.filter(({ saved }) => !saved).map(({ at }) => at);
 
 export const drawMap = (container: HTMLElement, open: (place: PlaceItem) => void): World => {
   setWorkerUrl('/scripts/maplibre-gl-worker.mjs');
@@ -40,12 +43,7 @@ export const drawMap = (container: HTMLElement, open: (place: PlaceItem) => void
     attributionControl: { compact: false },
   });
   map.setPadding({ top: headerSpace });
-  const globe = globeLayer(
-    map,
-    home,
-    still,
-    shown.map(({ at }) => at),
-  );
+  const globe = globeLayer(map, home, still, trips(shown));
   map.on('style.load', () => {
     map.addLayer(globe.layer);
     drawPlaces(map, shown);
@@ -99,11 +97,11 @@ export const drawMap = (container: HTMLElement, open: (place: PlaceItem) => void
   requestAnimationFrame(animate);
 
   return {
-    show: (places) => {
+    show: (places, around) => {
       shown = places;
       showPlaces(map, places);
-      globe.show(places.map(({ at }) => at));
-      frame(places);
+      globe.show(trips(places));
+      frame(around);
     },
     visit: ({ id, at }) => {
       atRest = false;

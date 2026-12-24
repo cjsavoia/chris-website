@@ -1,0 +1,52 @@
+import type { Region } from './place.ts';
+
+export const anchorage: Region = {
+  name: 'Anchorage',
+  places: [
+    {
+      name: 'Elmendorf AFB',
+      kind: 'work',
+      at: [61.25364, -149.81125],
+      city: 'Anchorage',
+      state: 'Alaska',
+      country: 'United States',
+      address: 'Anchorage',
+      google: '12595094451020929531',
+      openStreetMap: 'relation/7368334',
+    },
+    {
+      name: 'Winner Creek Gorge Trail Head (Lower Winner Creek Trail)',
+      kind: 'see',
+      at: [60.99543, -149.0926],
+      city: 'Anchorage',
+      state: 'Alaska',
+      country: 'United States',
+      address: '601 Crow Creek Rd',
+      google: '792080289687883101',
+    },
+    {
+      name: 'Flattop Mountain',
+      kind: 'see',
+      at: [61.09056, -149.66528],
+      city: 'Anchorage',
+      state: 'Alaska',
+      country: 'United States',
+      address: 'Anchorage',
+      google: '5985498327089741862',
+      openStreetMap: 'node/411881796',
+    },
+    {
+      name: 'White Spot Cafe',
+      kind: 'eat',
+      at: [61.21868, -149.88381],
+      city: 'Anchorage',
+      state: 'Alaska',
+      country: 'United States',
+      address: '109 W 4th Ave',
+      cuisine: 'Diner',
+      site: 'https://www.whitespotcafe.com',
+      google: '7584368616237936317',
+      openStreetMap: 'node/5246514228',
+    },
+  ],
+};

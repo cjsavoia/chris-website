@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { sunOverhead } from './globe/sun.ts';
 import { idOf } from './places/place.ts';
-import { regions } from './places.ts';
+import { places } from './places.ts';
 import { sharePicture } from './preview.ts';
 import { placeItem } from './view.ts';
 
@@ -11,6 +11,8 @@ const table = {
   kind: 'eat',
   at: [48.85, 2.35],
   city: 'Paris',
+  country: 'France',
+  region: 'Europe',
   book: 'https://resy.com/cities/par/a-table',
   rating: 4,
   note: 'Sit at the bar.',
@@ -23,7 +25,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('/map', async (route) => {
     const response = await route.fetch();
     const body = await response.text();
-    const { markup } = placeItem({ name: 'Europe', places: [] }, table);
+    const { markup } = placeItem(table);
     await route.fulfill({ response, body: body.replace('</ol>', `${markup}</ol>`) });
   });
   await page.goto('/map');
@@ -55,10 +57,10 @@ test('the best places come first', async ({ page }) => {
 });
 
 test('a rated place shows its stars, note and where to book', async ({ page }) => {
-  const place = page.locator('#a-table');
+  const place = page.locator('#a-table-paris');
   await place.getByRole('heading').click();
   await expect(place.getByRole('img', { name: '4 out of 5 stars' })).toBeVisible();
-  await expect(place).toContainText('Eat · Paris');
+  await expect(place).toContainText('Food · Paris, France');
   await expect(place).toContainText('Sit at the bar.');
   await expect(place).toContainText(/[\d,]+ miles from Boston\. .*sun .*horizon/);
   await expect(place.getByRole('link', { name: 'Book on Resy' })).toBeVisible();
@@ -89,7 +91,7 @@ test('touching a light on the globe opens that place', async ({ page }) => {
   await expect(async () => {
     await page
       .locator('.map-canvas')
-      .click({ position: { x: (width ?? 0) / 2, y: ((height ?? 0) + 72) / 2 } });
+      .click({ position: { x: (width ?? 0) / 2, y: ((height ?? 0) + 124) / 2 } });
     await expect(page).toHaveURL(/#lake-bled$/, { timeout: 500 });
   }).toPass();
 });
@@ -121,7 +123,6 @@ test('a place shows its share picture when there is one', async ({ page }) => {
 });
 
 test('every place has its own link and is somewhere on Earth', () => {
-  const places = regions.flatMap((region) => region.places);
   expect(new Set(places.map(idOf)).size).toBe(places.length);
   for (const { name, at } of places) {
     expect(Math.abs(at[0]), name).toBeLessThanOrEqual(90);

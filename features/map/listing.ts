@@ -1,4 +1,4 @@
-import type { Position } from './globe/sphere.ts';
+import { angleBetween, type Position, toVector } from './globe/sphere.ts';
 
 const all = (selector: string): HTMLElement[] => [
   ...document.querySelectorAll<HTMLElement>(selector),
@@ -24,7 +24,8 @@ export const placeItems = all('.map-place').map((element) => ({
   region: element.dataset.region ?? '',
   rating: Number(element.dataset.rating),
   at: position(element.dataset.at),
-  words: plain(element.querySelector('summary')?.textContent ?? ''),
+  saved: 'saved' in element.dataset,
+  words: ` ${plain(`${element.querySelector('summary')?.textContent} ${element.dataset.find}`)}`,
 }));
 
 export type PlaceItem = (typeof placeItems)[number];
@@ -40,39 +41,78 @@ const orders: Record<string, (a: PlaceItem, b: PlaceItem) => number> = {
   north: (a, b) => b.at[1] - a.at[1],
 };
 
-export const startControls = (onChange: (shown: readonly PlaceItem[]) => void): void => {
+type Results = { readonly found: readonly PlaceItem[]; readonly nearby: readonly PlaceItem[] };
+
+const fewEnough = 12;
+const nearbyInRadians = 5 / 3959;
+
+const aroundThem = (found: readonly PlaceItem[], others: readonly PlaceItem[]): PlaceItem[] => {
+  const spots = found.map(({ at }) => toVector(at));
+  const distance = (place: PlaceItem) =>
+    Math.min(...spots.map((spot) => angleBetween(spot, toVector(place.at))));
+  return others
+    .map((place) => ({ place, away: distance(place) }))
+    .filter(({ away }) => away < nearbyInRadians)
+    .toSorted((a, b) => a.away - b.away)
+    .map(({ place }) => place);
+};
+
+const countOf = ({ found, nearby }: Results): string => {
+  const places = found.length === 1 ? '1 place' : `${found.length} places`;
+  return nearby.length > 0 ? `${places}, then ${nearby.length} more nearby` : places;
+};
+
+export const startControls = (onChange: (results: Results) => void): void => {
+  const search = document.querySelector<HTMLElement>('.map-search');
   const controls = document.querySelector<HTMLElement>('.map-controls');
   const list = document.querySelector('.map-list ol');
   const count = document.querySelector('.map-count');
-  if (!(controls && list && count)) {
+  if (!(search && controls && list && count)) {
     return;
   }
   const chosen = (name: string): string =>
-    controls.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`)?.value ?? '';
+    document.querySelector<HTMLInputElement | HTMLSelectElement>(`.map [name="${name}"]`)?.value ??
+    '';
 
-  const update = (): readonly PlaceItem[] => {
-    const words = plain(chosen('search')).split(/\s+/);
+  const update = (): Results => {
+    const words = plain(chosen('search'))
+      .split(/[\s,]+/)
+      .filter(Boolean);
     const [region, kind, stars] = [chosen('region'), chosen('kind'), Number(chosen('stars'))];
-    const matches = (place: PlaceItem) =>
-      (!region || place.region === region) &&
-      (!kind || place.kind === kind) &&
-      place.rating >= stars &&
-      words.every((word) => place.words.includes(word));
-    const shown = placeItems.filter(matches);
+    const allowed = placeItems.filter(
+      (place) =>
+        (!region || place.region === region) &&
+        (!kind || place.kind === kind) &&
+        place.rating >= stars,
+    );
+    const found = allowed
+      .filter((place) => words.every((word) => place.words.includes(` ${word}`)))
+      .toSorted(orders[chosen('order')]);
+    const nearby =
+      words.length > 0 && found.length <= fewEnough
+        ? aroundThem(
+            found,
+            allowed.filter((place) => !found.includes(place)),
+          )
+        : [];
+    const shown = new Set([...found, ...nearby]);
     for (const place of placeItems) {
-      place.element.hidden = !shown.includes(place);
+      place.element.hidden = !shown.has(place);
     }
-    list.append(...placeItems.toSorted(orders[chosen('order')]).map(({ element }) => element));
-    count.textContent = shown.length === 1 ? '1 place' : `${shown.length} places`;
-    return shown;
+    list.append(...[...shown].map(({ element }) => element));
+    count.textContent = countOf({ found, nearby });
+    return { found, nearby };
   };
 
-  controls.hidden = false;
-  controls.addEventListener('input', ({ target }) => {
-    const shown = update();
+  const showResults = ({ target }: Event) => {
+    const results = update();
     if (!(target instanceof HTMLSelectElement && target.name === 'order')) {
-      onChange(shown);
+      onChange(results);
     }
-  });
+  };
+  for (const part of [search, controls]) {
+    part.hidden = false;
+    part.addEventListener('input', showResults);
+  }
   update();
 };

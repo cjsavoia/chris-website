@@ -1,5 +1,5 @@
 import { type PlaceItem, placeItems, startControls } from './listing.ts';
-import { closePlaces, openPlace, startOpening } from './opening.ts';
+import { closePlaces, openPlace, showPictures, startOpening } from './opening.ts';
 import { drawMap } from './world.ts';
 
 const canvas = document.querySelector<HTMLElement>('.map-canvas');
@@ -17,10 +17,11 @@ const tryToDraw = (container: HTMLElement): ReturnType<typeof drawMap> | undefin
 const world = canvas ? tryToDraw(canvas) : undefined;
 let shown: readonly PlaceItem[] = placeItems;
 
-startControls((places) => {
-  shown = places;
-  world?.show(places);
+startControls(({ found, nearby }) => {
+  shown = [...found, ...nearby];
+  world?.show(shown, found);
 });
+showPictures();
 startOpening(
   (place) => world?.visit(place),
   () => world?.leave(),

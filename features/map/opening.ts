@@ -18,16 +18,18 @@ const describe = (at: Position): string => {
   return away + describeSky(at);
 };
 
-const showPicture = ({ element, id }: PlaceItem): void => {
-  const frame = element.querySelector('.map-picture:empty');
-  if (!frame) {
-    return;
+export const showPictures = (): void => {
+  for (const { element, id } of placeItems) {
+    const frame = element.querySelector('.map-picture');
+    if (frame) {
+      const picture = new Image(640, 360);
+      picture.alt = '';
+      picture.loading = 'lazy';
+      picture.addEventListener('error', () => frame.remove());
+      picture.src = `/previews/${id}`;
+      frame.append(picture);
+    }
   }
-  const picture = new Image(640, 360);
-  picture.alt = '';
-  picture.addEventListener('error', () => frame.remove());
-  picture.src = `/previews/${id}`;
-  frame.append(picture);
 };
 
 export const openPlace = (place: PlaceItem): void => {
@@ -50,7 +52,6 @@ export const startOpening = (onOpen: (place: PlaceItem) => void, onClose: () => 
       if (place.details?.open) {
         history.replaceState(null, '', `#${place.id}`);
         place.element.querySelector('.map-sky')?.replaceChildren(describe(place.at));
-        showPicture(place);
         place.element.scrollIntoView({ block: 'start' });
         onOpen(place);
       } else if (linkedPlace() === place) {

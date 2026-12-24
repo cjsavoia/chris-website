@@ -1,40 +1,20 @@
-@font-face {
-  font-family: "Mona Sans";
-  src: url("/fonts/mona-sans.woff2") format("woff2");
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
-  font-display: swap;
-}
-
 :root {
-  --color-night: #071019;
-  --color-night-text: #eaf3f8;
-  --color-night-soft: #9fb6c5;
-  --color-beam: #8fd2ff;
-  --color-steel: #a9bbc7;
   --map-lamp: #ffb765;
   --map-water: #0d2233;
   --map-park: #0a1a22;
   --map-street: #1d3547;
   --map-road: #4f7f9f;
   --map-building: #3c5262;
+  --map-field: #12222f;
   --map-line: #1c2f3d;
   --map-unlit: #30475a;
-  --answer: 160ms ease-out;
-  --develop: 900ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 body:has(.map) {
-  --page: var(--color-night);
-  --ink: var(--color-night-text);
-  --quiet: var(--color-night-soft);
-  --accent: var(--color-beam);
-  --body: "Mona Sans", system-ui, sans-serif;
-  --display: "Mona Sans", system-ui, sans-serif;
-
-  position: relative;
   color-scheme: dark;
-  color: var(--color-night-text);
   background: var(--color-night);
-  font-family: var(--body);
+}
+
+body:has(.map) .site-header a {
+  color: var(--color-night-text);
 }

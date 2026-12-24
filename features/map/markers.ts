@@ -46,15 +46,15 @@ export const drawPlaces = (map: MapView, places: readonly PlaceItem[]): void => 
     id: 'place-glow',
     paint: {
       'circle-color': color('color-beam'),
-      'circle-radius': brighter(6, 2.6),
+      'circle-radius': brighter(4, 3),
       'circle-blur': 1,
-      'circle-opacity': ['+', 0.3, ['*', 0.12, ['get', 'rating']]],
+      'circle-opacity': ['+', 0.2, ['*', 0.14, ['get', 'rating']]],
     },
   });
   map.addLayer({
     ...circle,
     id: lights,
-    paint: { 'circle-color': color('color-night-text'), 'circle-radius': brighter(1.5, 0.35) },
+    paint: { 'circle-color': color('color-night-text'), 'circle-radius': brighter(1.1, 0.4) },
   });
   map.addLayer({
     ...circle,
