@@ -9,7 +9,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "build": "node build.ts",
+    "build": "node features/notes/share-images.ts && node build.ts",
     "dev": "wrangler dev",
     "fix": "oxlint --fix && biome check --write",
     "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate dist && tsc && knip && designmd lint DESIGN.md",
@@ -30,6 +30,7 @@
     "marked": "18.4.4",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
+    "sharp": "0.35.6",
     "three": "0.188.0",
     "typescript": "7.1.2",
     "wrangler": "4.177.0",

@@ -1,5 +1,6 @@
 import { type Html, html } from '../../shared/html.ts';
 import { type Entry, entries, type Find, type Thought } from './entries.ts';
+import { pictures } from './pictures.ts';
 import { topics } from './topics.ts';
 
 const shownOnHomepage = 4;
@@ -9,6 +10,13 @@ const siteName = (link: string): string => new URL(link).hostname.replace(/^www\
 
 const dateOf = ({ added }: Entry): Html =>
   html`<time datetime="${added}">${shortDate.format(new Date(added))}</time>`;
+
+const picture = (id: string, link: string): Html | '' => {
+  const found = pictures.get(id);
+  return found
+    ? html`<a class="notes-picture" href="${link}" tabindex="-1" aria-hidden="true"><img src="${found.address}" width="${String(found.width)}" height="${String(found.height)}" loading="lazy" alt=""></a>`
+    : '';
+};
 
 const thoughtBody = ({ thought }: Thought): Html =>
   html`<div class="notes-thought">${thought}</div>`;
@@ -22,20 +30,32 @@ const originalReader = (link: string, original: Html): Html => html`
         <blockquote cite="${link}">${original}</blockquote>
       </details>`;
 
-const findBody = ({ title, author, link, note, excerpt, original }: Find): Html => html`
-      <h2><a href="${link}">${title}</a></h2>
-      <p class="notes-source caption">${author}, ${siteName(link)}</p>${noteLine(note)}${
-        excerpt
-          ? html`<blockquote class="notes-excerpt" cite="${link}"><p>${excerpt}</p></blockquote>`
-          : ''
-      }${original ? originalReader(link, original) : ''}`;
+const quote = ({ link, excerpt }: Find): Html | '' =>
+  excerpt
+    ? html`<blockquote class="notes-excerpt" cite="${link}"><p>${excerpt}</p></blockquote>`
+    : '';
+
+const findItem = (entry: Find, meta: Html): Html => {
+  const { id, title, author, link, note, original } = entry;
+  const shown = picture(id, link);
+  return html`${shown || quote(entry)}
+      <div class="notes-body">${meta}
+        <h2><a href="${link}">${title}</a></h2>
+        <p class="notes-source caption">${author}, ${siteName(link)}</p>${noteLine(note)}${shown && quote(entry)}${
+          original ? originalReader(link, original) : ''
+        }
+      </div>`;
+};
 
 const noteItem = (entry: Entry): Html => {
+  const { id, topic } = entry;
+  const meta = html`<p class="notes-meta caption"><span class="notes-topic">${topics[topic]}</span> <a href="#${id}">${dateOf(entry)}</a></p>`;
   return html`
-    <li id="${entry.id}" data-topic="${entry.topic}">
-      <p class="notes-meta caption"><span class="notes-topic">${topics[entry.topic]}</span> <a href="#${entry.id}">${dateOf(entry)}</a></p>
-      <div class="notes-body">${'thought' in entry ? thoughtBody(entry) : findBody(entry)}</div>
-    </li>`;
+    <li id="${id}" data-topic="${topic}">${
+      'thought' in entry
+        ? html`<div class="notes-body">${meta}${thoughtBody(entry)}</div>`
+        : findItem(entry, meta)
+    }</li>`;
 };
 
 const choice = (value: string, name: string): Html =>
@@ -62,9 +82,9 @@ const latestItem = (entry: Entry): Html => {
   const body =
     'thought' in entry
       ? thoughtBody(entry)
-      : html`<h3><a href="${entry.link}">${entry.title}</a></h3><p class="notes-source caption">${entry.author}</p>${noteLine(entry.note)}`;
+      : html`${picture(entry.id, entry.link)}<h3><a href="${entry.link}">${entry.title}</a></h3><p class="notes-source caption">${entry.author}</p>${noteLine(entry.note)}`;
   return html`
-    <li><p class="notes-topic caption">${topics[entry.topic]}</p>${body}</li>`;
+    <li>${body}</li>`;
 };
 
 export const latestNotes: Html = html`<section class="latest-notes night" id="notes" aria-labelledby="notes-title">

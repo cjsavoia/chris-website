@@ -75,10 +75,8 @@ note: Why this helps me.
 The text of the original.
 ```
 
-### Add a project
-
-Add it to `features/projects/projects.ts`, with two pictures of its homepage in `features/projects/images/`,
-1600 and 800 pixels wide.
+The build loads the picture a site offers for sharing. If it has none, save your own as
+`features/notes/images/short-name.webp`, 1200 pixels wide.
 
 ## How it looks
 
