@@ -177,14 +177,14 @@ insert into note (id, added, topic, words, link) values
     'art-of-electronics',
     '2026-12-23 21:15 America/New_York',
     'electronics',
-    'My bible for some years. Taught me so much electronics. Every session is a lab, so you build the circuit right after you read about it. You make a radio in chapter 3 and an op amp out of transistors in chapter 5.',
+    'My bible for some years, and it taught me so much electronics. Every session is a lab, so you build the circuit right after you read about it. You make a radio in chapter 3 and an op amp out of transistors in chapter 5.',
     'https://learningtheartofelectronics.com'
   ),
   (
     'how-a-car-works',
     '2026-12-23 21:16 America/New_York',
     'cars',
-    'Awesome. 24 articles that go through a car one system at a time, like the clutch, brakes, steering and suspension. Carburetors are in there too. The ones on the engine are a good place to start.',
+    'Awesome set of 24 articles that go through a car one system at a time, like the clutch, brakes, steering and suspension. Carburetors are in there too. The ones on the engine are a good place to start.',
     'https://www.howacarworks.com/basics'
   ),
   (
