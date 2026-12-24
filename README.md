@@ -43,17 +43,32 @@ npm run dev
 
 Merging to `main` publishes the site through Cloudflare Workers.
 
-### Add an AI note
+### Add a note
 
-Add a file to `features/ai-notes/entries/`, named with its date, such as `2026-12-23-short-name.md`. The
-newest shows first. `note` is what I think of it, and the text below the lines is the original. Both are
-optional.
+Add a file to `features/notes/entries/`, named with its date and time, such as
+`2026-12-23-0930-short-name.md`. The newest shows first. `topic` is one of those in `features/notes/topics.ts`.
+
+A thought is a topic and some text:
+
+```text
+---
+topic: ai
+---
+
+What I think.
+```
+
+A link has more. The last three parts are optional: `excerpt` is a line or two quoted large, `note` is
+what I think of it, and the text below the lines is the original, which opens when a visitor asks for it.
+Quote other people word for word, and keep it short unless they allow copying.
 
 ```text
 ---
 title: Skills For Real Engineers
 author: Matt Pocock
+topic: ai
 link: https://github.com/mattpocock/skills
+excerpt: These skills are designed to be small, easy to adapt, and composable.
 note: Why this helps me.
 ---
 

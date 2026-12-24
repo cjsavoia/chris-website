@@ -1,7 +1,7 @@
 ---
-
 title: Skills For Real Engineers
 author: Matt Pocock
+topic: ai
 link: https://github.com/mattpocock/skills
 ---
 

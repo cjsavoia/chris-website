@@ -1,5 +1,5 @@
-import { aiNotes } from '../features/ai-notes/view.ts';
 import { intro } from '../features/intro/view.ts';
+import { latestNotes } from '../features/notes/view.ts';
 import { projectList } from '../features/projects/view.ts';
 import { space } from '../features/space/view.ts';
 import { work } from '../features/work/view.ts';
@@ -11,5 +11,5 @@ export const page: Page = {
   description:
     'Chris Savoia runs the UR+ ecosystem at Universal Robots, the collaborative robot company.',
   scripts: ['steel'],
-  main: html`${intro}${work}${projectList}${aiNotes}${space}`,
+  main: html`${intro}${work}${projectList}${latestNotes}${space}`,
 };

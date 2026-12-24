@@ -33,7 +33,7 @@ export const renderPage = ({ title, description, main, scripts = [] }: Page): st
       <nav aria-label="Main">
         <a href="/#work" data-theme="robots">Work</a>
         <a href="/#websites" data-theme="websites">Websites</a>
-        <a href="/#ai" data-theme="ai">AI</a>
+        <a href="/notes" data-theme="ai">Notes</a>
         <a href="/#space" data-theme="space">Space</a>
         <a href="/contact">Contact</a>
       </nav>
