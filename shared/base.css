@@ -94,7 +94,8 @@ a:hover {
   background: var(--color-beam);
 }
 
-.night {
+.night,
+.scene {
   --soft: var(--color-night-soft);
   --press: var(--color-beam);
 
