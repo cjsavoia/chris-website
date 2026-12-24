@@ -25,6 +25,7 @@ export const carolina: Region = {
       cuisine: 'American',
       site: 'https://www.hollywoodsrestaurant.com/',
       google: '5825440162785984104',
+      openStreetMap: 'way/1055248594',
     },
     {
       name: 'Burial Beer Co.',
@@ -37,6 +38,7 @@ export const carolina: Region = {
       cuisine: 'Brewery',
       site: 'https://www.burialbeer.com',
       google: '7807910946591767582',
+      openStreetMap: 'way/403093763',
     },
     {
       name: 'Catawba Brewing Company South Slope Asheville',
@@ -60,6 +62,7 @@ export const carolina: Region = {
       cuisine: 'Brewery',
       site: 'https://www.greenmanbrewery.com',
       google: '16589328945037341319',
+      openStreetMap: 'way/548423421',
     },
     {
       name: 'The Omni Grove Park Inn',
@@ -71,6 +74,7 @@ export const carolina: Region = {
       address: '290 Macon Ave',
       site: 'https://www.omnihotels.com/hotels/asheville-grove-park',
       google: '7486234720263672741',
+      openStreetMap: 'way/456113421',
     },
     {
       name: 'Bhramari Brewing Company',
@@ -83,6 +87,7 @@ export const carolina: Region = {
       cuisine: 'Brewery',
       site: 'https://bhramaribrewing.com',
       google: '8773290832675771047',
+      openStreetMap: 'node/12333554745',
     },
     {
       name: 'Sierra Nevada Brewing Co.',
@@ -95,6 +100,7 @@ export const carolina: Region = {
       cuisine: 'Brewery',
       site: 'https://sierranevada.com/',
       google: '11213320926954305093',
+      openStreetMap: 'relation/8274587',
     },
     {
       name: 'Sands Ocean Club Resort',
@@ -106,6 +112,7 @@ export const carolina: Region = {
       address: '9550 Shore Dr',
       site: 'https://myrtlecondosforless.com/',
       google: '7478771053971246430',
+      openStreetMap: 'way/480489473',
     },
     {
       name: 'Wicked Weed Brewing Pub',

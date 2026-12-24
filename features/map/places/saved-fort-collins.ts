@@ -13,6 +13,7 @@ export const fortCollins: Region = {
       address: '107 Linden St',
       site: 'https://PinballJones.com/',
       google: '8980878882999531069',
+      openStreetMap: 'node/1853817451',
     },
     {
       name: 'The Bean Cycle',
@@ -47,6 +48,7 @@ export const fortCollins: Region = {
       address: '111 Chestnut St',
       site: 'https://www.marriott.com/en-us/hotels/ftcak-the-elizabeth-hotel-autograph-collection/overview/',
       google: '4577996987736177166',
+      openStreetMap: 'way/483540571',
     },
     {
       name: 'The Still Whiskey Steaks',
@@ -59,6 +61,7 @@ export const fortCollins: Region = {
       cuisine: 'Steakhouse',
       site: 'https://thestillwhiskeysteaks.com',
       google: '9165905866069353462',
+      openStreetMap: 'node/5862422645',
     },
     {
       name: 'Sonny Lubick Steakhouse',
@@ -83,6 +86,7 @@ export const fortCollins: Region = {
       cuisine: 'Comfort food',
       site: 'https://www.theregionalfood.com/',
       google: '9978511644996970533',
+      openStreetMap: 'node/7808103829',
     },
     {
       name: 'RARE Italian',
@@ -95,6 +99,7 @@ export const fortCollins: Region = {
       cuisine: 'Italian',
       site: 'https://www.RAREitalian.com/',
       google: '11504098666978495991',
+      openStreetMap: 'node/1435192535',
     },
     {
       name: "Elliot's Martini Bar",
@@ -107,6 +112,7 @@ export const fortCollins: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.elliotsmartini.com/',
       google: '3124887776737259842',
+      openStreetMap: 'node/932364013',
     },
     {
       name: 'DC Oakes Brewhouse And Eatery',
@@ -136,6 +142,7 @@ export const fortCollins: Region = {
       name: 'Los Chingones',
       kind: 'eat',
       at: [40.52275, -105.01229],
+      city: 'Fort Collins',
       state: 'Colorado',
       country: 'United States',
       address: '3541 E Harmony Rd #110',
@@ -164,6 +171,7 @@ export const fortCollins: Region = {
       cuisine: 'Japanese',
       site: 'https://masahibachisushi.com/',
       google: '15020252434646115121',
+      openStreetMap: 'node/3200433303',
     },
   ],
 };

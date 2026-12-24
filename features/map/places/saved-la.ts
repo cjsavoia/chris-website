@@ -14,6 +14,7 @@ export const la: Region = {
       cuisine: 'Hawaiian',
       site: 'https://www.roysrestaurant.com/locations/ca/anaheim',
       google: '3568395845737404834',
+      openStreetMap: 'node/3370634642',
     },
     {
       name: 'The Pier House',
@@ -37,6 +38,7 @@ export const la: Region = {
       cuisine: 'Bar and grill',
       site: 'https://www.venicewhaler.com/',
       google: '10927479393764578178',
+      openStreetMap: 'way/412766818',
     },
     {
       name: 'Yamashiro Hollywood',
@@ -49,6 +51,7 @@ export const la: Region = {
       cuisine: 'Japanese',
       site: 'https://yamashirohollywood.com/menu/',
       google: '16961195911355386548',
+      openStreetMap: 'relation/12378891',
     },
   ],
 };

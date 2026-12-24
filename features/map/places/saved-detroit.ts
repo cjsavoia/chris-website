@@ -26,6 +26,7 @@ export const detroit: Region = {
       cuisine: 'Cuban',
       site: 'https://www.vicentesdetroit.com/',
       google: '6146386827980749038',
+      openStreetMap: 'node/4173480361',
     },
     {
       name: 'Candy Bar',
@@ -50,6 +51,7 @@ export const detroit: Region = {
       cuisine: 'Gastropub',
       site: 'https://www.thebrakemandetroit.com/',
       google: '12508065423115987203',
+      openStreetMap: 'node/10840569319',
     },
     {
       name: 'Prime + Proper',
@@ -61,6 +63,7 @@ export const detroit: Region = {
       address: '1145 Griswold St',
       cuisine: 'Steakhouse',
       google: '6646554056239689088',
+      openStreetMap: 'node/8863648300',
     },
     {
       name: 'Olin Bar & Kitchen',
@@ -72,6 +75,7 @@ export const detroit: Region = {
       address: '25 E Grand River Ave',
       cuisine: 'Bar and grill',
       google: '17126070219364098692',
+      openStreetMap: 'way/69349725',
     },
     {
       name: 'Joe Muer Seafood',
@@ -84,6 +88,7 @@ export const detroit: Region = {
       cuisine: 'Seafood',
       site: 'https://joemuer.com/detroit-riverfront/',
       google: '7383356058039665305',
+      openStreetMap: 'node/5965233169',
     },
     {
       name: 'London Chop House',
@@ -96,6 +101,7 @@ export const detroit: Region = {
       cuisine: 'Steakhouse',
       site: 'https://www.thelondonchophouse.com',
       google: '269205714064304794',
+      openStreetMap: 'node/5960379049',
     },
     {
       name: 'Ford Field',
@@ -105,7 +111,9 @@ export const detroit: Region = {
       state: 'Michigan',
       country: 'United States',
       address: '2000 Brush St',
+      site: 'https://www.fordfield.com/',
       google: '15317366385796352438',
+      openStreetMap: 'way/110555613',
     },
     {
       name: 'Detroit Foundation Hotel',
@@ -117,6 +125,7 @@ export const detroit: Region = {
       address: '250 W Larned St',
       site: 'https://detroitfoundationhotel.com/',
       google: '11357828799146257974',
+      openStreetMap: 'way/69409226',
     },
     {
       name: 'Westin Book Cadillac Hotel',
@@ -128,6 +137,7 @@ export const detroit: Region = {
       address: '1114 Washington Boulevard',
       site: 'https://www.bookcadillacwestin.com/',
       google: '13759526670038149151',
+      openStreetMap: 'way/1066234397',
     },
     {
       name: 'Hollywood Casino at Greektown',
@@ -137,7 +147,9 @@ export const detroit: Region = {
       state: 'Michigan',
       country: 'United States',
       address: '1211 Chrysler Dr',
+      site: 'https://www.hollywoodgreektown.com/',
       google: '9289272345533886793',
+      openStreetMap: 'way/110580106',
     },
     {
       name: 'Chartreuse Kitchen & Cocktails',
@@ -150,6 +162,7 @@ export const detroit: Region = {
       cuisine: 'Tapas bar',
       site: 'https://chartreusekc.com/',
       google: '3761157336686467379',
+      openStreetMap: 'node/11099019483',
     },
     {
       name: 'Xochimilco Restaurant',
@@ -162,6 +175,7 @@ export const detroit: Region = {
       cuisine: 'Mexican',
       site: 'https://www.xochimilcorestaurant.com',
       google: '11712461120717480176',
+      openStreetMap: 'way/105554849',
     },
     {
       name: 'Green Dot Stables',
@@ -174,6 +188,7 @@ export const detroit: Region = {
       cuisine: 'American',
       site: 'https://www.greendotstables.com/',
       google: '15691223888178583647',
+      openStreetMap: 'node/8486395557',
     },
     {
       name: 'Checker Bar Detroit',
@@ -186,6 +201,7 @@ export const detroit: Region = {
       cuisine: 'Bar and grill',
       site: 'https://checkerbar.com/',
       google: '10854346805011360523',
+      openStreetMap: 'node/7219324585',
     },
   ],
 };

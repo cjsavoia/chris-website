@@ -14,6 +14,7 @@ export const lasVegas: Region = {
       cuisine: 'American',
       site: 'https://www.wynnlasvegas.com/',
       google: '6129543137365199061',
+      openStreetMap: 'node/13825529936',
     },
     {
       name: 'Best Friend',
@@ -26,6 +27,7 @@ export const lasVegas: Region = {
       cuisine: 'Korean',
       site: 'https://parkmgm.mgmresorts.com/en/restaurants/best-friend.html',
       google: '15725425573770550464',
+      openStreetMap: 'node/4668830701',
     },
     {
       name: 'Bellagio Hotel & Casino',
@@ -46,9 +48,10 @@ export const lasVegas: Region = {
       state: 'Nevada',
       country: 'United States',
       address: '3730 S Las Vegas Boulevard, Aria Resort & Casino',
-      cuisine: 'Bar',
+      cuisine: 'Mexican',
       site: 'https://www.aria.com/en/restaurants/javiers.html',
       google: '13252955715401436705',
+      openStreetMap: 'node/13460860487',
     },
     {
       name: 'CATCH',
@@ -61,6 +64,7 @@ export const lasVegas: Region = {
       cuisine: 'Seafood',
       site: 'https://www.aria.com/en/restaurants/catch.html',
       google: '4332974646510770382',
+      openStreetMap: 'node/13460860488',
     },
     {
       name: 'Sushi Roku Las Vegas',
@@ -73,6 +77,7 @@ export const lasVegas: Region = {
       cuisine: 'Sushi',
       site: 'https://www.sushiroku.com/',
       google: '5540646900605539200',
+      openStreetMap: 'way/1426502742',
     },
     {
       name: 'Osaka Sunset',
@@ -108,6 +113,7 @@ export const lasVegas: Region = {
       cuisine: 'French',
       site: 'https://tkrg.com',
       google: '173887870041921900',
+      openStreetMap: 'node/12407196273',
     },
     {
       name: 'Gordon Ramsay Steak',
@@ -118,7 +124,9 @@ export const lasVegas: Region = {
       country: 'United States',
       address: '3655 Las Vegas Blvd S',
       cuisine: 'Steakhouse',
+      site: 'https://www.caesars.com/paris-las-vegas/restaurants/gordon-ramsay-steak',
       google: '11711248338077994631',
+      openStreetMap: 'node/4668653127',
     },
     {
       name: 'Amalfi by Bobby Flay',
@@ -141,6 +149,7 @@ export const lasVegas: Region = {
       address: '325 Convention Center Dr',
       site: 'https://www.marriott.com/en-us/hotels/lasst-las-vegas-marriott/overview/',
       google: '16277804510348685709',
+      openStreetMap: 'way/313762432',
     },
     {
       name: 'Momofuku',
@@ -153,6 +162,7 @@ export const lasVegas: Region = {
       cuisine: 'Asian fusion',
       site: 'https://www.cosmopolitanlasvegas.com/restaurants/momofuku',
       google: '15908288130971513450',
+      openStreetMap: 'node/11190816037',
     },
   ],
 };

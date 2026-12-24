@@ -234,6 +234,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.oetkercollection.com/fr/hotels/le-bristol-paris/restaurants-et-bar/restaurants/epicure/',
       google: '15361346635873547020',
+      openStreetMap: 'node/4699968994',
     },
     {
       name: 'Le Cinq',
@@ -245,6 +246,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.linternaute.com/restaurant/restaurant/4851/le-cinq-hotel-george-v.shtml',
       google: '10403230837874187624',
+      openStreetMap: 'node/5030422821',
     },
     {
       name: 'Les Climats',
@@ -290,6 +292,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.zekitchengalerie.fr/',
       google: '33248997613952421',
+      openStreetMap: 'node/5041151709',
     },
     {
       name: 'Frenchie wine bar',
@@ -312,6 +315,7 @@ export const paris: Region = {
       cuisine: 'Bakery',
       site: 'https://www.pierreherme.com/collection-par-nature',
       google: '15980077205801656728',
+      openStreetMap: 'node/9776709636',
     },
     {
       name: 'Angelina Paris',
@@ -323,6 +327,7 @@ export const paris: Region = {
       cuisine: 'Tea room',
       site: 'https://www.angelina-paris.fr/adresses/paris-rivoli',
       google: '1363937141080808774',
+      openStreetMap: 'node/3980096134',
     },
     {
       name: 'Ladurée Paris Champs Elysées',
@@ -334,6 +339,7 @@ export const paris: Region = {
       cuisine: 'Cafe',
       site: 'https://www.laduree.fr/laduree-paris-champs-elysees.html',
       google: '3162551231356683625',
+      openStreetMap: 'node/2680556680',
     },
     {
       name: 'Aux Merveilleux de Fred',
@@ -355,6 +361,7 @@ export const paris: Region = {
       cuisine: 'Ramen',
       site: 'https://happynouilles.com/',
       google: '1983016282968460798',
+      openStreetMap: 'node/428143587',
     },
     {
       name: 'EnYaa',
@@ -366,6 +373,7 @@ export const paris: Region = {
       cuisine: 'Japanese',
       site: 'https://www.enyaa-paris.fr/',
       google: '8865847962060093014',
+      openStreetMap: 'node/12758468017',
     },
     {
       name: 'Ippudo',
@@ -377,6 +385,7 @@ export const paris: Region = {
       cuisine: 'Japanese',
       site: 'https://www.ippudo.fr',
       google: '15810044250802636569',
+      openStreetMap: 'node/4624033090',
     },
     {
       name: 'Fromagerie Laurent Dubois Bastille',
@@ -399,6 +408,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.fredericsimonin.com/',
       google: '17324764256060115499',
+      openStreetMap: 'node/2732201183',
     },
     {
       name: "au bistrot d'à côté",
@@ -409,6 +419,7 @@ export const paris: Region = {
       address: '18 Rue Lalande',
       cuisine: 'French',
       google: '11156927530972210255',
+      openStreetMap: 'node/7491640685',
     },
     {
       name: "L'as du Fallafel",
@@ -420,6 +431,7 @@ export const paris: Region = {
       cuisine: 'Falafel',
       site: 'https://asdufallafel.com/',
       google: '8143357663097373890',
+      openStreetMap: 'node/4413941090',
     },
     {
       name: 'La Cantine du Troquet',
@@ -442,18 +454,23 @@ export const paris: Region = {
       cuisine: 'Pancake house',
       site: 'https://la-creperie-bretonne.com',
       google: '5176224388271223648',
+      openStreetMap: 'node/5752357955',
     },
     {
       name: 'Eiffel Tower',
       kind: 'see',
       at: [48.85837, 2.29448],
+      city: 'Paris',
       country: 'France',
+      site: 'https://www.toureiffel.paris/',
       google: '10222232094831998944',
+      openStreetMap: 'way/5013364',
     },
     {
       name: 'Treize Bakery Paris',
       kind: 'eat',
       at: [48.84867, 2.33959],
+      city: 'Paris',
       country: 'France',
       google: '16889258617838564957',
     },
@@ -466,6 +483,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.hotels.com/.../hotels-near-luxembourg-gardens-paris-france',
       google: '545460441531939211',
+      openStreetMap: 'way/305314220',
     },
     {
       name: 'Le Perchoir',
@@ -477,6 +495,7 @@ export const paris: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://leperchoir.fr/location/le-perchoir-menilmontant',
       google: '1481596924960626458',
+      openStreetMap: 'node/3575298893',
     },
     {
       name: 'Wanderlust',
@@ -486,7 +505,9 @@ export const paris: Region = {
       country: 'France',
       address: "32 Quai d'Austerlitz",
       cuisine: 'Cocktail bar',
+      site: 'https://wanderlustparis.com',
       google: '6614984398546239233',
+      openStreetMap: 'node/4376621095',
     },
     {
       name: 'Moonshiner',
@@ -498,6 +519,7 @@ export const paris: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.lephysionomiste.fr/bar/moonshiner',
       google: '18384298952071405851',
+      openStreetMap: 'node/6113199663',
     },
     {
       name: 'Prescription Cocktail Club',
@@ -509,6 +531,7 @@ export const paris: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.prescriptioncocktailclub.com/',
       google: '707425450879459861',
+      openStreetMap: 'node/2383363291',
     },
     {
       name: 'FLOW Paris',
@@ -520,6 +543,7 @@ export const paris: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://flow-paris.paris/',
       google: '10996868037014554106',
+      openStreetMap: 'way/618752761',
     },
     {
       name: 'Le Comptoir Général',
@@ -531,6 +555,7 @@ export const paris: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.lecomptoirgeneral.com/',
       google: '3775393440321931125',
+      openStreetMap: 'node/3089653307',
     },
     {
       name: 'Glass',
@@ -542,6 +567,7 @@ export const paris: Region = {
       cuisine: 'Cocktail bar',
       site: 'https://www.quixotic-projects.com/venue/glass',
       google: '6330766564575588446',
+      openStreetMap: 'node/4887198095',
     },
     {
       name: 'Fromagerie Vacroux',
@@ -553,6 +579,7 @@ export const paris: Region = {
       cuisine: 'Cheese shop',
       site: 'https://www.contreallee.net/lien-fromager+de+pere+en+fils+depuis+plus+de+50+ans+a+paris+75014+denfert+rochereau+fromagerie+vacroux-123.html',
       google: '3495088862942224150',
+      openStreetMap: 'node/2853024594',
     },
     {
       name: 'Catacombs of Paris',
@@ -563,6 +590,7 @@ export const paris: Region = {
       address: '1 Pl. Denfert-Rochereau',
       site: 'https://www.catacombes.paris.fr/',
       google: '14472300308152104115',
+      openStreetMap: 'node/493870538',
     },
     {
       name: 'Merci',
@@ -573,6 +601,7 @@ export const paris: Region = {
       address: '111 Bd Beaumarchais',
       site: 'https://www.merci-merci.com/fr/le-111-beaumarchais/le-used-book-cafe',
       google: '2892717646480357157',
+      openStreetMap: 'node/2367339643',
     },
     {
       name: 'Île Saint-Louis',
@@ -593,6 +622,7 @@ export const paris: Region = {
       address: 'Place des invalides',
       site: 'https://www.parkopedia.fr/parking/parc_de_stationnement/invalides/75007/paris/',
       google: '4324890489507281079',
+      openStreetMap: 'node/264473695',
     },
     {
       name: 'Pont Alexandre III',
@@ -602,6 +632,7 @@ export const paris: Region = {
       country: 'France',
       address: 'Pont Alexandre III',
       google: '16933590394943786319',
+      openStreetMap: 'way/183620685',
     },
     {
       name: 'Otium',
@@ -618,8 +649,11 @@ export const paris: Region = {
       name: 'Sacré-Cœur Basilica',
       kind: 'see',
       at: [48.8867, 2.3431],
+      city: 'Paris',
       country: 'France',
+      site: 'https://www.sacre-coeur-montmartre.com/',
       google: '14970958066519606553',
+      openStreetMap: 'way/23762981',
     },
     {
       name: 'Candelaria',
@@ -631,6 +665,7 @@ export const paris: Region = {
       cuisine: 'Tapas bar',
       site: 'https://www.candelaria-paris.com/',
       google: '18329119746784726720',
+      openStreetMap: 'node/3105229883',
     },
     {
       name: 'Big Fernand Paris Montorgueil',
@@ -662,6 +697,7 @@ export const paris: Region = {
       address: '42 rue du 11 Novembre',
       cuisine: 'Burger',
       google: '6914156441606330220',
+      openStreetMap: 'node/4998631223',
     },
     {
       name: "L'avant Comptoir De La Mer",
@@ -673,6 +709,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://camdeborde.com/en/restaurants/avant-comptoir-de-la-terre',
       google: '18260746123284830084',
+      openStreetMap: 'node/5221190416',
     },
     {
       name: 'Les Enfants Rouges',
@@ -684,6 +721,7 @@ export const paris: Region = {
       cuisine: 'Bar',
       site: 'https://www.lesenfantsrouges.fr/',
       google: '17453830186514530227',
+      openStreetMap: 'node/2428120443',
     },
     {
       name: 'Rue des Rosiers',
@@ -693,6 +731,7 @@ export const paris: Region = {
       country: 'France',
       address: '26 rue des Rosiers',
       google: '13166226117931638531',
+      openStreetMap: 'node/5504405621',
     },
     {
       name: 'Tuileries Garden',
@@ -704,13 +743,16 @@ export const paris: Region = {
       cuisine: 'Bar',
       site: 'https://www.thewestinparis.fr/bar-tuileries',
       google: '13986450953264426951',
+      openStreetMap: 'way/53820452',
     },
     {
       name: 'Louvre Museum',
       kind: 'see',
       at: [48.86061, 2.33764],
+      city: 'Paris',
       country: 'France',
       google: '13363865620386383060',
+      openStreetMap: 'relation/7515426',
     },
     {
       name: 'Bastille Market',
@@ -720,6 +762,7 @@ export const paris: Region = {
       country: 'France',
       address: '13 Boulevard Beaumarchais',
       google: '3803508472535229383',
+      openStreetMap: 'node/3992830927',
     },
     {
       name: "Café de l'Homme",
@@ -731,6 +774,7 @@ export const paris: Region = {
       cuisine: 'French',
       site: 'https://www.cafedelhomme.com',
       google: '7965790708121965016',
+      openStreetMap: 'node/5775935073',
     },
   ],
 };
