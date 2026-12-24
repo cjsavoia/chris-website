@@ -3,6 +3,7 @@ title: Skills For Real Engineers
 author: Matt Pocock
 topic: ai
 link: https://github.com/mattpocock/skills
+note: One of the things I use in my builds. They're small and you can change them. Try grill-me, where the agent asks you questions about your plan until everything is decided.
 ---
 
 My agent skills that I use every day to do real engineering - not vibe coding.
