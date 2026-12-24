@@ -20,17 +20,17 @@ vec3 bubbles(vec2 point, float size, float speed) {
   return best;
 }
 
-vec3 butter(vec2 point, vec3 under, vec4 scallop) {
+vec3 butter(vec2 point, vec3 under, float beyond, float down) {
   float melt = smoothstep(2.4, 4.4, clock);
-  float shore = 0.70 * melt + (cloud(point * 3.2 + 4.0) - 0.5) * 0.36 - length(point);
+  float shore = 0.76 * melt + (cloud(point * 3.2 + 4.0) - 0.5) * 0.36 - length(point);
   float pool = smoothstep(0.0, 0.035, shore) * step(0.01, melt);
   vec2 ripple = vec2(cloud(point * 9.0 + clock * 0.25), cloud(point * 9.0 + 5.0 - clock * 0.22)) - 0.5;
   vec3 normal = normalize(vec3(ripple * 0.55 - normalize(point + 0.0001) * smoothstep(0.05, 0.0, shore) * 0.8, 1.0));
   float bright = dot(under, vec3(0.30, 0.55, 0.15));
   vec3 fat = mix(under, vec3(bright), 0.8) * vec3(1.45, 0.86, 0.20) + vec3(0.10, 0.050, 0.004);
   fat += room(reflect(vec3(0.0, 0.0, -1.0), normal)) * 0.10;
-  float beside = smoothstep(0.085, 0.0, scallop.w) * step(0.0, scallop.w);
-  float sizzle = max(beside * scallop.x, smoothstep(0.10, 0.02, shore) * 0.75);
+  float beside = smoothstep(0.085, 0.0, beyond) * step(0.0, beyond);
+  float sizzle = max(beside * down, smoothstep(0.10, 0.02, shore) * 0.75);
   sizzle = max(sizzle, smoothstep(0.55, 0.75, noise(point * 7.0 + 2.0)) * 0.6);
   for (int layer = 0; layer < 3; layer += 1) {
     float width = 0.050 / (1.0 + float(layer) * 0.85);
