@@ -94,8 +94,7 @@ a:hover {
   background: var(--color-beam);
 }
 
-.night,
-.scene {
+.night {
   --soft: var(--color-night-soft);
   --press: var(--color-beam);
 
@@ -133,7 +132,7 @@ a:hover {
 .site-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem clamp(1rem, 4vw, 1.5rem);
+  gap: 0.25rem 1.5rem;
 }
 
 .site-mark svg {

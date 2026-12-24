@@ -80,7 +80,7 @@ const horizon = (radius: number): string =>
   `M${200 - radius} 1180A${radius} ${radius} 0 0 1 ${200 + radius} 1180`;
 
 export const starship: Html = html`<svg class="intro-art" viewBox="0 0 400 560" aria-hidden="true">
-      <g transform="translate(262 62) rotate(24) scale(0.58)">
+      <g transform="translate(205 50) rotate(24) scale(0.58)">
         <path stroke-width="3" d="${outline}"/>
         <path stroke-width="2.6" d="${flaps}"/>
         <path stroke-width="1.1" d="${tileRows.join('')}"/>

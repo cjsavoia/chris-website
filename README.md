@@ -43,28 +43,6 @@ npm run dev
 
 Merging to `main` publishes the site through Cloudflare Workers.
 
-### Add an AI note
-
-Add a file to `features/ai-notes/entries/`, named with its date, such as `2026-12-23-short-name.md`. The
-newest shows first. `note` is what I think of it, and the text below the lines is the original. Both are
-optional.
-
-```text
----
-title: Skills For Real Engineers
-author: Matt Pocock
-link: https://github.com/mattpocock/skills
-note: Why this helps me.
----
-
-The text of the original.
-```
-
-### Add a project
-
-Add it to `features/projects/projects.ts`, with two pictures of its homepage in `features/projects/images/`,
-1600 and 800 pixels wide.
-
 ### Add a place to the map
 
 Add it to its region's file in `features/map/places/`. In Google Maps, right-click the place to copy the two
@@ -102,6 +80,5 @@ The globe's two pictures are NASA's Blue Marble and Black Marble, turned into br
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved. The robot arm
-and the typeface have [their](public/models/LICENSE.txt) [own](public/fonts/LICENSE.txt) licenses. Quoted posts, pictured websites and credited
-photographs belong to their owners.
+© 2026 Chris Savoia, all rights reserved. The typeface has [its own](public/fonts/LICENSE.txt) license,
+and credited photographs belong to their owners.

@@ -7,8 +7,14 @@
 
 @media (min-width: 56rem) {
   .steel .intro-art {
-    inset: 2% 4% auto auto;
+    inset: 2% 0 auto auto;
     width: 62%;
     height: 84%;
+  }
+
+  .steel .intro-robot {
+    inset: -4% auto auto 4%;
+    height: 96%;
+    transform: scaleX(-1);
   }
 }
