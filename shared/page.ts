@@ -32,7 +32,6 @@ export const renderPage = ({ title, description, main, scripts = [] }: Page): st
       <a class="site-mark" href="/" aria-label="Home">${wordmark('cs')}</a>
       <nav aria-label="Main">
         <a href="/#about">About</a>
-        <a href="/#family">Family</a>
         <a href="/notes">Notes</a>
         <a href="/contact">Contact</a>
       </nav>

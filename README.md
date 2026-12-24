@@ -86,6 +86,5 @@ The build loads the picture a site offers for sharing. If it has none, save your
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved. The robot arm
-and the typeface have [their](public/models/LICENSE.txt) [own](public/fonts/LICENSE.txt) licenses. Quoted posts, pictured websites and credited
-photographs belong to their owners.
+© 2026 Chris Savoia, all rights reserved. The typeface has [its own](public/fonts/LICENSE.txt) license,
+and credited photographs belong to their owners.
