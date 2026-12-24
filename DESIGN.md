@@ -98,7 +98,7 @@ components:
 
 Chris has marked and welded steel with lasers, and works with robots and the tools on the end of them.
 Light runs through all of it, so the site has one light, and each scene is a different thing that light
-can do: etch a nameplate, close a weld, or show the tool on the end of an arm.
+can do: etch a nameplate, light a burner under a pan, or close a weld.
 
 It should feel like a good instrument: exact, calm and made of real materials. A visitor touches the
 light in every scene and the scene answers the way the real thing would.
@@ -143,12 +143,15 @@ and shows a finished still picture to anyone who asks for reduced motion. Scroll
 First person, short and plain, the way Chris talks to a colleague. Sentence case everywhere. Say what a
 person does and how they got there. Never state a fact that Chris or the person hasn't given.
 Numbers on a scene are measured from that scene.
+Never write one-word sentences or a row of fragments, such as three nouns with a period after each.
+When a picture already says it, leave the words out.
 
 ## Components
 
 - **Plate:** `@shared/steel/view.ts` cuts a page's title into steel.
 - **Wordmark:** `@shared/steel/wordmark.ts` holds the drawn letters of the nameplate. Draw a new letter
   there instead of reaching for a font.
+- **Stage:** `@shared/light/stage.ts` sizes a scene's canvas and rests it off screen.
 
 ## Do's and Don'ts
 
