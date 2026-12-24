@@ -2,7 +2,7 @@ import { surface } from '../../shared/light/surface.ts';
 import { butter } from './butter.ts';
 import { dish } from './dish.ts';
 import { metal } from './metal.ts';
-import { scallops } from './scallops.ts';
+import { steak } from './steak.ts';
 
 export const panShader = `#version 300 es
 precision highp float;
@@ -12,7 +12,7 @@ uniform float reach;
 uniform float clock;
 uniform float scale;
 out vec4 color;
-${surface}${metal}${scallops}${butter}${dish}
+${surface}${metal}${steak}${butter}${dish}
 float steam(vec2 point) {
   vec2 rise = point * vec2(2.1, 1.15) - vec2(0.0, clock * 0.42);
   vec2 bend = vec2(cloud(rise + 2.0), cloud(rise * 1.2 + 8.0)) - 0.5;
