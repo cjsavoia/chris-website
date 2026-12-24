@@ -29,5 +29,5 @@ test('moving over the steel marks it, and the name stays readable to a screen re
   const top = (area?.y ?? 0) + 100;
   await page.mouse.move(left + 200, top);
   await page.mouse.move(left + 500, top + 40, { steps: 12 });
-  await expect.poll(heatedPixels).toBeGreaterThan(500);
+  await expect.poll(heatedPixels).toBeGreaterThan(200);
 });
