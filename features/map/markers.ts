@@ -1,7 +1,7 @@
 import type { ExpressionSpecification, GeoJSONSource, LngLat, Map as MapView } from 'maplibre-gl';
 import { color, font } from './basemap.ts';
 import { shortestFlight } from './flights.ts';
-import { cityCenters, type PlaceItem } from './listing.ts';
+import { type PlaceItem, placeItems } from './listing.ts';
 
 type Features = Exclude<Parameters<GeoJSONSource['setData']>[0], string>;
 
@@ -19,40 +19,38 @@ export const placeData = (places: readonly PlaceItem[]): Features => ({
   })),
 });
 
-const flightData = (): Features => {
-  const home = cityCenters.find((city) => city.home);
-  return {
-    type: 'FeatureCollection',
-    features: cityCenters
-      .filter((city) => home && city !== home)
-      .map((city) => ({
-        type: 'Feature',
-        properties: {},
-        geometry: {
-          type: 'LineString',
-          coordinates: shortestFlight(home?.at ?? city.at, city.at),
-        },
-      })),
-  };
-};
+const home = placeItems.find(({ id }) => id === 'boston');
 
-const drawFlights = (map: MapView): void => {
-  map.addSource('flights', { type: 'geojson', data: flightData() });
-  const line = { type: 'line', source: 'flights', maxzoom: 9 } as const;
+export const flightData = (places: readonly PlaceItem[]): Features => ({
+  type: 'FeatureCollection',
+  features: places
+    .filter((place) => home && place !== home)
+    .map(({ at }) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: shortestFlight(home?.at ?? at, at) },
+    })),
+});
+
+export const flightsSource = 'flights';
+
+const drawFlights = (map: MapView, places: readonly PlaceItem[]): void => {
+  map.addSource(flightsSource, { type: 'geojson', data: flightData(places) });
+  const line = { type: 'line', source: flightsSource, maxzoom: 9 } as const;
   map.addLayer({
     ...line,
     id: 'flight-glow',
-    paint: { 'line-color': color('glow'), 'line-width': 7, 'line-blur': 7, 'line-opacity': 0.6 },
+    paint: { 'line-color': color('glow'), 'line-width': 5, 'line-blur': 5, 'line-opacity': 0.3 },
   });
   map.addLayer({
     ...line,
     id: 'flights',
-    paint: { 'line-color': color('accent'), 'line-width': 1.5 },
+    paint: { 'line-color': color('accent'), 'line-width': 0.8, 'line-opacity': 0.7 },
   });
 };
 
 export const drawPlaces = (map: MapView, places: readonly PlaceItem[]): void => {
-  drawFlights(map);
+  drawFlights(map, places);
   map.addSource(placesSource, {
     type: 'geojson',
     data: placeData(places),
@@ -87,13 +85,13 @@ export const drawPlaces = (map: MapView, places: readonly PlaceItem[]): void => 
       'circle-color': [
         'match',
         ['get', 'kind'],
-        'eat',
-        color('eat'),
-        'drink',
-        color('drink'),
-        'stay',
-        color('stay'),
-        color('see'),
+        'work',
+        color('work'),
+        'company',
+        color('company'),
+        'travel',
+        color('travel'),
+        color('table'),
       ],
     },
   });

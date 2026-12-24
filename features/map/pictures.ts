@@ -3,7 +3,7 @@ export const showPictures = (): void => {
     const picture = new Image(640, 360);
     picture.alt = '';
     picture.loading = 'lazy';
-    picture.addEventListener('error', () => frame.remove());
+    picture.addEventListener('error', () => picture.remove());
     picture.src = frame.dataset.preview ?? '';
     frame.append(picture);
   }

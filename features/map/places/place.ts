@@ -1,5 +1,12 @@
-export const kinds = { eat: 'Eat', drink: 'Drink', stay: 'Stay', see: 'See' } as const;
-export type Kind = keyof typeof kinds;
+export const kinds = {
+  travel: 'Travel',
+  work: 'Work trip',
+  company: 'Company visit',
+  eat: 'Eat',
+  drink: 'Drink',
+  stay: 'Stay',
+} as const;
+type Kind = keyof typeof kinds;
 
 type Coordinates = readonly [latitude: number, longitude: number];
 type WebAddress = `https://${string}`;
@@ -12,13 +19,10 @@ export type Place = {
   readonly book?: WebAddress;
   readonly rating?: 1 | 2 | 3 | 4 | 5;
   readonly note?: string;
-  readonly sample?: true;
 };
 
-export type City = {
+export type Region = {
   readonly name: string;
-  readonly at: Coordinates;
-  readonly home?: true;
   readonly places: readonly Place[];
 };
 

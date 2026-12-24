@@ -52,25 +52,25 @@
   initial-value: #9bdcff;
 }
 
-@property --map-eat {
+@property --map-table {
   syntax: "<color>";
   inherits: true;
   initial-value: #5cc4ff;
 }
 
-@property --map-drink {
+@property --map-work {
   syntax: "<color>";
   inherits: true;
   initial-value: #ffb454;
 }
 
-@property --map-stay {
+@property --map-company {
   syntax: "<color>";
   inherits: true;
   initial-value: #b79cff;
 }
 
-@property --map-see {
+@property --map-travel {
   syntax: "<color>";
   inherits: true;
   initial-value: #e3e9ee;
@@ -93,8 +93,8 @@
   --map-space: light-dark(#dfe8ee, #05080c);
   --map-glow: light-dark(#ffffff, #8fd3ff);
   --map-accent: light-dark(#0b6fa8, #9bdcff);
-  --map-eat: light-dark(#0b7fc2, #5cc4ff);
-  --map-drink: light-dark(#b05c00, #ffb454);
-  --map-stay: light-dark(#6a45d1, #b79cff);
-  --map-see: light-dark(#44525e, #e3e9ee);
+  --map-table: light-dark(#a3265f, #ff8fb8);
+  --map-work: light-dark(#b05c00, #ffb454);
+  --map-company: light-dark(#5a3bb0, #c3b0ff);
+  --map-travel: light-dark(#0b6fa8, #7fd3ff);
 }

@@ -13,17 +13,13 @@ export const placeItems = all('.map-place').map((element) => ({
   element,
   id: element.id,
   kind: element.dataset.kind ?? '',
-  city: element.dataset.city ?? '',
+  region: element.dataset.region ?? '',
   at: position(element),
 }));
 
 export type PlaceItem = (typeof placeItems)[number];
 
-export const cityCenters = all('.map-list section').map((element) => ({
-  element,
-  home: 'home' in element.dataset,
-  at: position(element),
-}));
+const regionSections = all('.map-list section');
 
 export const linkedPlace = (): PlaceItem | undefined => {
   const id = decodeURIComponent(location.hash.slice(1));
@@ -40,14 +36,14 @@ export const startFilters = (onChange: (shown: readonly PlaceItem[]) => void): v
   }
   filters.hidden = false;
   filters.addEventListener('change', () => {
-    const [city, kind] = [chosen(filters, 'city'), chosen(filters, 'kind')];
+    const [region, kind] = [chosen(filters, 'region'), chosen(filters, 'kind')];
     const matches = (place: PlaceItem) =>
-      (!city || place.city === city) && (!kind || place.kind === kind);
+      (!region || place.region === region) && (!kind || place.kind === kind);
     for (const place of placeItems) {
       place.element.hidden = !matches(place);
     }
-    for (const { element } of cityCenters) {
-      element.hidden = !element.querySelector('.map-place:not([hidden])');
+    for (const section of regionSections) {
+      section.hidden = !section.querySelector('.map-place:not([hidden])');
     }
     onChange(placeItems.filter(matches));
   });

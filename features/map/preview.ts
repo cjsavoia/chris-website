@@ -1,5 +1,5 @@
 import { idOf } from './places/place.ts';
-import { cities } from './places.ts';
+import { regions } from './places.ts';
 
 const hour = 3600;
 const metaTag = /<meta\b[^>]*>/gi;
@@ -8,7 +8,7 @@ const contentValue = /content\s*=\s*(["'])(?<address>.*?)\1/i;
 const pictureType = /^image\/(?:avif|jpeg|png|webp)\b/;
 
 const sites = new Map(
-  cities.flatMap(({ places }) => places.map((place) => [idOf(place), place.site] as const)),
+  regions.flatMap(({ places }) => places.map((place) => [idOf(place), place.site] as const)),
 );
 
 export const sharePicture = (page: string, site: string): URL | undefined => {
@@ -23,7 +23,13 @@ export const sharePicture = (page: string, site: string): URL | undefined => {
 };
 
 const load = (address: string | URL): Promise<Response> =>
-  fetch(address, { signal: AbortSignal.timeout(8000) });
+  fetch(address, {
+    headers: {
+      accept: 'text/html,image/*',
+      'user-agent': 'Mozilla/5.0 (compatible; LinkPreview/1.0)',
+    },
+    signal: AbortSignal.timeout(8000),
+  });
 
 const findPreview = async (site: string): Promise<Response | undefined> => {
   const page = await load(site);

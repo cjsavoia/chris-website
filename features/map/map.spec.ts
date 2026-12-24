@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { sharePicture } from './preview.ts';
+import { placeItem } from './view.ts';
 
 const dot = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 
@@ -9,15 +10,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/map');
 });
 
-test('a visitor filters the places by city and by kind', async ({ page }) => {
+test('a visitor filters the places by region and by kind', async ({ page }) => {
   const places = page.locator('.map-place');
   const everything = await places.count();
-  await page.getByText('Paris', { exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Paris' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Boston' })).toBeHidden();
-  await page.getByText('Eat', { exact: true }).first().click();
+  await page.getByText('Europe', { exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Europe' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'New England' })).toBeHidden();
+  await page.getByText('Work trip', { exact: true }).first().click();
   for (const place of await places.filter({ visible: true }).all()) {
-    await expect(place).toHaveAttribute('data-kind', 'eat');
+    await expect(place).toHaveAttribute('data-kind', 'work');
   }
   await page.getByText('Everywhere').click();
   await page.getByText('Everything').click();
@@ -25,22 +26,29 @@ test('a visitor filters the places by city and by kind', async ({ page }) => {
 });
 
 test('choosing a place gives it a link to share', async ({ page }) => {
-  await page.getByRole('link', { name: 'Septime', exact: true }).click();
-  await expect(page).toHaveURL(/\/map#septime$/);
+  await page.getByRole('link', { name: 'Lake Bled', exact: true }).click();
+  await expect(page).toHaveURL(/\/map#lake-bled$/);
   await page.reload();
-  await expect(page.locator('#septime')).toBeInViewport();
+  await expect(page.locator('#lake-bled')).toBeInViewport();
 });
 
-test('every place opens directions, and booking links name their system', async ({ page }) => {
-  for (const place of await page.locator('.map-place').all()) {
-    await expect(place.getByRole('link', { name: 'Directions' })).toHaveAttribute(
-      'href',
-      /^https:\/\/www\.google\.com\/maps\/search\//,
-    );
-  }
-  await expect(page.getByRole('link', { name: 'Book on Resy' }).first()).toHaveAttribute(
+test('a rated place shows its rating, note, and where to book', async ({ page }) => {
+  const { markup } = placeItem('europe', {
+    name: 'A Table',
+    kind: 'eat',
+    at: [48.85, 2.35],
+    book: 'https://resy.com/cities/par/a-table',
+    rating: 4,
+    note: 'Sit at the bar.',
+  });
+  await page.setContent(`<ul>${markup}</ul>`);
+  const place = page.getByRole('listitem');
+  await expect(place).toContainText('4 out of 5');
+  await expect(place).toContainText('Sit at the bar.');
+  await expect(place.getByRole('link', { name: 'Book on Resy' })).toBeVisible();
+  await expect(place.getByRole('link', { name: 'Google Maps' })).toHaveAttribute(
     'href',
-    /^https:\/\/resy\.com\//,
+    'https://www.google.com/maps/search/A%20Table/@48.85,2.35,13z',
   );
 });
 
@@ -55,18 +63,22 @@ test('the list still works when the browser cannot draw the map', async ({ page 
   });
   await page.reload();
   await expect(page.getByText("This browser can't draw the map")).toBeVisible();
-  await page.getByText('Odense', { exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Boston' })).toBeHidden();
+  await page.getByText('Asia', { exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Europe' })).toBeHidden();
 });
 
-test('a place shows its share picture, and no empty frame when there is none', async ({ page }) => {
-  const frames = page.locator('.map-picture');
-  await expect(page.locator('#neptune-oyster .map-picture')).toHaveCount(0);
-  await page.route('/previews/neptune-oyster', (route) =>
+test('a place shows its share picture, or its coordinates when there is none', async ({ page }) => {
+  await page.route('/previews/monet-garden', (route) =>
     route.fulfill({ body: dot, contentType: 'image/gif' }),
   );
   await page.reload();
-  await expect(frames.first().locator('img')).toHaveJSProperty('naturalWidth', 1);
+  const garden = page.locator('#monet-garden');
+  await garden.scrollIntoViewIfNeeded();
+  await expect(garden.locator('img')).toHaveJSProperty('naturalWidth', 1);
+  const spaceX = page.locator('#spacex');
+  await spaceX.scrollIntoViewIfNeeded();
+  await expect(spaceX.locator('img')).toHaveCount(0);
+  await expect(spaceX).toContainText('33.92064 -118.32815');
 });
 
 test('the share picture is read from the page of the place', async ({ request }) => {

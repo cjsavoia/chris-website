@@ -1,4 +1,5 @@
 import {
+  type CenterZoomBearing,
   type GeoJSONSource,
   LngLatBounds,
   Map as MapView,
@@ -8,13 +9,22 @@ import {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { basemap } from './basemap.ts';
 import { type PlaceItem, placeItems } from './listing.ts';
-import { drawPlaces, followClicks, placeData, placesSource } from './markers.ts';
+import {
+  drawPlaces,
+  flightData,
+  flightsSource,
+  followClicks,
+  placeData,
+  placesSource,
+} from './markers.ts';
 
 type World = {
   readonly show: (places: readonly PlaceItem[]) => void;
   readonly visit: (place: PlaceItem) => void;
 };
 
+const wholeWorld = { center: [-55, 42], zoom: 1.9 } satisfies CenterZoomBearing;
+const widestFrame = 120;
 const darkMode = matchMedia('(prefers-color-scheme: dark)');
 
 export const drawMap = (container: HTMLElement): World => {
@@ -23,8 +33,8 @@ export const drawMap = (container: HTMLElement): World => {
   const map = new MapView({
     container,
     style: basemap(),
-    center: [-100, 35],
-    zoom: 1.2,
+    center: [-150, 30],
+    zoom: 0.8,
     attributionControl: { compact: true },
   });
   map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
@@ -37,7 +47,9 @@ export const drawMap = (container: HTMLElement): World => {
     for (const { at } of places) {
       bounds.extend(at);
     }
-    if (!bounds.isEmpty()) {
+    if (bounds.getEast() - bounds.getWest() > widestFrame) {
+      map.flyTo({ ...wholeWorld, pitch: 0, bearing: 0, duration: 2500 });
+    } else if (!bounds.isEmpty()) {
       map.fitBounds(bounds, { padding: 64, maxZoom: 14, pitch: 0, bearing: 0, duration: 2500 });
     }
   };
@@ -52,10 +64,11 @@ export const drawMap = (container: HTMLElement): World => {
     show: (places) => {
       shown = places;
       void map.getSource<GeoJSONSource>(placesSource)?.setData(placeData(places));
+      void map.getSource<GeoJSONSource>(flightsSource)?.setData(flightData(places));
       frame(places);
     },
     visit: ({ at }) => {
-      map.flyTo({ center: at, zoom: 16, pitch: 60, bearing: -20, duration: 3500 });
+      map.flyTo({ center: at, zoom: 14.5, pitch: 60, bearing: -20, duration: 3500 });
     },
   };
 };
