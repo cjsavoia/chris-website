@@ -1,0 +1,145 @@
+{
+  "id": "7d1c5c18-3726-499e-bca2-457c46f5417f",
+  "prevId": "90b9b960-4495-499b-858d-05ab2e4d9793",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.website": {
+      "name": "website",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "made_for": {
+          "name": "made_for",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "website_name_unique": {
+          "name": "website_name_unique",
+          "columns": [
+            "name"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "website_url_must_start_with_https": {
+          "name": "website_url_must_start_with_https",
+          "value": "\"website\".\"url\" ~ '^https://'"
+        },
+        "website_url_must_not_carry_a_tracking_code": {
+          "name": "website_url_must_not_carry_a_tracking_code",
+          "value": "\"website\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.experience": {
+      "name": "experience",
+      "schema": "",
+      "columns": {
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization": {
+          "name": "organization",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "joined": {
+          "name": "joined",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "departed": {
+          "name": "departed",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "experience_must_have_a_year": {
+          "name": "experience_must_have_a_year",
+          "value": "num_nonnulls(\"experience\".\"joined\", \"experience\".\"departed\") > 0"
+        },
+        "experience_must_join_before_leaving": {
+          "name": "experience_must_join_before_leaving",
+          "value": "\"experience\".\"joined\" <= \"experience\".\"departed\""
+        },
+        "experience_link_must_start_with_https": {
+          "name": "experience_link_must_start_with_https",
+          "value": "\"experience\".\"link\" ~ '^https://'"
+        },
+        "experience_link_must_not_carry_a_tracking_code": {
+          "name": "experience_link_must_not_carry_a_tracking_code",
+          "value": "\"experience\".\"link\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { eq, sql } from 'drizzle-orm';
+import { database } from '../../shared/database/database.ts';
+import { noteMeaning, noteVector } from './tables.ts';
 
 test('a visitor gets from the homepage to every note', async ({ page }) => {
   await page.goto('/');
@@ -36,4 +39,27 @@ test('choosing a topic shows only its notes, and All brings the rest back', asyn
   }
   await page.getByRole('radio', { name: 'All' }).check();
   await expect(shown).toHaveCount(total);
+});
+
+test('a related note opens, even when the chosen topic hides it', async ({ page }) => {
+  await page.goto('/notes');
+  await page.getByRole('radio', { name: 'Space' }).check();
+  const related = page.locator('.notes-related a:visible');
+  const targets = await related.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href') ?? ''),
+  );
+  const hidden = targets.find(
+    (target) => target !== '#akins-laws' && target !== '#nasaspaceflight',
+  );
+  await page.locator(`.notes-related a:visible[href="${hidden}"]`).first().click();
+  await expect(page.locator(`.notes-list > li${hidden}`)).toBeInViewport();
+});
+
+test('every note is measured as it reads now', async () => {
+  const outdated = await database
+    .select({ note: noteMeaning.note })
+    .from(noteMeaning)
+    .leftJoin(noteVector, eq(noteVector.note, noteMeaning.note))
+    .where(sql`${noteVector.measured} is distinct from md5(${noteMeaning.text})`);
+  expect(outdated, 'Run `npm run db:measure` and commit the file it writes.').toEqual([]);
 });

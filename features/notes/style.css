@@ -104,6 +104,13 @@
   margin-top: 1em;
 }
 
+.notes-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+}
+
 .notes details {
   margin-top: 1.25rem;
 }
