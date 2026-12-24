@@ -1,24 +1,64 @@
 @font-face {
-  font-family: "Host Grotesk";
-  src: url("/fonts/host-grotesk.woff2") format("woff2");
-  font-weight: 300 800;
+  font-family: "Saira";
+  src: url("/fonts/saira.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Saira Expanded";
+  src: url("/fonts/saira-expanded.woff2") format("woff2");
+  font-weight: 500 800;
   font-display: swap;
 }
 
 :root {
-  --page: light-dark(#edf1ef, #0c100e);
-  --ink: light-dark(#101613, #e6ede9);
-  --quiet: light-dark(#4d5a53, #98a69e);
-  --line: light-dark(#c6d0ca, #29332d);
-  --signal: light-dark(#0a7a36, #4af626);
-  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --page: light-dark(#cfe4f2, #07111a);
+  --panel: light-dark(#f6fafd, #0f1d29);
+  --ink: light-dark(#07111a, #e8f1f8);
+  --quiet: light-dark(#35495a, #9db2c2);
+  --line: light-dark(#a3bfd2, #24384a);
+  --steel-light: light-dark(#ffffff, #dce5ec);
+  --steel: light-dark(#c3cfd8, #8d9ca8);
+  --steel-dark: light-dark(#7f909d, #4a5965);
+
+  --robots: light-dark(#0b57a4, #6cc0f5);
+  --websites: light-dark(#824505, #f0b45c);
+  --ai: light-dark(#5a3bb0, #b8a4ff);
+  --places: light-dark(#005f59, #5fd6c4);
+  --space: light-dark(#35495a, #c3d0d9);
+  --accent: var(--robots);
+
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  --body: "Saira", system-ui, sans-serif;
+  --display: "Saira Expanded", "Saira", system-ui, sans-serif;
 
   color-scheme: light dark;
   color: var(--ink);
   background: var(--page);
-  font-family: "Host Grotesk", system-ui, sans-serif;
+  font-family: var(--body);
   font-size: 1.125rem;
   line-height: 1.55;
+}
+
+[data-theme="robots"] {
+  --accent: var(--robots);
+}
+
+[data-theme="websites"] {
+  --accent: var(--websites);
+}
+
+[data-theme="ai"] {
+  --accent: var(--ai);
+}
+
+[data-theme="places"] {
+  --accent: var(--places);
+}
+
+[data-theme="space"] {
+  --accent: var(--space);
 }
 
 body {
@@ -37,14 +77,15 @@ main {
 h1,
 h2 {
   margin: 0;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-family: var(--display);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
 }
 
 p {
@@ -58,11 +99,11 @@ a {
 }
 
 a:hover {
-  color: var(--signal);
+  color: var(--accent);
 }
 
 :focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 

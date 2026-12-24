@@ -2,5 +2,5 @@
   width: fit-content;
   font-size: clamp(1.375rem, 4vw, 3rem);
   letter-spacing: -0.02em;
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--accent);
 }

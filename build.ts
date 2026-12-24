@@ -1,5 +1,6 @@
 import { cpSync, globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, dirname } from 'node:path';
+import { build } from 'esbuild';
 import { type Page, renderPage } from './shared/page.ts';
 
 rmSync('dist', { recursive: true, force: true });
@@ -11,6 +12,18 @@ for (const folder of globSync('features/*/images')) {
 
 const styles = globSync('{shared,features/*}/*.css').sort().reverse();
 writeFileSync('dist/site.css', styles.map((file) => readFileSync(file, 'utf8')).join('\n'));
+
+await build({
+  entryPoints: globSync('features/*/browser.ts').map((file) => ({
+    in: file,
+    out: basename(dirname(file)),
+  })),
+  outdir: 'dist/scripts',
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: 'es2022',
+});
 
 for (const file of globSync('pages/*.ts')) {
   const { page }: { page: Page } = await import(`./${file}`);

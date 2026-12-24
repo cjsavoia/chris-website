@@ -5,9 +5,10 @@ export type Page = {
   readonly title: string;
   readonly description: string;
   readonly main: Html;
+  readonly scripts?: readonly string[];
 };
 
-export const renderPage = ({ title, description, main }: Page): string =>
+export const renderPage = ({ title, description, main, scripts = [] }: Page): string =>
   html`<!doctype html>
 <html lang="en">
   <head>
@@ -19,8 +20,12 @@ export const renderPage = ({ title, description, main }: Page): string =>
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/site.css">
+    <link rel="preload" href="/fonts/saira-expanded.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/site.css">${scripts.map(
+      (name) => html`
+    <script type="module" src="/scripts/${name}.js"></script>`,
+    )}
   </head>
   <body>
     <header class="site-header">

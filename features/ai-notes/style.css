@@ -31,7 +31,7 @@
 }
 
 .ai-notes h3 a {
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--accent);
 }
 
 .ai-notes-source {
@@ -54,7 +54,7 @@
 }
 
 .ai-notes summary::marker {
-  color: var(--signal);
+  color: var(--accent);
 }
 
 .ai-notes blockquote {
