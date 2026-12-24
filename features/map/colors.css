@@ -1,0 +1,20 @@
+:root {
+  --map-lamp: #ffb765;
+  --map-water: #0d2233;
+  --map-park: #0a1a22;
+  --map-street: #1d3547;
+  --map-road: #4f7f9f;
+  --map-building: #3c5262;
+  --map-field: #12222f;
+  --map-line: #1c2f3d;
+  --map-unlit: #30475a;
+}
+
+body:has(.map) {
+  color-scheme: dark;
+  background: var(--color-night);
+}
+
+body:has(.map) .site-header a {
+  color: var(--color-night-text);
+}

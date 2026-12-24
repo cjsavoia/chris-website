@@ -54,6 +54,10 @@
   },
   "overrides": [
     {
+      "includes": ["features/map/places/**"],
+      "linter": { "rules": { "style": { "noExcessiveLinesPerFile": "off" } } }
+    },
+    {
       "includes": ["features/**"],
       "linter": {
         "rules": {

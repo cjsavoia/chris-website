@@ -3,7 +3,13 @@
   "name": "chris-website",
   "compatibility_date": "2026-12-17",
   "build": { "command": "npm run build", "watch_dir": ["features", "pages", "public", "shared"] },
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "main": "worker.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/previews/*"],
+    "not_found_handling": "404-page"
+  },
   "preview_urls": true,
   "previews": {}
 }

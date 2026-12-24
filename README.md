@@ -43,6 +43,35 @@ npm run dev
 
 Merging to `main` publishes the site through Cloudflare Workers.
 
+### Add a place to the map
+
+Add it to its region's file in `features/map/places/`. In Google Maps, right-click the place to copy the two
+numbers for `at`. Only `name`, `kind` and `at` are required. The more stars it has, the brighter it shines on
+the globe. A `site` brings in that website's share picture, and `book` takes a link from Resy, OpenTable or
+any other booking page. Mark a place that has shut for good with `closed: true`.
+
+The `saved-*.ts` files are my Google Maps lists, one file for each. Their `google` number is Google's own id
+for the place. Addresses, websites and types of food come from Overture Maps and OpenStreetMap, whose
+licenses allow keeping them. Google's do not, so no Google rating or review is stored here.
+
+```ts
+{
+  name: 'Name of the restaurant',
+  kind: 'eat',
+  at: [42.36008, -71.05888],
+  city: 'Boston',
+  state: 'Massachusetts',
+  country: 'United States',
+  cuisine: 'Italian',
+  rating: 5,
+  note: 'What I think of it.',
+  site: 'https://example.com',
+  book: 'https://resy.com/cities/boston-ma/venues/example',
+}
+```
+
+The globe's two pictures are NASA's Blue Marble and Black Marble, turned into brightness only.
+
 ## How it looks
 
 [DESIGN.md](DESIGN.md) holds the design system. The build turns its tokens into CSS variables, and

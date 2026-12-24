@@ -1,0 +1,143 @@
+.map-place {
+  scroll-margin-top: var(--scroll-gap);
+  border-top: 1px solid var(--map-line);
+}
+
+.map-place summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 1rem;
+  align-content: start;
+  align-items: start;
+  min-height: 4.875rem;
+  padding: 0.875rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.map-place summary::-webkit-details-marker {
+  display: none;
+}
+
+.map-place h2 {
+  font-size: 1.125rem;
+  font-weight: 520;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  transition: color 160ms ease-out;
+}
+
+.map-place :is(summary:hover, [open]) h2 {
+  color: var(--color-beam);
+}
+
+.map-picture {
+  background: var(--map-field);
+}
+
+.map-place summary > * {
+  grid-column: 1;
+}
+
+.map-kind {
+  color: var(--color-night-soft);
+  font-size: 0.875rem;
+}
+
+.map-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-place [open] .map-note {
+  white-space: normal;
+}
+
+.map-stars {
+  --lit: 0;
+
+  width: 5rem;
+  height: 1rem;
+  margin-block: 0.125rem;
+  filter: drop-shadow(0 0 calc(var(--lit) * 0.1rem) var(--color-beam));
+}
+
+.map-stars::before {
+  content: "";
+  display: block;
+  width: 5rem;
+  height: 1rem;
+  background: linear-gradient(
+    to right,
+    #ffffff,
+    var(--color-beam) calc(var(--lit) * 20%),
+    var(--map-unlit) 0
+  );
+  mask: url("/images/star.svg") 0 / 1rem;
+}
+
+.map-stars[data-rating="1"] {
+  --lit: 1;
+}
+
+.map-stars[data-rating="2"] {
+  --lit: 2;
+}
+
+.map-stars[data-rating="3"] {
+  --lit: 3;
+}
+
+.map-stars[data-rating="4"] {
+  --lit: 4;
+}
+
+.map-stars[data-rating="5"] {
+  --lit: 5;
+}
+
+.map-detail {
+  padding-bottom: 1.25rem;
+}
+
+.map-detail p {
+  margin: 0 0 0.75rem;
+}
+
+.map-place summary > .map-picture {
+  grid-row: 1 / span 5;
+  grid-column: 2;
+  align-self: start;
+  width: 6.5rem;
+  aspect-ratio: 4 / 3;
+}
+
+.map-place [open] summary > .map-picture {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.75rem;
+}
+
+.map-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.map-closed {
+  color: var(--map-lamp);
+  font-size: 0.875rem;
+}
+
+.map-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.map-links a {
+  color: var(--color-beam);
+}

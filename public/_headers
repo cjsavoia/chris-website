@@ -5,5 +5,13 @@
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
 
+/map
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; connect-src https://tiles.openfreemap.org; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/scripts/maplibre-gl-worker.mjs
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; connect-src https://tiles.openfreemap.org
+
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
