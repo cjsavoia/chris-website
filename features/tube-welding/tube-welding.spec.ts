@@ -8,5 +8,7 @@ test('the tube turns under the beam, and the speed follows the slider', async ({
   await welding.getByRole('slider', { name: 'Travel speed' }).fill('60');
   await expect(welding.getByText('60 mm/s')).toBeVisible();
   await welding.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(welding.getByText(/A [1-9]\d*°$/)).toBeAttached({ timeout: 20_000 });
+  await expect(welding.locator('.tube-welding-axes')).toHaveText(/A [1-9]\d*°$/, {
+    timeout: 20_000,
+  });
 });
