@@ -9,7 +9,8 @@ const sharpest = 2;
 const coarsest = 0.75;
 const slowFrame = 0.034;
 const slowFramesAllowed = 24;
-const longestStep = 0.05;
+const heaviestFrame = 8;
+const longestStep = 0.2;
 const stillAnswer = 300;
 
 export const isStill = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,7 +28,8 @@ export const stage = (canvas: HTMLCanvasElement, { resize, draw }: Scene): void 
   };
 
   const keepUp = (seconds: number): void => {
-    slowFrames = seconds > slowFrame ? slowFrames + 1 : Math.max(slowFrames - 1, 0);
+    const lateness = Math.min(seconds / slowFrame, heaviestFrame);
+    slowFrames = lateness > 1 ? slowFrames + lateness : Math.max(slowFrames - 1, 0);
     if (slowFrames > slowFramesAllowed && scale > coarsest) {
       slowFrames = 0;
       scale = Math.max(scale * 0.8, coarsest);
