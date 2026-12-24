@@ -17,5 +17,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["lint", "tests", "playwright.config.ts"]
+  "include": ["build.ts", "playwright.config.ts", "features", "lint", "pages", "shared"]
 }

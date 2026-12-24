@@ -4,10 +4,11 @@ const baseURL = 'http://127.0.0.1:8787';
 const onGitHub = Boolean(process.env.CI);
 
 export default defineConfig({
-  testDir: 'tests',
+  testDir: '.',
+  testMatch: '{features,shared}/**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: onGitHub,
-  use: { baseURL },
+  use: { baseURL, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'chrome', use: devices['Desktop Chrome'] },
     { name: 'safari', use: devices['Desktop Safari'] },

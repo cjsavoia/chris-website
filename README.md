@@ -33,9 +33,23 @@ npm run dev
 | `npm test`      | The browser tests                                |
 | `npm run check` | Both, exactly as GitHub runs them                |
 
+| Folder      | What goes there                                                           |
+| ----------- | ------------------------------------------------------------------------- |
+| `features/` | One folder per feature: its markup, styles, images and test               |
+| `pages/`    | One file per page, which puts features together. The build finds them all |
+| `shared/`   | What two or more features use                                             |
+| `public/`   | Files served as they are                                                  |
+| `lint/`     | The lint rules no tool had ready                                          |
+
 Merging to `main` publishes the site through Cloudflare Workers.
+
+## How it looks
+
+[DESIGN.md](DESIGN.md) holds the design system. The build turns its tokens into CSS variables, and
+`npm run lint` checks them, contrast included.
 
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved.
+© 2026 Chris Savoia, all rights reserved. The typeface has [its own](public/fonts/LICENSE.txt) license,
+and credited photographs belong to their owners.

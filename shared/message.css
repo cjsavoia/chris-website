@@ -1,0 +1,12 @@
+.message {
+  flex: 1;
+  display: grid;
+  gap: 1.5rem;
+  align-content: center;
+  padding: 7rem var(--gutter) var(--spacing-far);
+}
+
+.message p {
+  display: flex;
+  gap: 1.5rem;
+}

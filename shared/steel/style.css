@@ -1,0 +1,50 @@
+.steel {
+  position: relative;
+  display: grid;
+  align-items: end;
+  height: max(34rem, 100svh);
+  overflow: hidden;
+  color: var(--color-primary);
+  background: linear-gradient(170deg, #dfeaf2, var(--color-steel) 45%, #f4f9fc 55%, #9fb2c1);
+  touch-action: pan-y;
+}
+
+.steel svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+}
+
+.steel h1 {
+  position: relative;
+  display: grid;
+  gap: clamp(0.75rem, 2.6vw, 1.5rem);
+  margin: 0;
+  padding: var(--gutter);
+  padding-bottom: calc(var(--gutter) + 1rem);
+}
+
+.steel-letter {
+  stroke-width: 22;
+}
+
+.steel canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.steel.is-drawn canvas {
+  opacity: 1;
+}
+
+@media (min-width: 56rem) {
+  .steel h1 {
+    grid-template-columns: 510fr 615fr;
+    gap: 4vw;
+    align-items: end;
+  }
+}
