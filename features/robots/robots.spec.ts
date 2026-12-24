@@ -42,7 +42,6 @@ test('the arm refuses a point beyond its reach', () => {
 });
 
 test('picking a tool puts it on the arm', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const robots = page.getByRole('region', { name: 'The arm is half the robot' });
   await robots.scrollIntoViewIfNeeded();

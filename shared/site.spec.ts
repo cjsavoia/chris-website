@@ -47,7 +47,6 @@ for (const path of [...pages, missingPage]) {
   });
 
   test(`${path} is accessible`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
