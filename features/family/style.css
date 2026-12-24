@@ -25,6 +25,15 @@
   letter-spacing: -0.03em;
 }
 
+.family-note {
+  font-size: clamp(1.25rem, 1.7vw, 1.625rem);
+  line-height: 1.4;
+}
+
+.family-note + p {
+  color: var(--soft);
+}
+
 .family .caption {
   padding: 0 var(--gutter);
 }
@@ -65,6 +74,10 @@
 }
 
 .family-stephan {
+  padding-bottom: var(--spacing-far);
+}
+
+.family-durrt {
   padding-bottom: var(--spacing-far);
 }
 
@@ -137,5 +150,25 @@
 
   .family-stephan > .family-words {
     padding-top: 1.5rem;
+  }
+
+  .family-durrt {
+    grid-template-columns: 5fr 7fr;
+    gap: 3rem 5vw;
+    align-items: end;
+    padding: 0 0 var(--spacing-scene);
+  }
+
+  .family-durrt > .family-portrait {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .family-durrt > .family-words {
+    grid-column: 1;
+    padding-right: 0;
+  }
+
+  .family-durrt > .family-jeep {
+    grid-column: 1;
   }
 }
