@@ -42,6 +42,7 @@
 }
 
 .map-picture img {
+  background: #ffffff;
   position: absolute;
   inset: 0;
   width: 100%;
