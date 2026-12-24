@@ -30,7 +30,10 @@ export const renderPage = ({ title, description, main, scripts = [] }: Page): st
   <body>
     <header class="site-header">
       <a href="/">Chris Savoia</a>
-      <a href="/contact">Contact</a>
+      <nav aria-label="Pages">
+        <a href="/map">Map</a>
+        <a href="/contact">Contact</a>
+      </nav>
     </header>
     <main>${main}</main>
     <footer class="site-footer">

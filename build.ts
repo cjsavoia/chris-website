@@ -24,6 +24,10 @@ await build({
   format: 'esm',
   target: 'es2022',
 });
+cpSync(
+  'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+  'dist/scripts/maplibre-gl-worker.mjs',
+);
 
 for (const file of globSync('pages/*.ts')) {
   const { page }: { page: Page } = await import(`./${file}`);

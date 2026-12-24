@@ -65,6 +65,22 @@ The text of the original.
 Add it to `features/projects/projects.ts`, with two pictures of its homepage in `features/projects/images/`,
 1600 and 800 pixels wide.
 
+### Add a place to the map
+
+Add it to its city's file in `features/map/places/`. In Google Maps, right-click the place to copy the two
+numbers for `at`. `book`, `rating` from 1 to 5, and `note` are optional. The picture comes from the
+place's own website. For a new city, copy one of the files and add it to `features/map/places.ts`.
+
+```ts
+{
+  name: 'Sarma',
+  kind: 'eat',
+  at: [42.38826, -71.09546],
+  site: 'https://www.sarmarestaurant.com',
+  book: 'https://resy.com/cities/bos/sarma',
+}
+```
+
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:

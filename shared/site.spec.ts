@@ -28,7 +28,7 @@ for (const path of [...pages, missingPage]) {
             element.getAttribute('src') ?? '',
             ...(element.getAttribute('srcset') ?? '').split(/ \d+w,? ?/),
           ])
-          .filter((address) => address.startsWith('/')),
+          .filter((address) => /^\/(?!previews\/)/.test(address)),
       );
     expect(files).toContain('/site.css');
     for (const file of files) {

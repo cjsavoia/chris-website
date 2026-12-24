@@ -25,6 +25,7 @@
     "esbuild": "0.28.2",
     "html-validate": "11.30.0",
     "knip": "6.58.0",
+    "maplibre-gl": "6.23.1",
     "marked": "18.4.4",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",

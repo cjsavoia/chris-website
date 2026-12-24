@@ -1,0 +1,100 @@
+@property --map-land {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0b1016;
+}
+
+@property --map-water {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #16222e;
+}
+
+@property --map-park {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #111c22;
+}
+
+@property --map-road {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #34424f;
+}
+
+@property --map-building {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7f8e9b;
+}
+
+@property --map-label {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c3ced8;
+}
+
+@property --map-space {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #05080c;
+}
+
+@property --map-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8fd3ff;
+}
+
+@property --map-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9bdcff;
+}
+
+@property --map-eat {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5cc4ff;
+}
+
+@property --map-drink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb454;
+}
+
+@property --map-stay {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b79cff;
+}
+
+@property --map-see {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e3e9ee;
+}
+
+@property --map-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+:root {
+  --map-light: light-dark(#ffffff, #dce5ec);
+  --map-land: light-dark(#eef2f5, #0b1016);
+  --map-water: light-dark(#bcdcf0, #16222e);
+  --map-park: light-dark(#dbe7e6, #111c22);
+  --map-road: light-dark(#a9b6c1, #34424f);
+  --map-building: light-dark(#c4ced6, #66747f);
+  --map-label: light-dark(#33424f, #c3ced8);
+  --map-space: light-dark(#dfe8ee, #05080c);
+  --map-glow: light-dark(#ffffff, #8fd3ff);
+  --map-accent: light-dark(#0b6fa8, #9bdcff);
+  --map-eat: light-dark(#0b7fc2, #5cc4ff);
+  --map-drink: light-dark(#b05c00, #ffb454);
+  --map-stay: light-dark(#6a45d1, #b79cff);
+  --map-see: light-dark(#44525e, #e3e9ee);
+}

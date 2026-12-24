@@ -130,6 +130,7 @@ a:hover {
   margin: 0;
 }
 
+.site-header nav,
 .site-footer nav {
   display: flex;
   flex-wrap: wrap;
