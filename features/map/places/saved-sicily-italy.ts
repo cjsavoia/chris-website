@@ -73,7 +73,7 @@ export const sicilyItaly: Region = {
       name: 'Paros Ferry',
       kind: 'travel',
       at: [37.0872, 25.14936],
-      city: 'Πάρος',
+      city: 'Paros',
       country: 'Greece',
       address: 'Paros 844 00',
       google: '16883386198569458844',

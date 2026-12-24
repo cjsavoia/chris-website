@@ -95,7 +95,7 @@ export const lasVegas: Region = {
       name: 'Nobu Caesars Palace Las Vegas',
       kind: 'stay',
       at: [36.11685, -115.17531],
-      city: 'Paradise',
+      city: 'Las Vegas',
       state: 'Nevada',
       country: 'United States',
       address: '3570 S Las Vegas Blvd',

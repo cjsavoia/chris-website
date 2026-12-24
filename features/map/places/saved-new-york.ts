@@ -168,7 +168,7 @@ export const newYork: Region = {
       name: 'Rossi Rosticceria Deli',
       kind: 'eat',
       at: [41.70387, -73.93578],
-      city: 'City of Poughkeepsie',
+      city: 'Poughkeepsie',
       state: 'New York',
       country: 'United States',
       google: '17825575326201672078',
