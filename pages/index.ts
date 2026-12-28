@@ -8,5 +8,6 @@ export const page: Page = {
       <h1>Hello World</h1>
       <p>Peace,</p>
       <p class="cursor">-Chris</p>
+      <p><a href="/notes">Field notes</a></p>
     `,
 };

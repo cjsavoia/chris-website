@@ -65,6 +65,25 @@ wherever the old name is still used.
 After changing a `tables.ts`, run `npm run db:migrate` and commit the migration it writes. A test fails
 if you forget. To move to a hosted Postgres, change the driver in `shared/database/database.ts`.
 
+### Add a note
+
+Add a row to `note` in `features/notes/content.sql`. `id` becomes its address, as in `/notes#akins-laws`,
+and the newest `added` shows first, though the page doesn't show the date. A thought is a note with
+`words` and no `link`. Its words are Markdown.
+
+For a link, add a row to `link` first. `title` is a short name, such as `Anki`. `words` is then what I
+think of it, in plain text, and may be empty. `summary` says in new words what the page covers. It isn't
+shown, but it helps find related notes. `excerpt` is a line or two quoted under the note. `original` is
+the full text in Markdown, which opens when a visitor asks for it. Quote other people word for word, and
+keep it short unless they allow copying.
+
+Then run `npm run db:measure`. A small language model on your computer turns each note's meaning into a list
+of numbers in `vectors.sql`, and [pgvector](https://github.com/pgvector/pgvector) finds the notes that sit
+closest together. A test fails if you forget. The build only reads the numbers, so it never needs the model.
+
+The build loads the picture a site offers for sharing. If it has none, save your own as
+`features/notes/images/short-name.webp`, 1200 pixels wide.
+
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:

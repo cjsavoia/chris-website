@@ -37,6 +37,18 @@ const mistakes: readonly Mistake[] = [
     caughtBy: 'www.chrissavoia.com leads to the same page',
   },
   {
+    file: 'features/notes/browser.ts',
+    from: 'if (finder) {',
+    to: "if (finder) {\n  throw new Error('broken');",
+    caughtBy: '/notes loads every file it uses',
+  },
+  {
+    file: 'features/notes/pictures.ts',
+    from: '`/images/',
+    to: '`/image/',
+    caughtBy: '/notes loads every file it uses',
+  },
+  {
     file: 'shared/base.css',
     from: 'padding: 2rem;',
     to: 'padding: 2rem;\n  min-width: 25rem;',
@@ -72,10 +84,17 @@ const mistakes: readonly Mistake[] = [
     to: 'renderSitemap(listed.slice(1))',
     caughtBy: 'search engines find every page',
   },
+  {
+    file: 'features/notes/browser.ts',
+    from: '= !matches',
+    to: '= false',
+    caughtBy: 'searching finds notes',
+  },
 ];
 
 const atOnce = 6;
 const firstPort = 8800;
+const pictures = 'features/notes/images/shared';
 const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' })
   .trim()
   .split('\n')
@@ -83,8 +102,8 @@ const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { e
 
 const copySite = (): string => {
   const folder = mkdtempSync(join(tmpdir(), 'break-'));
-  for (const file of files) {
-    cpSync(file, join(folder, file));
+  for (const file of existsSync(pictures) ? [...files, pictures] : files) {
+    cpSync(file, join(folder, file), { recursive: true });
   }
   symlinkSync(resolve('node_modules'), join(folder, 'node_modules'));
   return folder;
