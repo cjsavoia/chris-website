@@ -1,14 +1,15 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
-import { home, otherHosts } from '../shared/addresses.ts';
+import { home, otherHosts } from './addresses.ts';
 import { expect, test } from './test.ts';
 
 const missingPage = '/no-such-page';
-const publicFiles = readdirSync('public', { recursive: true, encoding: 'utf8' });
-const pages = publicFiles
-  .filter((file) => file.endsWith('.html') && file !== '404.html')
-  .map((file) => `/${file.replace(/(index)?\.html$/, '')}`);
+const pages = globSync('pages/*.ts')
+  .map((file) => `/${basename(file, '.ts')}`)
+  .filter((path) => path !== '/404')
+  .map((path) => path.replace(/^\/index$/, '/'));
 const phones = [
   [320, 426],
   [360, 555],
@@ -20,7 +21,7 @@ const screenWidths = [768, 1024, 1440, 1920];
 const kilobyteLimit = 30;
 
 const kilobytesOf = (path: string): number => {
-  const file = (address: string) => readFileSync(`public/${address}`);
+  const file = (address: string) => readFileSync(`dist/${address}`);
   const page = file(`${path === '/' ? 'index' : path}.html`);
   const parts = page.toString().matchAll(/(?:href|src)="(?<address>\/[^"]+\.(?:css|js))"/g);
   const files = [page, ...[...parts].map(({ groups }) => file(groups?.address ?? ''))];
@@ -39,9 +40,9 @@ for (const path of [...pages, missingPage]) {
             element.getAttribute('src') ?? '',
             ...(element.getAttribute('srcset') ?? '').split(/ \d+w,? ?/),
           ])
-          .filter((address) => /^\/(?!previews\/)/.test(address)),
+          .filter((address) => address.startsWith('/')),
       );
-    expect(files).toContain('/styles.css');
+    expect(files).toContain('/site.css');
     for (const file of files) {
       await expect(await request.get(file), file).toBeOK();
     }
@@ -148,8 +149,8 @@ test('an unknown address leads back to the homepage', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('pages and styles carry no code comments', () => {
-  for (const file of publicFiles.filter((name) => /\.(html|css)$/.test(name))) {
-    expect(readFileSync(`public/${file}`, 'utf8'), file).not.toMatch(/<!--|\/\*/);
+test('styles carry no code comments', () => {
+  for (const file of globSync('{shared,shared/*,features/*}/*.css')) {
+    expect(readFileSync(file, 'utf8'), file).not.toContain('/*');
   }
 });

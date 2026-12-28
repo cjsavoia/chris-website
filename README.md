@@ -36,8 +36,34 @@ npm run dev
 After changing the tests, run `npm run test:breaks`. It breaks copies of the site on purpose and expects a
 test to fail each time.
 
+| Folder      | What goes there                                                           |
+| ----------- | ------------------------------------------------------------------------- |
+| `features/` | One folder per feature: its markup, styles, images and test               |
+| `pages/`    | One file per page, which puts features together. The build finds them all |
+| `shared/`   | What two or more features use                                             |
+| `public/`   | Files served as they are                                                  |
+| `lint/`     | The lint rules no tool had ready                                          |
+
 The site is live at [chrissavoia.com](https://chrissavoia.com). Merging to `main` publishes it through
 Cloudflare Workers, and every other address redirects there.
+
+### The database
+
+The site's content lives in PostgreSQL, and each feature owns its part:
+
+| File          | What it holds                                                                |
+| ------------- | ---------------------------------------------------------------------------- |
+| `tables.ts`   | The tables, in [Drizzle](https://orm.drizzle.team), and what a row must obey |
+| `content.sql` | The rows                                                                     |
+
+The build starts a real Postgres inside Node with [PGlite](https://pglite.dev), creates the tables and
+adds the rows. A feature imports `database` from `shared/database/database.ts` and asks for what its page
+needs. There is no server to reach and no password to leak, so every build works the same on a laptop, on
+GitHub and on Cloudflare. The types come from the tables, so renaming a column stops the type check
+wherever the old name is still used.
+
+After changing a `tables.ts`, run `npm run db:migrate` and commit the migration it writes. A test fails
+if you forget. To move to a hosted Postgres, change the driver in `shared/database/database.ts`.
 
 ## License
 

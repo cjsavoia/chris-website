@@ -17,5 +17,14 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["breaks.ts", "lint", "playwright.config.ts", "shared", "tests"]
+  "include": [
+    "breaks.ts",
+    "build.ts",
+    "drizzle.config.ts",
+    "playwright.config.ts",
+    "features",
+    "lint",
+    "pages",
+    "shared"
+  ]
 }

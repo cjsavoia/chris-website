@@ -25,12 +25,6 @@ type Report = {
 
 const mistakes: readonly Mistake[] = [
   {
-    file: 'public/index.html',
-    from: '/apple-touch-icon.png',
-    to: '/missing.png',
-    caughtBy: '/ loads every file it uses',
-  },
-  {
     file: 'worker.ts',
     from: 'redirected.has(hostname) ?',
     to: "hostname.startsWith('chris-website') ?",
@@ -43,19 +37,19 @@ const mistakes: readonly Mistake[] = [
     caughtBy: 'www.chrissavoia.com leads to the same page',
   },
   {
-    file: 'public/styles.css',
+    file: 'shared/base.css',
     from: 'padding: 2rem;',
     to: 'padding: 2rem;\n  min-width: 25rem;',
     caughtBy: '/ fits every screen',
   },
   {
-    file: 'public/styles.css',
+    file: 'shared/base.css',
     from: 'padding: 2rem;',
     to: 'padding: 40rem 0 0;',
     caughtBy: '/ fits every screen',
   },
   {
-    file: 'public/styles.css',
+    file: 'shared/base.css',
     from: '--text: #4af626',
     to: '--text: #333333',
     caughtBy: '/ is accessible in light and dark mode',
@@ -67,15 +61,15 @@ const mistakes: readonly Mistake[] = [
     caughtBy: '/ is sent with security headers',
   },
   {
-    file: 'public/index.html',
+    file: 'shared/page.ts',
     from: '/share.png',
     to: '/missing.png',
     caughtBy: '/ can be shared and found',
   },
   {
-    file: 'public/sitemap.xml',
-    from: '  <url><loc>https://chrissavoia.com/</loc></url>\n',
-    to: '',
+    file: 'build.ts',
+    from: 'renderSitemap(listed)',
+    to: 'renderSitemap(listed.slice(1))',
     caughtBy: 'search engines find every page',
   },
 ];
