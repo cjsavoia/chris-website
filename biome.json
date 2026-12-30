@@ -46,6 +46,26 @@
           }
         }
       }
+    },
+    {
+      "includes": ["features/*/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../../**", "!../../../shared/**"],
+                    "message": "A feature may import only from its own folder and shared/. Move what two features need into shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
