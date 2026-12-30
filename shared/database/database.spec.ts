@@ -1,0 +1,63 @@
+import { globSync, readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api';
+import { sql } from 'drizzle-orm';
+import { database } from './database.ts';
+
+test('every change to a table has its migration', async () => {
+  const tables = await Promise.all(
+    globSync('features/*/tables.ts').map((file) => import(`../../${file}`)),
+  );
+  const latest = globSync('shared/database/migrations/meta/*_snapshot.json').sort().at(-1) ?? '';
+  const missing = await generateMigration(
+    JSON.parse(readFileSync(latest, 'utf8')),
+    generateDrizzleJson(Object.assign({}, ...tables)),
+  );
+  expect(missing, 'Run `npm run db:migrate` and commit the file it writes.').toEqual([]);
+});
+
+const refused = [
+  {
+    row: 'a link without https',
+    insert: sql`insert into website (url, name, made_for) values ('http://example.com', 'A', 'B')`,
+    because: 'website_url_must_start_with_https',
+  },
+  {
+    row: 'a link that says who shared it',
+    insert: sql`insert into website (url, name, made_for) values ('https://example.com/?utm_source=me', 'A', 'B')`,
+    because: 'website_url_must_not_carry_a_tracking_code',
+  },
+  {
+    row: 'an organization without a year',
+    insert: sql`insert into organization (name, position) values ('A', 99)`,
+    because: 'organization_must_have_a_year',
+  },
+  {
+    row: 'an organization left before it was joined',
+    insert: sql`insert into organization (name, position, joined, departed) values ('A', 99, 2020, 2010)`,
+    because: 'organization_must_join_before_leaving',
+  },
+  {
+    row: 'a role without a year',
+    insert: sql`insert into role (organization, position, title) values ('Universal Robots', 99, 'A')`,
+    because: 'role_must_have_a_year',
+  },
+  {
+    row: 'a role that ends before it starts',
+    insert: sql`insert into role (organization, position, title, started, ended) values ('Universal Robots', 99, 'A', 2020, 2010)`,
+    because: 'role_must_start_before_ending',
+  },
+  {
+    row: 'a role at an organization that is not listed',
+    insert: sql`insert into role (organization, position, title, started) values ('A', 1, 'B', 2020)`,
+    because: 'role_organization_organization_name_fk',
+  },
+];
+
+test('the database refuses rows the site could not show', async () => {
+  for (const { row, insert, because } of refused) {
+    await expect(database.execute(insert), row).rejects.toMatchObject({
+      cause: { constraint: because },
+    });
+  }
+});
