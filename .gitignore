@@ -3,4 +3,3 @@ node_modules/
 test-results/
 .DS_Store
 dist/
-features/notes/images/shared/
