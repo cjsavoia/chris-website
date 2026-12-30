@@ -1,8 +1,13 @@
+:root {
+  --text: #4af626;
+  --page: #0c0c0c;
+}
+
 body {
   margin: 0;
   padding: 2rem;
-  color: #4af626;
-  background: #0c0c0c;
+  color: var(--text);
+  background: var(--page);
   font:
     1.25rem / 1.6 ui-monospace,
     Menlo,

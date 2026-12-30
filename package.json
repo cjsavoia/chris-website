@@ -11,13 +11,15 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "wrangler dev",
     "fix": "oxlint --fix && biome check --write",
-    "lint": "oxlint && biome check --error-on-warnings && html-validate public && tsc && knip",
+    "lint": "oxlint && biome check --error-on-warnings && html-validate public && tsc && tsc -p tsconfig.worker.json && knip",
     "test": "playwright test",
+    "test:breaks": "node breaks.ts",
     "check": "npm run lint && npm test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.12",
+    "@cloudflare/workers-types": "5.20261227.1",
     "@oxlint/plugins": "1.99.0",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
