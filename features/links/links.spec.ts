@@ -18,7 +18,11 @@ test('the arm moves to the link a visitor picks, by mouse or keyboard', async ({
   const arm = page.locator('.arm');
   await expect(arm).toBeVisible();
   const links = page.getByRole('list').getByRole('link');
-  const drawn = async () => (await arm.screenshot()).toString('base64');
+  const drawn = () =>
+    arm
+      .locator('canvas')
+      .last()
+      .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   await links.first().hover();
   await expect(links.first()).toHaveAttribute('data-active');
   const atFirst = await drawn();
