@@ -1,0 +1,7 @@
+language css
+
+`$property: $value` where {
+  $property <: not r"--.*",
+  $value <: r"(?is).*(?:#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|(?:^|[\s,(])(?:black|white|gr[ae]y|silver|red|orange|yellow|green|blue|purple|pink|brown)\b).*",
+  register_diagnostic(span=$value, message="Name this color as a custom property in :root, then use var(--name) here.")
+}

@@ -33,7 +33,11 @@ npm run dev
 | `npm test`      | The browser tests                                |
 | `npm run check` | Both, exactly as GitHub runs them                |
 
-Merging to `main` publishes the site through Cloudflare Workers.
+After changing the tests, run `npm run test:breaks`. It breaks copies of the site on purpose and expects a
+test to fail each time.
+
+The site is live at [chrissavoia.com](https://chrissavoia.com). Merging to `main` publishes it through
+Cloudflare Workers, and every other address redirects there.
 
 ## License
 

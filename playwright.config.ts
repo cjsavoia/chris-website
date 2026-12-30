@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://127.0.0.1:8787';
+const port = Number(process.env.PORT ?? 8787);
+const baseURL = `http://127.0.0.1:${port}`;
 const onGitHub = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
     { name: 'safari', use: devices['Desktop Safari'] },
   ],
   webServer: {
-    command: 'wrangler dev --ip 127.0.0.1 --port 8787',
+    command: `wrangler dev --ip 127.0.0.1 --port ${port} --inspector-port ${port + 1000}`,
     url: baseURL,
     reuseExistingServer: !onGitHub,
   },
