@@ -1,0 +1,259 @@
+{
+  "id": "4be07415-f226-4ff6-8ef0-9200b5f20c03",
+  "prevId": "b973db93-b6cb-43d7-8cdb-d03bd9e9d382",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.organization": {
+      "name": "organization",
+      "schema": "",
+      "columns": {
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "joined": {
+          "name": "joined",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "departed": {
+          "name": "departed",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "organization_position_unique": {
+          "name": "organization_position_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "organization_must_have_a_year": {
+          "name": "organization_must_have_a_year",
+          "value": "num_nonnulls(\"organization\".\"joined\", \"organization\".\"departed\") > 0"
+        },
+        "organization_must_join_before_leaving": {
+          "name": "organization_must_join_before_leaving",
+          "value": "\"organization\".\"joined\" <= \"organization\".\"departed\""
+        },
+        "organization_link_must_start_with_https": {
+          "name": "organization_link_must_start_with_https",
+          "value": "\"organization\".\"link\" ~ '^https://'"
+        },
+        "organization_link_must_not_carry_a_tracking_code": {
+          "name": "organization_link_must_not_carry_a_tracking_code",
+          "value": "\"organization\".\"link\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.role": {
+      "name": "role",
+      "schema": "",
+      "columns": {
+        "organization": {
+          "name": "organization",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started": {
+          "name": "started",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ended": {
+          "name": "ended",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "role_organization_organization_name_fk": {
+          "name": "role_organization_organization_name_fk",
+          "tableFrom": "role",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "organization"
+          ],
+          "columnsTo": [
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "role_organization_position_pk": {
+          "name": "role_organization_position_pk",
+          "columns": [
+            "organization",
+            "position"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "role_must_have_a_year": {
+          "name": "role_must_have_a_year",
+          "value": "num_nonnulls(\"role\".\"started\", \"role\".\"ended\") > 0"
+        },
+        "role_must_start_before_ending": {
+          "name": "role_must_start_before_ending",
+          "value": "\"role\".\"started\" <= \"role\".\"ended\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.website": {
+      "name": "website",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "made_for": {
+          "name": "made_for",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "website_name_unique": {
+          "name": "website_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "website_url_must_start_with_https": {
+          "name": "website_url_must_start_with_https",
+          "value": "\"website\".\"url\" ~ '^https://'"
+        },
+        "website_url_must_not_carry_a_tracking_code": {
+          "name": "website_url_must_not_carry_a_tracking_code",
+          "value": "\"website\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.link": {
+      "name": "link",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "added": {
+          "name": "added",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "link_title_must_not_be_empty": {
+          "name": "link_title_must_not_be_empty",
+          "value": "\"link\".\"title\" ~ '\\S'"
+        },
+        "link_url_must_start_with_https": {
+          "name": "link_url_must_start_with_https",
+          "value": "\"link\".\"url\" ~ '^https://'"
+        },
+        "link_url_must_not_carry_a_tracking_code": {
+          "name": "link_url_must_not_carry_a_tracking_code",
+          "value": "\"link\".\"url\" !~ '[?&](utm_|mc_|fbclid|gclid)'"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

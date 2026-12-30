@@ -1,0 +1,115 @@
+main:has(.links) {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 1.75rem 2rem;
+}
+
+.arm {
+  position: fixed;
+  inset: 0;
+}
+
+.arm canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arm button {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  padding: 0.75rem;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.links {
+  position: relative;
+  align-self: end;
+  justify-self: start;
+  margin: 6rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-block;
+  color: var(--quiet);
+  font-size: 1.8125rem;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  text-decoration: none;
+}
+
+.links small {
+  margin-left: 0.5em;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  opacity: 0;
+}
+
+.links a:is([data-active], :hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.links a:is([data-active], :hover, :focus-visible) small {
+  opacity: 1;
+}
+
+main:has(.links) > footer {
+  position: relative;
+  max-width: 46rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+}
+
+main:has(.links) > :is(h1, footer) p {
+  margin: 0;
+}
+
+@media (width < 48rem) {
+  main:has(.links) {
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  main:has(.links) > h1 {
+    position: fixed;
+    top: 1.25rem;
+    z-index: 2;
+  }
+
+  .arm {
+    z-index: 1;
+    bottom: auto;
+    height: 52svh;
+    background: var(--page);
+  }
+
+  .arm button {
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .links {
+    align-self: start;
+    margin: 53svh 0 30svh;
+  }
+
+  .links a {
+    padding-block: 0.375rem;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .links small {
+    display: block;
+    margin: 0.125rem 0 0;
+  }
+}

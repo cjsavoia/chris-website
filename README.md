@@ -65,7 +65,23 @@ wherever the old name is still used.
 After changing a `tables.ts`, run `npm run db:migrate` and commit the migration it writes. A test fails
 if you forget. To move to a hosted Postgres, change the driver in `shared/database/database.ts`.
 
+### Add a link
+
+Add a row to `features/links/content.sql`: when it was added, its title and its address. The newest comes
+first. Postgres refuses an address that isn't `https` or that carries a tracking code.
+
+### The robot
+
+The arm is a Universal Robots UR10g-1750. `features/links/arm/kinematics.ts` works out the six joint angles
+that point its tool at a link, and `mesh.ts` turns its shape into points for the scan and edges for the drawing.
+
+`public/models/ur10g-1750.bin` holds the seven parts, converted from the meshes in
+[Universal Robots' ROS 2 description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description).
+Their [terms](public/models/LICENSE.txt) cover it, not this repository's license, and ask for the copyright
+line at the bottom of the page.
+
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved.
+© 2026 Chris Savoia, all rights reserved. The robot is Universal Robots', as described above, and the font has
+[its own license](public/fonts/LICENSE.txt).

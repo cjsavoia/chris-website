@@ -1,12 +1,9 @@
-import { html } from '../shared/html.ts';
+import { links } from '../features/links/view.ts';
 import type { Page } from '../shared/page.ts';
 
 export const page: Page = {
   title: 'Chris Savoia',
-  description: 'The personal website of Chris Savoia.',
-  main: html`
-      <h1>Hello World</h1>
-      <p>Peace,</p>
-      <p class="cursor">-Chris</p>
-    `,
+  description: 'Links from Chris Savoia.',
+  main: links,
+  scripts: ['links'],
 };

@@ -18,10 +18,10 @@ const listing = (address: string, { title, description }: Page): Html => html`
     <meta property="og:url" content="${address}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
-    <meta property="og:image" content="${home}/share.png">
+    <meta property="og:image" content="${home}/share-robot.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Hello World. Peace, -Chris">
+    <meta property="og:image:alt" content="A Universal Robots arm, scanned as points, reaching for a list of links.">
     <meta name="twitter:card" content="summary_large_image">`;
 
 const owner: Html = {
@@ -41,7 +41,7 @@ export const renderPage = (path: string, page: Page): string =>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="light dark">
     <title>${page.title}</title>
     <meta name="description" content="${page.description}">${
       page.unlisted
@@ -52,6 +52,7 @@ export const renderPage = (path: string, page: Page): string =>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/site.css">${(page.scripts ?? []).map(
       (name) => html`
     <script type="module" src="/scripts/${name}.js"></script>`,

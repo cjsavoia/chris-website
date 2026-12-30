@@ -1,48 +1,37 @@
+@font-face {
+  font-family: "Inter Tight";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-tight.woff2") format("woff2");
+}
+
 :root {
-  --text: #4af626;
-  --page: #0c0c0c;
+  --ink: light-dark(#111111, #f2f2f0);
+  --page: light-dark(#f4f4f2, #050505);
+  --quiet: light-dark(#6b6b67, #858581);
+  color-scheme: light dark;
 }
 
 body {
   margin: 0;
-  padding: 2rem;
-  color: var(--text);
+  color: var(--ink);
   background: var(--page);
   font:
-    1.25rem / 1.6 ui-monospace,
-    Menlo,
-    Consolas,
-    monospace;
+    1rem / 1.4 "Inter Tight",
+    system-ui,
+    sans-serif;
 }
 
-h1,
-p {
-  margin: 0 0 1lh;
-  font: inherit;
-}
-
-h1::before {
-  content: "> ";
-}
-
-.cursor::after {
-  content: "█";
-  margin-left: 1ch;
-  animation: blink 1s steps(2, jump-none) infinite;
-}
-
-@keyframes blink {
-  to {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor::after {
-    animation: none;
-  }
+h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 a {
   color: inherit;
+}
+
+.message {
+  padding: 1.75rem 2rem;
 }
