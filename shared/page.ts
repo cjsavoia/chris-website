@@ -72,6 +72,9 @@ const front = (links: Html): Html => html`
     <nav class="front" aria-label="Main pages">${links}
     </nav>`;
 
+const visitCounter = html`
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${JSON.stringify({ token: '47e5a163b92a4996bf814177e7f674bb' })}"></script>`;
+
 export const renderPage = (path: string, page: Page, pages: Pages): string => {
   const links = linksTo(pages, path);
   const isHome = path === '/';
@@ -99,7 +102,7 @@ export const renderPage = (path: string, page: Page, pages: Pages): string => {
     ].map(
       (name) => html`
     <script type="module" src="/scripts/${name}.js"></script>`,
-    )}
+    )}${visitCounter}
   </head>
   <body>${page.robot ? robot : ''}${header(html`${linkTo('/', 'Home', path)}${links}`, startOf(page, isHome))}
     <main>${page.main}</main>${isHome ? front(links) : ''}

@@ -86,6 +86,18 @@ for (const path of [...pages, missingPage]) {
     }
   });
 
+  test(`${path} counts each visit once`, async ({ page }) => {
+    const visits: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().startsWith('https://cloudflareinsights.com/')) {
+        visits.push(request.url());
+      }
+    });
+    await page.goto(path);
+    await expect.poll(() => visits.length).toBe(1);
+    await expect(page.locator('[data-cf-beacon]')).toHaveCount(1);
+  });
+
   test(`${path} is accessible in light and dark mode`, async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
