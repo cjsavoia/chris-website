@@ -19,6 +19,7 @@
   },
   "include": [
     "breaks.ts",
+    "mistakes.ts",
     "build.ts",
     "drizzle.config.ts",
     "playwright.config.ts",

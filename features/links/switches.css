@@ -1,0 +1,102 @@
+:root:has([value="scan"]:checked) {
+  color-scheme: only dark;
+}
+
+:root:has([value="drawing"]:checked) {
+  color-scheme: only light;
+}
+
+.switches:not([hidden]) {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.25rem;
+  z-index: 2;
+}
+
+.switches > div {
+  --inset: 0.5rem;
+
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--inset);
+  align-items: center;
+  padding: var(--inset);
+  border: var(--bar-line) solid var(--line);
+  border-radius: calc(var(--bar) / 2 + var(--inset) + var(--bar-line));
+  background: var(--page);
+  font-size: var(--small);
+}
+
+.switches > div > span {
+  padding: 0 0.5rem 0 0.75rem;
+  color: var(--quiet);
+}
+
+.switches > button {
+  display: none;
+}
+
+.switches [role="radiogroup"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 9.5rem;
+}
+
+.switches label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  cursor: pointer;
+}
+
+.switches label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.switches input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switches svg {
+  display: block;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (width < 60rem) {
+  .switches:not([hidden]) {
+    right: 1.25rem;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    display: grid;
+    gap: 0.5rem;
+    justify-items: end;
+  }
+
+  .switches > button {
+    display: grid;
+    order: 1;
+    width: var(--bar);
+    padding: 0;
+    place-items: center;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .switches > div {
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .switches > button[aria-expanded="false"] + div {
+    display: none;
+  }
+}

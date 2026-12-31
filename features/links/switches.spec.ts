@@ -1,0 +1,115 @@
+import type { Locator } from '@playwright/test';
+import { expect, test } from '../../shared/test.ts';
+import { choose } from './links-page.ts';
+
+test('Scan is dark and Drawing is light, whatever the device prefers', async ({ page }) => {
+  const colors = () =>
+    page.evaluate(() => {
+      const { colorScheme } = getComputedStyle(document.documentElement);
+      const { backgroundColor } = getComputedStyle(document.body);
+      const link = document.querySelector('.picks a') ?? document.body;
+      return [colorScheme.includes('only'), backgroundColor, getComputedStyle(link).color];
+    });
+  await page.goto('/');
+  for (const [view, ...shades] of [
+    ['Scan, dark', 'rgb(5, 5, 5)', 'rgb(242, 242, 240)'],
+    ['Drawing, light', 'rgb(244, 244, 242)', 'rgb(17, 17, 17)'],
+  ] as const) {
+    await choose(page, view);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect.poll(colors, `${view} on a ${colorScheme} device`).toEqual([true, ...shades]);
+    }
+  }
+});
+
+test('on a phone, one button opens the tool and view, and a pick closes them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const opener = page.getByRole('button', { name: 'Tool and view' });
+  const laser = page.locator('[value="laser"]');
+  await expect(opener).toBeVisible();
+  await expect(laser).toBeHidden();
+  await opener.click();
+  await page.keyboard.press('Escape');
+  await expect(laser).toBeHidden();
+  await opener.click();
+  await page.getByRole('heading', { name: 'Picks' }).click();
+  await expect(laser).toBeHidden();
+  await choose(page, 'Laser');
+  await expect(laser).toBeHidden();
+  await expect(laser).toBeChecked();
+});
+
+const measure = (part: Locator) =>
+  part.evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius);
+    return { left, right, top, bottom, radius };
+  });
+
+test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tool and view' }).click();
+  for (const [name, end] of [
+    ['Topics', 'left'],
+    ['Tool', 'right'],
+    ['View', 'right'],
+  ] as const) {
+    const bar = page.getByLabel(name, { exact: true });
+    const pills = bar.locator('.pill');
+    const outer = await measure(bar);
+    const inner = await measure(end === 'left' ? pills.first() : pills.last());
+    const gaps = {
+      top: inner.top - outer.top,
+      bottom: outer.bottom - inner.bottom,
+      end: Math.abs(outer[end] - inner[end]),
+      radius: outer.radius - inner.radius,
+    };
+    for (const [side, gap] of Object.entries(gaps)) {
+      expect(gap, `${name}, ${side}`).toBeCloseTo(4, 1);
+    }
+  }
+});
+
+test('each switch is a pair of equal halves, with its label outside', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tool and view' }).click();
+  const panel = await measure(page.locator('#choices'));
+  for (const [name, options] of [
+    ['Tool', ['Gripper', 'Laser']],
+    ['View', ['Scan, dark', 'Drawing, light']],
+  ] as const) {
+    const group = page.getByRole('radiogroup', { name });
+    await expect(group.locator('> *')).toHaveCount(2);
+    for (const option of options) {
+      await expect(group.getByRole('radio', { name: option })).toHaveCount(1);
+    }
+    const bar = await measure(group);
+    const [one, two] = [
+      await measure(group.locator('.pill').first()),
+      await measure(group.locator('.pill').last()),
+    ];
+    expect(one.right - one.left, `${name}, halves`).toBeCloseTo(two.right - two.left, 1);
+    const label = await measure(page.getByText(name, { exact: true }));
+    expect(label.right, `${name}, label`).toBeLessThanOrEqual(bar.left);
+    expect(panel.radius - bar.radius, `${name}, curve`).toBeCloseTo(panel.right - bar.right, 1);
+  }
+});
+
+test('on a phone, the bars, the panel and its button end at the same edge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const opener = page.getByRole('button', { name: 'Tool and view' });
+  await opener.click();
+  for (const part of [
+    page.getByRole('searchbox'),
+    page.getByRole('group', { name: 'Topics' }),
+    page.locator('#choices'),
+    opener,
+  ]) {
+    expect((await measure(part)).right).toBeCloseTo(370, 1);
+  }
+});

@@ -17,9 +17,9 @@ const styles = globSync('{shared,shared/*,features/*}/*.css')
 writeFileSync('dist/site.css', styles.join('\n'));
 
 await build({
-  entryPoints: globSync('{shared,features}/*/browser.ts').map((file) => ({
+  entryPoints: globSync('{shared,features}/*/{browser,start}.ts').map((file) => ({
     in: file,
-    out: basename(dirname(file)),
+    out: basename(dirname(file)) + (basename(file) === 'start.ts' ? '-start' : ''),
   })),
   outdir: 'dist/scripts',
   bundle: true,

@@ -136,12 +136,6 @@ test('the main address is served without a redirect', async ({ request }) => {
   expect(response.status()).toBe(200);
 });
 
-test('the homepage says hello', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveTitle('Chris Savoia');
-  await expect(page.getByRole('main')).toHaveText(/Hello World\s+Peace,\s+-Chris/);
-});
-
 test('an unknown address leads back to the homepage', async ({ page }) => {
   const response = await page.goto(missingPage);
   expect(response?.status()).toBe(404);

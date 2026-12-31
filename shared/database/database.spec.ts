@@ -18,6 +18,16 @@ test('every change to a table has its migration', async () => {
 
 const refused = [
   {
+    row: 'a link with a long summary',
+    insert: sql`insert into link (title, topic, drawing, summary, url) values ('A', 'AI', 'a', ${`${'a'.repeat(100)}.`}, 'https://example.com')`,
+    because: 'link_summary_must_be_one_short_sentence',
+  },
+  {
+    row: 'a link whose drawing is not a file name',
+    insert: sql`insert into link (title, topic, drawing, summary, url) values ('A', 'AI', '../a.svg', 'A sentence that fits.', 'https://example.com')`,
+    because: 'link_drawing_must_be_a_file_name',
+  },
+  {
     row: 'a link without https',
     insert: sql`insert into website (url, name, made_for) values ('http://example.com', 'A', 'B')`,
     because: 'website_url_must_start_with_https',

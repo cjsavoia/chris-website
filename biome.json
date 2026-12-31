@@ -5,7 +5,11 @@
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "html": { "experimentalFullSupportEnabled": true, "formatter": { "enabled": true } },
-  "plugins": ["./lint/named-colors.grit"],
+  "plugins": [
+    "./lint/named-colors.grit",
+    "./lint/named-text.grit",
+    "./lint/hover-that-hovers.grit"
+  ],
   "linter": {
     "rules": {
       "preset": "recommended",
@@ -38,6 +42,26 @@
                 "patterns": [
                   {
                     "group": ["../**", "!../../shared/**"],
+                    "message": "A feature may import only from its own folder and shared/. Move what two features need into shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["features/*/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../../**", "!../../../shared/**"],
                     "message": "A feature may import only from its own folder and shared/. Move what two features need into shared/."
                   }
                 ]

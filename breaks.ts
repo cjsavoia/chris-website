@@ -10,69 +10,12 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-
-type Mistake = {
-  readonly file: string;
-  readonly from: string;
-  readonly to: string;
-  readonly caughtBy: string;
-};
+import { type Mistake, mistakes } from './mistakes.ts';
 
 type Report = {
   readonly errors: readonly { readonly message?: string }[];
   readonly stats: { readonly expected: number; readonly unexpected: number };
 };
-
-const mistakes: readonly Mistake[] = [
-  {
-    file: 'worker.ts',
-    from: 'redirected.has(hostname) ?',
-    to: "hostname.startsWith('chris-website') ?",
-    caughtBy: 'www.chrissavoia.com leads to the same page',
-  },
-  {
-    file: 'worker.ts',
-    from: "  'Content-Security-Policy',\n",
-    to: '',
-    caughtBy: 'www.chrissavoia.com leads to the same page',
-  },
-  {
-    file: 'shared/base.css',
-    from: 'padding: 2rem;',
-    to: 'padding: 2rem;\n  min-width: 25rem;',
-    caughtBy: '/ fits every screen',
-  },
-  {
-    file: 'shared/base.css',
-    from: 'padding: 2rem;',
-    to: 'padding: 40rem 0 0;',
-    caughtBy: '/ fits every screen',
-  },
-  {
-    file: 'shared/base.css',
-    from: '--text: #4af626',
-    to: '--text: #333333',
-    caughtBy: '/ is accessible in light and dark mode',
-  },
-  {
-    file: 'public/_headers',
-    from: '  X-Content-Type-Options: nosniff\n',
-    to: '',
-    caughtBy: '/ is sent with security headers',
-  },
-  {
-    file: 'shared/page.ts',
-    from: '/share.png',
-    to: '/missing.png',
-    caughtBy: '/ can be shared and found',
-  },
-  {
-    file: 'build.ts',
-    from: 'renderSitemap(listed)',
-    to: 'renderSitemap(listed.slice(1))',
-    caughtBy: 'search engines find every page',
-  },
-];
 
 const atOnce = 6;
 const firstPort = 8800;
@@ -94,7 +37,7 @@ const makeMistake = (folder: string, { file, from, to }: Mistake): void => {
   const path = join(folder, file);
   const content = readFileSync(path, 'utf8');
   if (!content.includes(from)) {
-    throw new Error(`${file} no longer contains ${from}. Update this mistake in breaks.ts.`);
+    throw new Error(`${file} no longer contains ${from}. Update this mistake in mistakes.ts.`);
   }
   writeFileSync(path, content.replace(from, to));
 };
