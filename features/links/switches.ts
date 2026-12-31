@@ -1,12 +1,21 @@
 import { must } from '../../shared/must.ts';
 import { type Choice, keepForThisVisit } from './opening.ts';
 
+export const removeRobotSwitches = (holder: HTMLElement) => {
+  for (const part of holder.querySelectorAll(
+    '#tool, #view, [aria-labelledby="tool"], [aria-labelledby="view"]',
+  )) {
+    part.remove();
+  }
+};
+
 export const enableSwitches = (holder: HTMLElement, choose: (choice: Choice) => void) => {
   const opener = must(holder, 'button', HTMLButtonElement);
   const isChosen = (option: string) => Boolean(holder.querySelector(`[value="${option}"]:checked`));
   const read = (): Choice => ({
     tool: isChosen('laser') ? 'laser' : 'gripper',
     style: isChosen('drawing') ? 'drawing' : 'scan',
+    layout: isChosen('grid') ? 'grid' : 'list',
   });
   const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
   const open = (wanted: boolean) => opener.setAttribute('aria-expanded', String(wanted));

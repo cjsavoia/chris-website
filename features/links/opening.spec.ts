@@ -8,10 +8,10 @@ const shown = (page: Page) =>
     .evaluateAll((options) => options.map((option) => option.getAttribute('value')).join(' '));
 
 for (const [chance, choice] of [
-  [0, 'gripper scan'],
-  [0.3, 'gripper drawing'],
-  [0.6, 'laser scan'],
-  [0.9, 'laser drawing'],
+  [0, 'list gripper scan'],
+  [0.3, 'list gripper drawing'],
+  [0.6, 'list laser scan'],
+  [0.9, 'list laser drawing'],
 ] as const) {
   test(`a visit can open with ${choice}`, async ({ page }) => {
     await page.addInitScript((value) => {
@@ -33,7 +33,7 @@ test('each load opens differently, until the visitor chooses', async ({ page }) 
   await choose(page, 'Scan');
   for (let load = 0; load < 2; load += 1) {
     await page.reload();
-    expect(await shown(page)).toBe('laser scan');
+    expect(await shown(page)).toBe('list laser scan');
   }
 });
 

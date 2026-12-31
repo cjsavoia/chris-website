@@ -103,6 +103,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'every bar curves around its chosen pill with the same gap on each side',
   },
   {
+    file: 'features/links/browser.ts',
+    from: '.inert = isGrid',
+    to: '.inert = false',
+    caughtBy: 'a tile opens its link wherever it is tapped',
+  },
+  {
     file: 'features/links/handle.ts',
     from: 'movementY / track()',
     to: 'movementY / innerWidth / track()',

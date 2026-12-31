@@ -4,7 +4,7 @@ import { expect } from '../../shared/test.ts';
 export const list = (page: Page) => page.getByRole('list').getByRole('listitem');
 export const picked = (page: Page) => page.locator('[data-picked]');
 export const choose = async (page: Page, option: string) => {
-  const opener = page.getByRole('button', { name: 'Tool and view' });
+  const opener = page.getByRole('button', { name: 'Settings' });
   await expect(page.locator('.switches')).toBeVisible();
   if (await opener.isVisible()) {
     await opener.click();

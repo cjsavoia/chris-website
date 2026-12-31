@@ -22,6 +22,15 @@ const views: readonly Option[] = [
   { value: 'drawing', name: 'Drawing, light', face: sun },
 ];
 
+const listed = icon('<path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/>');
+const tiled = icon(
+  '<rect x="3" y="3" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1"/>',
+);
+const layouts: readonly Option[] = [
+  { value: 'list', name: 'List', face: listed },
+  { value: 'grid', name: 'Grid', face: tiled },
+];
+
 const choice = (name: string, options: readonly Option[]): Html => html`
           <span id="${name.toLowerCase()}">${name}</span>
           <div class="bar" role="radiogroup" aria-labelledby="${name.toLowerCase()}">${options.map(
@@ -61,7 +70,7 @@ export const picks: Html = html`
           <div>
             <a href="${url}" target="_blank" rel="noopener" aria-describedby="new-tab">${title}</a>
             <p>${summary}</p>
-            <small><button type="button" class="topic" aria-label="Show ${topic} only" disabled>${topic}</button> · ${siteName(url)}</small>
+            <small><button type="button" class="topic" aria-label="Show ${topic} only" disabled>${topic}</button><span class="site"> · ${siteName(url)}</span></small>
           </div>
           <button type="button" class="drawing" aria-label="Draw ${title} again" disabled><img src="/images/${drawing}.svg" alt="" width="400" height="300"></button>
         </li>`,
@@ -70,8 +79,8 @@ export const picks: Html = html`
       <p id="new-tab" hidden>Opens in a new tab</p>
       <p class="found" role="status"></p>
       <div class="switches" hidden>
-        <button type="button" class="bar" aria-label="Tool and view" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h9m5 0h2M2 14h2m5 0h9"/><circle cx="13.5" cy="6" r="2.25"/><circle cx="6.5" cy="14" r="2.25"/></svg></button>
-        <div id="choices">${choice('Tool', tools)}${choice('View', views)}
+        <button type="button" class="bar" aria-label="Settings" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h9m5 0h2M2 14h2m5 0h9"/><circle cx="13.5" cy="6" r="2.25"/><circle cx="6.5" cy="14" r="2.25"/></svg></button>
+        <div id="choices">${choice('Layout', layouts)}${choice('Tool', tools)}${choice('View', views)}
         </div>
       </div>
       <div class="handle" aria-hidden="true" hidden></div>

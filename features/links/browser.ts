@@ -4,8 +4,8 @@ import { type Etching, loadEtching } from './etching.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
 import { calm, mouse, small } from './media.ts';
-import type { Choice } from './opening.ts';
-import { enableSwitches } from './switches.ts';
+import { type Choice, usual } from './opening.ts';
+import { enableSwitches, removeRobotSwitches } from './switches.ts';
 import { sendTypingTo } from './typing.ts';
 
 const readingLine = 0.5;
@@ -22,7 +22,7 @@ const items = [...list.querySelectorAll('li')];
 
 const etchings = new Map<HTMLElement, Etching>();
 let picked: HTMLElement | undefined;
-let choice: Choice = { tool: 'gripper', style: 'scan' };
+let choice: Choice = usual;
 let scrolledAt = Number.NEGATIVE_INFINITY;
 let handleSpot: () => Wish['handle'] = () => undefined;
 let arm: Arm | undefined;
@@ -74,10 +74,21 @@ const enableDrawing = async (item: HTMLElement) => {
   }
 };
 
+const layOut = (isGrid: boolean) => {
+  for (const [item, { finish, clear }] of etchings) {
+    must(item, '.drawing', HTMLButtonElement).inert = isGrid;
+    (isGrid ? finish : clear)();
+  }
+  picked?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  pickNearest();
+};
+
 const switchTo = (chosen: Choice) => {
-  const isNewTool = choice.tool !== chosen.tool;
+  const before = choice;
   choice = chosen;
-  if (isNewTool) {
+  if (before.layout !== chosen.layout) {
+    layOut(chosen.layout === 'grid');
+  } else if (before.tool !== chosen.tool && chosen.layout === 'list') {
     drawAgain(picked);
   }
   arm?.wake();
@@ -115,5 +126,6 @@ if (arm) {
   followVisitor(arm);
 } else {
   stage.hidden = true;
-  switches.remove();
+  removeRobotSwitches(switches);
+  enableSwitches(switches, switchTo);
 }

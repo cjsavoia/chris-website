@@ -1,17 +1,19 @@
 import type { Style } from './arm/renderer.ts';
 import type { Tool } from './arm/tools.ts';
 
-export type Choice = { readonly tool: Tool; readonly style: Style };
+type Layout = 'list' | 'grid';
+export type Choice = { readonly tool: Tool; readonly style: Style; readonly layout: Layout };
 
-const usual: Choice = { tool: 'gripper', style: 'scan' };
-const choices: readonly Choice[] = [
+export const usual: Choice = { tool: 'gripper', style: 'scan', layout: 'list' };
+const openings: readonly Choice[] = [
   usual,
-  { tool: 'gripper', style: 'drawing' },
-  { tool: 'laser', style: 'scan' },
-  { tool: 'laser', style: 'drawing' },
+  { ...usual, style: 'drawing' },
+  { ...usual, tool: 'laser' },
+  { ...usual, tool: 'laser', style: 'drawing' },
 ];
+const choices = openings.flatMap((one): Choice[] => [one, { ...one, layout: 'grid' }]);
 
-const nameOf = ({ tool, style }: Choice): string => `${tool} ${style}`;
+const nameOf = ({ tool, style, layout }: Choice): string => `${tool} ${style} ${layout}`;
 
 const ifStorageIsAllowed = <Result>(action: () => Result): Result | undefined => {
   try {
@@ -27,9 +29,9 @@ export const keepForThisVisit = (choice: Choice): void =>
 export const firstChoice = (): Choice => {
   const chosen = ifStorageIsAllowed(() => sessionStorage.getItem('chosen'));
   const last = ifStorageIsAllowed(() => localStorage.getItem('last'));
-  const fresh = choices.filter((one) => nameOf(one) !== last);
+  const fresh = openings.filter((one) => nameOf(one) !== last);
   const kept = choices.find((one) => nameOf(one) === chosen);
   const choice = kept ?? fresh[Math.floor(Math.random() * fresh.length)] ?? usual;
-  ifStorageIsAllowed(() => localStorage.setItem('last', nameOf(choice)));
+  ifStorageIsAllowed(() => localStorage.setItem('last', nameOf({ ...choice, layout: 'list' })));
   return choice;
 };

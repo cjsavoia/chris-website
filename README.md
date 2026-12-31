@@ -87,6 +87,9 @@ The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser
 | `tools.ts`      | Mounts the gripper or the laser, and closes the jaws                    |
 | `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
 
+The settings can show the links as a grid instead of a list. It is the same markup, laid out by `grid.css`, and
+the robot points at the tile a visitor is on.
+
 Each load opens with a different tool and view, until the visitor picks one. `start.ts` asks the
 browser to wait for it before painting, so the page doesn't change color as it loads.
 

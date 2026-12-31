@@ -23,10 +23,10 @@ test('Scan is dark and Drawing is light, whatever the device prefers', async ({ 
   }
 });
 
-test('on a phone, one button opens the tool and view, and a pick closes them', async ({ page }) => {
+test('on a phone, one button opens the settings, and a pick closes them', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  const opener = page.getByRole('button', { name: 'Tool and view' });
+  const opener = page.getByRole('button', { name: 'Settings' });
   const laser = page.locator('[value="laser"]');
   await expect(opener).toBeVisible();
   await expect(laser).toBeHidden();
@@ -51,9 +51,10 @@ const measure = (part: Locator) =>
 test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tool and view' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
   for (const [name, end] of [
     ['Topics', 'left'],
+    ['Layout', 'right'],
     ['Tool', 'right'],
     ['View', 'right'],
   ] as const) {
@@ -76,9 +77,10 @@ test('every bar curves around its chosen pill with the same gap on each side', a
 test('each switch is a pair of equal halves, with its label outside', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tool and view' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
   const panel = await measure(page.locator('#choices'));
   for (const [name, options] of [
+    ['Layout', ['List', 'Grid']],
     ['Tool', ['Gripper', 'Laser']],
     ['View', ['Scan, dark', 'Drawing, light']],
   ] as const) {
@@ -102,7 +104,7 @@ test('each switch is a pair of equal halves, with its label outside', async ({ p
 test('on a phone, the bars, the panel and its button end at the same edge', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  const opener = page.getByRole('button', { name: 'Tool and view' });
+  const opener = page.getByRole('button', { name: 'Settings' });
   await opener.click();
   for (const part of [
     page.getByRole('searchbox'),
