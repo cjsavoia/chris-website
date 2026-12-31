@@ -1,8 +1,8 @@
 import type { Etching } from '../etching.ts';
 import type { Spot, View } from './camera.ts';
 import { add, minus, mix, unit, type Vector } from './matrix.ts';
-import { distanceTo, type Goal, type Hand, moveTowards } from './motion.ts';
-import type { Tool } from './tools.ts';
+import { distanceTo, type Goal, type Hand, moveTowards, safely } from './motion.ts';
+import { type Tool, toolLength } from './tools.ts';
 
 export type Scene = {
   readonly view: View;
@@ -39,12 +39,13 @@ const centerOf = (view: View, etching: Etching): Vector => {
 
 export const edgeOf = (view: View, etching: Etching): Goal => {
   const { x, y } = etching.corner();
-  return {
+  const edge: Goal = {
     tip: view.toWorld({ x: x - biteDepth, y }),
     direction: [-1, 0, 0],
     jaws: towardsVisitor,
     grip: grips.sheet,
   };
+  return safely(edge, toolLength.gripper);
 };
 
 const storage = (view: View): Goal => ({
@@ -73,8 +74,9 @@ export const createRoutine = (view: View, first: Tool) => {
   let carried: Etching | undefined;
   let lastSpot: { readonly etching: Etching; readonly place: Vector } | undefined;
 
-  const approach = (goal: Goal, seconds: number, within = arrived): boolean => {
-    hand = moveTowards(hand, goal, seconds);
+  const approach = (wanted: Goal, seconds: number, within = arrived, pace = 1): boolean => {
+    const goal = safely(wanted, toolLength[tool]);
+    hand = moveTowards(hand, goal, { seconds, pace, toolLength: toolLength[tool] });
     return distanceTo(hand, goal) < within;
   };
 
@@ -82,7 +84,7 @@ export const createRoutine = (view: View, first: Tool) => {
     const { focus } = etching;
     const spot = lastSpot?.etching === etching ? lastSpot.place : centerOf(scene.view, etching);
     const goal = aim(scene.view, etching, focus ? scene.view.toWorld(focus()) : spot);
-    const ready = approach(goal, seconds * (focus ? calmly : 1), focus ? inRange : arrived);
+    const ready = approach(goal, seconds, focus ? inRange : arrived, focus ? calmly : 1);
     if (etching.isDone() || !(ready || lastSpot?.etching === etching)) {
       return [];
     }
@@ -93,21 +95,24 @@ export const createRoutine = (view: View, first: Tool) => {
   };
 
   const place = (scene: Scene, etching: Etching, seconds: number) => {
+    const { hurry } = scene;
     const goal = edgeOf(scene.view, etching);
     if (carried === etching) {
-      if (approach(goal, seconds)) {
+      if (approach(goal, seconds, arrived, hurry)) {
         etching.finish();
         carried = undefined;
       }
     } else if (etching.isDone()) {
-      approach(letGo(goal), seconds);
-    } else if (approach(storage(scene.view), seconds)) {
+      approach(letGo(goal), seconds, arrived, hurry);
+    } else if (approach(storage(scene.view), seconds, arrived, hurry)) {
       carried = etching;
     }
   };
 
   const changeOver = (scene: Scene, seconds: number) => {
     if (approach(storage(scene.view), seconds)) {
+      const longer = toolLength[scene.tool] - toolLength[tool];
+      hand = { ...hand, tip: add(hand.tip, hand.direction, longer) };
       tool = scene.tool;
       carried = undefined;
     }
@@ -124,7 +129,7 @@ export const createRoutine = (view: View, first: Tool) => {
     const dot = now.toWorld(handle);
     const tip = add(dot, besideHandle);
     const goal = { tip, direction: unit(minus(dot, tip)), jaws: upward, grip: 0 };
-    return approach(goal, seconds * calmly, closeToHandle.laser) ? [handle] : [];
+    return approach(goal, seconds, closeToHandle.laser, calmly) ? [handle] : [];
   };
 
   const act = (scene: Scene, seconds: number): readonly Spot[] => {
@@ -138,7 +143,7 @@ export const createRoutine = (view: View, first: Tool) => {
     } else if (picked && tool === 'laser') {
       return etch(scene, picked, seconds);
     } else if (picked) {
-      place(scene, picked, seconds * scene.hurry);
+      place(scene, picked, seconds);
     }
     return [];
   };

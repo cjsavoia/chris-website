@@ -49,6 +49,18 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a visitor narrows the links by word and topic',
   },
   {
+    file: 'features/links/arm/motion.ts',
+    from: 'fastest = { tip: 5,',
+    to: 'fastest = { tip: 8,',
+    caughtBy: 'the gripper stays under 5 m/s and clear of singularities, 1440 wide',
+  },
+  {
+    file: 'features/links/arm/singularities.ts',
+    from: 'wrist: 20 }',
+    to: 'wrist: 1 }',
+    caughtBy: 'the laser stays under 5 m/s and clear of singularities, 390 wide',
+  },
+  {
     file: 'features/links/arm/routine.ts',
     from: 'seconds / etchSeconds',
     to: '1',

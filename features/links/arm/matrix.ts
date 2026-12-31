@@ -47,8 +47,10 @@ export const cross = (a: Vector, b: Vector): Vector => [
   a[0] * b[1] - a[1] * b[0],
 ];
 
+export const hypotenuseOf = (vector: Vector): number => Math.hypot(...vector);
+
 export const unit = (vector: Vector): Vector => {
-  const length = Math.hypot(...vector) || 1;
+  const length = hypotenuseOf(vector) || 1;
   return [vector[0] / length, vector[1] / length, vector[2] / length];
 };
 

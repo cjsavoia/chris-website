@@ -79,13 +79,14 @@ says what it shows. The laser etches the lines in the order they come.
 The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser. Everything it does is in
 `features/links/arm/`:
 
-| File            | What it does                                                            |
-| --------------- | ----------------------------------------------------------------------- |
-| `routine.ts`    | Decides the next move: fetch a drawing, etch it, or pull the page along |
-| `motion.ts`     | Eases the hand towards it, pulling back from the page on the way        |
-| `kinematics.ts` | Works out the six joint angles that put the hand there                  |
-| `tools.ts`      | Mounts the gripper or the laser, and closes the jaws                    |
-| `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
+| File               | What it does                                                            |
+| ------------------ | ----------------------------------------------------------------------- |
+| `routine.ts`       | Decides the next move: fetch a drawing, etch it, or pull the page along |
+| `motion.ts`        | Eases the hand towards it, with the tool tip never above 5 m/s          |
+| `singularities.ts` | Keeps the arm clear of its shoulder, elbow and wrist singularities      |
+| `kinematics.ts`    | Works out the six joint angles that put the hand there                  |
+| `tools.ts`         | Mounts the gripper or the laser, and closes the jaws                    |
+| `renderer.ts`      | Draws it all, as a scan made of points or a drawing made of edges       |
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
