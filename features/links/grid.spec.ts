@@ -65,6 +65,23 @@ test('in the grid, the laser etches what is on the screen as the page scrolls', 
   await expect(list(page).locator('.drawing path')).toHaveCount(await list(page).count());
 });
 
+test('in the grid, a drawing waits until it is clear of the bottom of the screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/?layout=grid&tool=laser');
+  const above = drawingIn(page, 'LLM Wiki');
+  const low = drawingIn(page, 'Automate the Boring Stuff with Python');
+  const holder = list(page).filter({ hasText: 'Automate the Boring Stuff' }).locator('.drawing');
+  await holder.evaluate((drawing) => {
+    scrollTo(0, scrollY + drawing.getBoundingClientRect().top - innerHeight + 60);
+  });
+  await expect(above).toHaveCount(1);
+  await expect(low).toHaveCount(0);
+  await page.evaluate(() => scrollBy(0, 200));
+  await expect(low).toHaveCount(1);
+});
+
 test('in the grid, the gripper brings each drawing on the screen to its tile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 664 });

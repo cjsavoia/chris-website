@@ -23,6 +23,7 @@ export type Moment = {
 const etchSeconds = 2.4;
 const arrived = 0.035;
 const inRange = 0.6;
+const calmly = 0.55;
 const settled = 0.02;
 const biteDepth = 6;
 const closeToHandle = 0.12;
@@ -77,9 +78,10 @@ export const createRoutine = (view: View, first: Tool) => {
   };
 
   const etch = (scene: Scene, etching: Etching, seconds: number): readonly Spot[] => {
-    const at = lastSpot?.etching === etching ? lastSpot.place : centerOf(scene.view, etching);
-    const within = etching.isBroad ? inRange : arrived;
-    const ready = approach(aim(scene.view, etching, at), seconds, within);
+    const { focus } = etching;
+    const spot = lastSpot?.etching === etching ? lastSpot.place : centerOf(scene.view, etching);
+    const goal = aim(scene.view, etching, focus ? scene.view.toWorld(focus()) : spot);
+    const ready = approach(goal, seconds * (focus ? calmly : 1), focus ? inRange : arrived);
     if (etching.isDone() || !(ready || lastSpot?.etching === etching)) {
       return [];
     }

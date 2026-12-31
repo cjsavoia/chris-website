@@ -115,10 +115,16 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'in the grid, the gripper brings each drawing on the screen to its tile',
   },
   {
-    file: 'features/links/sweep.ts',
-    from: 'top < innerHeight',
-    to: 'top < 0',
-    caughtBy: 'in the grid, the laser etches what is on the screen as the page scrolls',
+    file: 'features/links/arm/routine.ts',
+    from: 'focus ? scene.view.toWorld(focus()) : spot',
+    to: 'spot',
+    caughtBy: 'the arm stays calm while the laser etches the grid',
+  },
+  {
+    file: 'features/links/waiting.ts',
+    from: 'const clearOfBottom = 0.88;',
+    to: 'const clearOfBottom = 2;',
+    caughtBy: 'in the grid, a drawing waits until it is clear of the bottom of the screen',
   },
   {
     file: 'features/links/browser.ts',
