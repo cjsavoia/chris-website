@@ -2,18 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, integer, pgEnum, pgTable, text } from 'drizzle-orm/pg-core';
 import { shareableLink } from '../../shared/database/checks.ts';
 
-export const topics = [
-  'AI',
-  'Programming',
-  'Engineering',
-  'Space',
-  'Physics',
-  'Puzzles',
-  'Writing',
-  'Stories',
-  'Money',
-  'Tools',
-] as const;
+export const topics = ['AI', 'Engineering', 'Space', 'Learning', 'Puzzles', 'Stories'] as const;
 export const topicName = pgEnum('link_topic', topics);
 
 export const link = pgTable(

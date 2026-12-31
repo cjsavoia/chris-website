@@ -73,7 +73,7 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
   const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect(drawing).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  await expect(picked(page)).toContainText('Fast');
+  await expect(picked(page)).toContainText('Coding Machines');
   await expect(drawing).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, 0));
   await expect(picked(page)).toContainText('Skills for Real Engineers');

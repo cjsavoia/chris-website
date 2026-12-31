@@ -1,4 +1,4 @@
-CREATE TYPE "public"."link_topic" AS ENUM('AI', 'Programming', 'Engineering', 'Space', 'Physics', 'Puzzles', 'Writing', 'Stories', 'Money', 'Tools');--> statement-breakpoint
+CREATE TYPE "public"."link_topic" AS ENUM('AI', 'Engineering', 'Space', 'Learning', 'Puzzles', 'Stories');--> statement-breakpoint
 CREATE TABLE "link" (
 	"url" text PRIMARY KEY NOT NULL,
 	"title" text NOT NULL,

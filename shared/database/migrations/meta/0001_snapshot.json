@@ -1,5 +1,5 @@
 {
-  "id": "b866cee2-94ab-402b-97fb-6072f9f6a20f",
+  "id": "63348292-a6f2-4fe4-ba5e-7c0a8396ab6a",
   "prevId": "b973db93-b6cb-43d7-8cdb-d03bd9e9d382",
   "version": "7",
   "dialect": "postgresql",
@@ -297,15 +297,11 @@
       "schema": "public",
       "values": [
         "AI",
-        "Programming",
         "Engineering",
         "Space",
-        "Physics",
+        "Learning",
         "Puzzles",
-        "Writing",
-        "Stories",
-        "Money",
-        "Tools"
+        "Stories"
       ]
     }
   },
