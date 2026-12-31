@@ -1,9 +1,9 @@
-import { expect, test } from '../../shared/test.ts';
-import { list, turnOffGraphics } from './links-page.ts';
+import { expect, test, turnOffGraphics } from '../../shared/test.ts';
+import { list } from './links-page.ts';
 
 test.beforeEach(async ({ page }) => {
   await turnOffGraphics(page);
-  await page.goto('/');
+  await page.goto('/picks');
 });
 
 test('a visitor narrows the links by word and topic', async ({ page }) => {

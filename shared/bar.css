@@ -17,7 +17,7 @@
   border-radius: calc(var(--bar) / 2 - var(--bar-line) - var(--bar-gap));
 }
 
-.pill:is([aria-pressed="true"], :has(:checked)) {
+.pill:is([aria-pressed="true"], [aria-current], :has(:checked)) {
   color: var(--page);
   background: var(--ink);
 }

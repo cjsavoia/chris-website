@@ -1,0 +1,21 @@
+import { choose } from '../../shared/settings/choose.ts';
+import { expect, test, turnOffGraphics } from '../../shared/test.ts';
+
+test('the robot draws the name, and draws it again with another tool', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const letters = page.getByRole('heading', { name: 'Chris Savoia' }).locator('path');
+  await expect(letters).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await choose(page, 'Laser');
+  await expect.poll(() => letters.count(), { timeout: 20_000 }).toBeGreaterThan(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(letters).toHaveCount(1);
+});
+
+test('without 3D graphics, the name and the menu are there', async ({ page }) => {
+  await turnOffGraphics(page);
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: 'Chris Savoia' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('navigation').getByRole('link').first()).toBeVisible();
+});

@@ -1,13 +1,12 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../shared/test.ts';
-import { turnOffGraphics } from './links-page.ts';
+import { expect, test, turnOffGraphics } from '../../shared/test.ts';
 
 const topicsOf = (page: Page) => page.getByRole('group', { name: 'Topics' });
 
 test.beforeEach(async ({ page }) => {
   await turnOffGraphics(page);
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/');
+  await page.goto('/picks');
 });
 
 test('the topics never slide past either end, even where a browser would allow it', async ({
@@ -57,6 +56,6 @@ test('a chosen topic stays readable under the mouse', async ({ page }) => {
   const chosen = topicsOf(page).getByRole('button', { name: 'AI', exact: true });
   await chosen.click();
   await chosen.hover();
-  await expect(chosen).toHaveCSS('background-color', 'rgb(17, 17, 17)');
-  await expect(chosen).toHaveCSS('color', 'rgb(244, 244, 242)');
+  await expect(chosen).toHaveCSS('background-color', 'rgb(242, 242, 240)');
+  await expect(chosen).toHaveCSS('color', 'rgb(5, 5, 5)');
 });

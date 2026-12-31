@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { Etching } from '../etching.ts';
 import { look, type View } from './camera.ts';
+import type { Etching } from './etching.ts';
 import { lengths } from './kinematics.ts';
 import { add, hypotenuseOf, minus, type Vector } from './matrix.ts';
 import { type Goal, jointsOf, reach, safely, tipOf } from './motion.ts';

@@ -1,4 +1,4 @@
-main:has([value="grid"]:checked) {
+body:has([data-layouts]):has([value="grid"]:checked) main {
   --robot-side: max(24vw, 18rem);
 
   .picks {

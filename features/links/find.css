@@ -48,10 +48,6 @@
   padding: 0 0.875rem 0 0.75rem;
 }
 
-.find:has(.switches[hidden]) .opener {
-  display: none;
-}
-
 .words .opener::after {
   position: absolute;
   top: 0.5rem;

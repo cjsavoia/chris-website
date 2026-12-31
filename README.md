@@ -65,6 +65,17 @@ wherever the old name is still used.
 After changing a `tables.ts`, run `npm run db:migrate` and commit the migration it writes. A test fails
 if you forget. To move to a hosted Postgres, change the driver in `shared/database/database.ts`.
 
+### Add a page
+
+Add `pages/<name>.ts`. Its `main` comes from a feature's `view.ts`, and the build adds the header, the menu, the
+switches and the footer around it. These fields are optional:
+
+| Field     | What it does                                                                           |
+| --------- | -------------------------------------------------------------------------------------- |
+| `menu`    | Puts the page in the menu, under this name and at this place                           |
+| `robot`   | Stands the robot behind the page, with its tool switch and copyright line              |
+| `scripts` | Loads the `browser.ts` of the folders named here; `robot` draws the page's one drawing |
+
 ### Add a link
 
 Add a row to `features/links/content.sql`: its title, its topic, the name of its drawing, a one-sentence
@@ -76,11 +87,13 @@ says what it shows. The laser etches the lines in the order they come.
 
 ### The robot
 
-The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser. Everything it does is in
-`features/links/arm/`:
+The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser. It brings or etches a
+drawing, like a link's on Link Picks or the name on the front page. Everything it does is in `shared/robot/`:
 
 | File               | What it does                                                            |
 | ------------------ | ----------------------------------------------------------------------- |
+| `browser.ts`       | Has it draw the one drawing on a page                                   |
+| `robot.ts`         | Starts it on a page, which tells it what to draw                        |
 | `routine.ts`       | Decides the next move: fetch a drawing, etch it, or pull the page along |
 | `motion.ts`        | Eases the hand towards it, with the tool tip never above 5 m/s          |
 | `singularities.ts` | Keeps the arm clear of its shoulder, elbow and wrist singularities      |
@@ -93,9 +106,10 @@ by `grid.css`. The gripper brings each drawing on the screen to its tile, one by
 The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle.
 The topics fold into the settings once the page scrolls.
 
-The address keeps the settings that were changed, such as `/?layout=grid&view=light&topic=space`, so a refresh or a
-shared link shows the same page. `start.ts` asks the browser to wait for it before painting, so the page doesn't
-change color as it loads.
+The settings are in `shared/settings/`. Every page has them at the top right, and Link Picks has them in its search bar.
+The address keeps the ones that were changed, such as `/picks?layout=grid&view=light&topic=space`, so a refresh, a
+shared link or the next page looks the same. Nothing is stored. `start.ts` asks the browser to wait for it before
+painting, so the page doesn't change color as it loads.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 

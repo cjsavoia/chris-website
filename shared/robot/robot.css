@@ -35,3 +35,27 @@
 .beam circle + circle + circle {
   fill-opacity: 1;
 }
+
+.drawing {
+  position: relative;
+  z-index: 1;
+}
+
+.drawing :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.drawing svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawing:has(svg) img {
+  opacity: 0.22;
+}

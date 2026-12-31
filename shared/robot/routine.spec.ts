@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { Etching } from '../etching.ts';
 import { look, type Spot } from './camera.ts';
+import type { Etching } from './etching.ts';
 import { minus } from './matrix.ts';
 import { createRoutine, type Scene } from './routine.ts';
 

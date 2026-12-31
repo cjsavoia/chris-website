@@ -1,5 +1,5 @@
-import type { Etching } from '../etching.ts';
 import type { Spot, View } from './camera.ts';
+import type { Etching } from './etching.ts';
 import { add, minus, mix, unit, type Vector } from './matrix.ts';
 import { distanceTo, type Goal, type Hand, moveTowards, safely } from './motion.ts';
 import { type Tool, toolLength } from './tools.ts';

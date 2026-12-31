@@ -1,7 +1,7 @@
-import { must } from '../../shared/must.ts';
-import type { Spot } from './arm/camera.ts';
-import type { Vector } from './arm/matrix.ts';
+import { must } from '../must.ts';
+import type { Spot } from './camera.ts';
 import { load } from './load.ts';
+import type { Vector } from './matrix.ts';
 
 type Line = readonly Spot[];
 export type Etching = {

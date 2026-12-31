@@ -6,7 +6,7 @@ const margin = 20;
 test('the name of the page stays on one line and leaves the top right corner free', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/picks');
   const heading = page.getByRole('heading', { name: 'Link Picks by Chris Savoia' });
   for (const width of [320, 344, 360, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 664 });

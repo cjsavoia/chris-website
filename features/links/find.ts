@@ -1,6 +1,6 @@
+import { mouse } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
-import { readAddress, writeAddress } from './address.ts';
-import { mouse } from './media.ts';
+import { readAddress, writeAddress } from '../../shared/settings/address.ts';
 import { enableSideways } from './sideways.ts';
 
 const everything = 'All';

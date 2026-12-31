@@ -1,0 +1,55 @@
+body:has(.name) main {
+  margin-top: auto;
+  padding-bottom: 0;
+}
+
+.name {
+  width: min(32rem, 62svh);
+  margin-left: -0.125rem;
+}
+
+.short {
+  max-width: 27rem;
+  margin: 0 0 0.25rem;
+  text-wrap: balance;
+}
+
+.short + .short {
+  color: var(--quiet);
+}
+
+.front {
+  display: flex;
+  gap: 0 1.75rem;
+  padding-block: 1.25rem;
+  font-size: var(--link);
+  letter-spacing: -0.025em;
+}
+
+.front a {
+  padding: 0.5rem 0;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .front a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (width < 60rem) {
+  .front {
+    display: grid;
+    justify-content: start;
+  }
+
+  .name {
+    width: min(68vw, 20rem);
+  }
+
+  .short {
+    max-width: 17rem;
+  }
+}

@@ -1,5 +1,5 @@
+import { calm } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
-import { calm } from './media.ts';
 
 const almost = 2;
 

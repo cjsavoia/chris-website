@@ -1,7 +1,7 @@
-import { drawingSize, type Etching } from '../etching.ts';
-import { load } from '../load.ts';
 import { showBeam } from './beam.ts';
 import { look, type Spot, type View } from './camera.ts';
+import { drawingSize, type Etching } from './etching.ts';
+import { load } from './load.ts';
 import { basis, inverse, type Matrix, multiply, spin, type Vector } from './matrix.ts';
 import { readParts, wireOf } from './mesh.ts';
 import { reach, tipOf } from './motion.ts';

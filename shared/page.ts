@@ -1,14 +1,19 @@
 import { home } from './addresses.ts';
 import { type Html, html } from './html.ts';
+import { robot } from './robot/view.ts';
+import { look } from './settings/view.ts';
 
 export type Page = {
   readonly title: string;
   readonly description: string;
   readonly main: Html;
-  readonly startScripts?: readonly string[];
+  readonly menu?: { readonly name: string; readonly place: number };
+  readonly robot?: true;
+  readonly hasOwnHeading?: true;
   readonly scripts?: readonly string[];
   readonly unlisted?: true;
 };
+export type Pages = ReadonlyMap<string, Page>;
 
 const siteName = 'Chris Savoia';
 
@@ -36,8 +41,37 @@ const owner: Html = {
     })}</script>`,
 };
 
-export const renderPage = (path: string, page: Page): string =>
-  html`<!doctype html>
+const linksTo = (pages: Pages, current: string): Html =>
+  html`${[...pages]
+    .flatMap(([path, { menu }]) => (menu ? [{ path, ...menu }] : []))
+    .sort((one, other) => one.place - other.place)
+    .map(
+      ({ path, name }) => html`
+        <a class="pill" href="${path}"${path === current ? { markup: ' aria-current="page"' } : ''}>${name}</a>`,
+    )}`;
+
+const nameAndSettings = html`
+      <a href="/">${siteName}</a>${look}`;
+
+const header = (links: Html, start: Html | ''): Html => html`
+    <header class="${start ? 'header' : 'header beside'}">${start}
+      <button type="button" class="bar" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+      <nav class="menu bar" id="menu" aria-label="Pages" popover>${links}
+      </nav>
+    </header>`;
+
+const corner = html`
+    <header class="header">${look}
+    </header>`;
+
+const front = (links: Html): Html => html`
+    <nav class="front" aria-label="Pages">${links}
+    </nav>`;
+
+export const renderPage = (path: string, page: Page, pages: Pages): string => {
+  const links = linksTo(pages, path);
+  const isHome = path === '/';
+  return html`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -49,24 +83,29 @@ export const renderPage = (path: string, page: Page): string =>
         ? html`
     <meta name="robots" content="noindex">`
         : listing(home + path, page)
-    }${path === '/' ? owner : ''}
+    }${isHome ? owner : ''}
     <link rel="icon" href="/gripper-32.png" type="image/png" sizes="32x32">
     <link rel="icon" href="/gripper.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/gripper-180.png">
     <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/site.css">${(page.startScripts ?? []).map(
-      (name) => html`
-    <script type="module" blocking="render" src="/scripts/${name}-start.js"></script>`,
-    )}${(page.scripts ?? []).map(
+    <link rel="stylesheet" href="/site.css">
+    <script type="module" blocking="render" src="/scripts/settings-start.js"></script>${[
+      'settings',
+      ...(page.scripts ?? []),
+    ].map(
       (name) => html`
     <script type="module" src="/scripts/${name}.js"></script>`,
     )}
   </head>
-  <body>
-    <main>${page.main}</main>
+  <body>${page.robot ? robot : ''}${isHome ? corner : header(links, page.hasOwnHeading ? '' : nameAndSettings)}
+    <main>${page.main}</main>${isHome ? front(links) : ''}
+    <footer>
+      <small>${page.robot ? 'Robot © Universal Robots A/S. ' : ''}<a href="/legal">Legal</a></small>
+    </footer>
   </body>
 </html>
 `.markup;
+};
 
 export const renderSitemap = (paths: readonly string[]): string =>
   html`<?xml version="1.0" encoding="UTF-8"?>

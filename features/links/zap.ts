@@ -1,4 +1,4 @@
-import { calm } from './media.ts';
+import { calm } from '../../shared/media.ts';
 
 const flight = { duration: 340, easing: 'cubic-bezier(0.55, 0, 0.85, 0.35)' } as const;
 const landing = { duration: 260, easing: 'ease-out' } as const;

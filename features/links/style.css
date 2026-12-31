@@ -2,13 +2,6 @@
   display: contents;
 }
 
-main:has(.picks) {
-  box-sizing: border-box;
-  max-width: 90rem;
-  margin: 0 auto;
-  padding: 1.75rem 2.5rem;
-}
-
 .picks {
   margin: 0;
   padding: 0;
@@ -45,14 +38,8 @@ main:has(.picks) {
 }
 
 .picks :is(p, small),
-.found,
-.foot {
+.found {
   color: var(--quiet);
-}
-
-.picks small,
-.foot small {
-  font-size: var(--small);
 }
 
 .picks .topic {
@@ -77,36 +64,15 @@ main:has(.picks) {
   }
 }
 
-.drawing {
-  position: relative;
-  z-index: 1;
+.picks .drawing {
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.drawing:disabled {
+.picks .drawing:disabled {
   pointer-events: none;
-}
-
-.drawing :is(img, svg) {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.drawing svg {
-  position: absolute;
-  inset: 0;
-  fill: none;
-  stroke: var(--ink);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.drawing:has(svg) img {
-  opacity: 0.22;
 }
 
 .found {
@@ -124,10 +90,6 @@ main:has(.picks) {
 }
 
 @media (width < 60rem) {
-  main:has(.picks) {
-    padding: 1.25rem;
-  }
-
   .picks li:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -147,7 +109,7 @@ main:has(.picks) {
     max-width: 17rem;
   }
 
-  .drawing {
+  .picks .drawing {
     width: 62%;
     max-width: 22rem;
   }

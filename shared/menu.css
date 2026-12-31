@@ -1,0 +1,106 @@
+.header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.25rem;
+}
+
+.beside {
+  position: relative;
+  z-index: 1;
+  justify-content: end;
+  height: calc(1.75rem + var(--headline));
+  margin-bottom: calc(-1.75rem - var(--headline));
+  padding-top: 1.75rem;
+  pointer-events: none;
+}
+
+.beside > * {
+  pointer-events: auto;
+}
+
+.header a {
+  text-decoration: none;
+}
+
+.header > a {
+  padding: 0.75rem 0;
+}
+
+.header button {
+  display: none;
+}
+
+.header svg {
+  display: block;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.menu {
+  position: static;
+  display: flex;
+  width: auto;
+  margin: 0;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.menu a {
+  display: grid;
+  align-items: center;
+  padding: 0 0.875rem;
+}
+
+.menu a:not([aria-current]) {
+  color: var(--quiet);
+}
+
+@media (hover: hover) {
+  .menu a:not([aria-current]):hover {
+    color: var(--ink);
+  }
+}
+
+@media (width < 60rem) {
+  .beside {
+    height: calc(1.25rem + var(--headline));
+    margin-bottom: calc(-1.25rem - var(--headline));
+    padding-top: 1.25rem;
+  }
+
+  .header button {
+    display: grid;
+    place-items: center;
+    width: var(--bar);
+    padding: 0;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .header .menu {
+    --inset: 0.5rem;
+
+    position: fixed;
+    inset: 4.5rem 1.25rem auto auto;
+    display: none;
+    min-width: 11rem;
+    height: auto;
+    padding: var(--inset);
+    border-radius: calc(var(--bar) / 2 + var(--inset) + var(--bar-line));
+  }
+
+  .header .menu:popover-open {
+    display: grid;
+  }
+
+  .menu a {
+    height: var(--bar);
+    padding: 0 1.25rem;
+    border-radius: calc(var(--bar) / 2);
+  }
+}
