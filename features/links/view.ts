@@ -50,7 +50,8 @@ export const picks: Html = html`
         <svg class="beam" aria-hidden="true" hidden><path/><g><circle r="9"/><circle r="4"/><circle r="1.6"/></g></svg>
       </div>
       <header class="top">
-        <h1>Picks</h1>
+        <h1>Link Picks <small>by <span>Chris Savoia</span></small></h1>
+        <p>Old and new corners of the internet that are worth your time.</p>
         <search class="find" hidden>
           <div class="words">
             <input class="bar" type="search" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">

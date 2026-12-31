@@ -6,7 +6,7 @@ const roomToUnfold = 64;
 export const enableSettings = (search: HTMLElement) => {
   const opener = must(search, '.opener', HTMLButtonElement);
   const settings = must(search, '.settings', HTMLElement);
-  const title = must(document, '.top h1', HTMLElement);
+  const subtitle = must(document, '.top > p', HTMLElement);
   const topics = must(search, '.topics', HTMLElement);
   const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
   const open = (wanted: boolean) => opener.setAttribute('aria-expanded', String(wanted));
@@ -42,5 +42,5 @@ export const enableSettings = (search: HTMLElement) => {
   };
   new IntersectionObserver((entries) => fold(!entries.at(-1)?.isIntersecting), {
     rootMargin: `${roomToUnfold}px 0px 0px`,
-  }).observe(title);
+  }).observe(subtitle);
 };

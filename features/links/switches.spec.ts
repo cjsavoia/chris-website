@@ -43,7 +43,7 @@ test('a button in the search bar opens the settings, and a pick closes them', as
   await page.keyboard.press('Escape');
   await expect(laser).toBeHidden();
   await opener.click();
-  await page.getByRole('heading', { name: 'Picks' }).click();
+  await page.getByRole('heading', { name: 'Link Picks' }).click();
   await expect(laser).toBeHidden();
   await choose(page, 'Laser');
   await expect(laser).toBeHidden();

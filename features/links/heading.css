@@ -1,0 +1,34 @@
+.top h1 {
+  font-size: var(--headline);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.top h1 small {
+  color: var(--quiet);
+  font-size: var(--small);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.top > p {
+  max-width: 26rem;
+  margin: 0.75rem 0 0;
+  color: var(--quiet);
+  text-wrap: balance;
+}
+
+@media (width < 23rem) {
+  .top h1 {
+    font-size: 11vw;
+  }
+
+  .top h1 small {
+    display: inline-block;
+    line-height: 1.1;
+  }
+
+  .top h1 span {
+    display: block;
+  }
+}

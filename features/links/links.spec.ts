@@ -20,7 +20,7 @@ test('a visitor finds links that open securely in a new tab, each with its site,
 test('the gripper brings the drawing of the link a visitor picks, by mouse or keyboard', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.setViewportSize({ width: 1280, height: 1100 });
   await page.goto('/');
   await expect(picked(page)).toContainText('pstack');
   await list(page).filter({ hasText: 'Skills for Real Engineers' }).hover();
