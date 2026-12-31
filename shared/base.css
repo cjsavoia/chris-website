@@ -11,15 +11,19 @@
   --quiet: light-dark(#6b6b67, #858581);
   --line: light-dark(#d0d0cc, #333331);
   --beam: light-dark(#d8361b, #ff5a3c);
+  --face: "Inter Tight", system-ui, sans-serif;
+  --body: 1rem;
+  --small: 0.8125rem;
+  --link: 1.8125rem;
+  --headline: 3.5rem;
   color-scheme: light dark;
 }
 
-:root:has([value="scan"]:checked) {
-  color-scheme: only dark;
-}
-
-:root:has([value="drawing"]:checked) {
-  color-scheme: only light;
+@media (width < 60rem) {
+  :root {
+    --link: 1.625rem;
+    --headline: 2.75rem;
+  }
 }
 
 body::before {
@@ -35,15 +39,12 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--page);
-  font:
-    1rem / 1.4 "Inter Tight",
-    system-ui,
-    sans-serif;
+  font: var(--body) / 1.4 var(--face);
 }
 
 h1 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--body);
   font-weight: 500;
 }
 

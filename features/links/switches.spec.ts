@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { choose } from './links-page.ts';
 
@@ -38,4 +39,50 @@ test('on a phone, one button opens the tool and view, and a pick closes them', a
   await choose(page, 'Laser');
   await expect(laser).toBeHidden();
   await expect(laser).toBeChecked();
+});
+
+const measure = (part: Locator) =>
+  part.evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius);
+    return { left, right, top, bottom, radius };
+  });
+
+test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tool and view' }).click();
+  for (const [name, end] of [
+    ['Topics', 'left'],
+    ['Tool', 'right'],
+    ['View', 'right'],
+  ] as const) {
+    const bar = page.getByLabel(name, { exact: true });
+    const pills = bar.locator('.pill');
+    const outer = await measure(bar);
+    const inner = await measure(end === 'left' ? pills.first() : pills.last());
+    const gaps = {
+      top: inner.top - outer.top,
+      bottom: outer.bottom - inner.bottom,
+      end: Math.abs(outer[end] - inner[end]),
+      radius: outer.radius - inner.radius,
+    };
+    for (const [side, gap] of Object.entries(gaps)) {
+      expect(gap, `${name}, ${side}`).toBeCloseTo(4, 1);
+    }
+  }
+});
+
+test('on a phone, every bar is as tall as a fingertip and ends at the same edge', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tool and view' }).click();
+  const boxes = await page
+    .locator('.bar')
+    .evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().toJSON()));
+  expect(boxes).toHaveLength(5);
+  expect(new Set(boxes.map(({ right }) => right)), 'right edges').toEqual(new Set([370]));
+  expect(new Set(boxes.map(({ height }) => height)), 'heights').toEqual(new Set([44]));
 });

@@ -1,0 +1,29 @@
+:root {
+  --bar: 2.5rem;
+  --bar-gap: 0.1875rem;
+  --bar-line: 1px;
+}
+
+.bar {
+  box-sizing: border-box;
+  height: var(--bar);
+  padding: var(--bar-gap);
+  border: var(--bar-line) solid var(--line);
+  border-radius: calc(var(--bar) / 2);
+  background: var(--page);
+}
+
+.pill {
+  border-radius: calc(var(--bar) / 2 - var(--bar-line) - var(--bar-gap));
+}
+
+.pill:is([aria-pressed="true"], :has(:checked)) {
+  color: var(--page);
+  background: var(--ink);
+}
+
+@media (width < 60rem) {
+  :root {
+    --bar: 2.75rem;
+  }
+}

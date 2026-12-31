@@ -1,0 +1,7 @@
+language css
+
+`$property: $value` where {
+  $property <: r"(?i)font|font-size|animation|animation-duration|transition|transition-duration",
+  $value <: r"(?is).*\d(?:px|r?em|%|m?s)\b.*",
+  register_diagnostic(span=$value, message="Name this size or time as a custom property in :root, then use var(--name) here.")
+}

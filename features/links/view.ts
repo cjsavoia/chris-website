@@ -23,12 +23,12 @@ const views: readonly Option[] = [
 ];
 
 const choice = (name: string, options: readonly Option[]): Html => html`
-        <fieldset>
-          <legend>${name}</legend>${options.map(
+        <div class="bar" role="radiogroup" aria-labelledby="${name.toLowerCase()}">
+          <span id="${name.toLowerCase()}">${name}</span>${options.map(
             (option, index) => html`
-          <label title="${option.name}"><input type="radio" name="${name.toLowerCase()}" value="${option.value}" aria-label="${option.name}"${index === 0 ? { markup: ' checked' } : ''}>${option.face}</label>`,
+          <label class="pill" title="${option.name}"><input type="radio" name="${name.toLowerCase()}" value="${option.value}" aria-label="${option.name}"${index === 0 ? { markup: ' checked' } : ''}>${option.face}</label>`,
           )}
-        </fieldset>`;
+        </div>`;
 
 const siteName = (url: string): string => new URL(url).hostname.replace(/^www\./, '');
 
@@ -41,13 +41,13 @@ export const picks: Html = html`
         <h1>Picks</h1>
         <search class="find" hidden>
           <div class="words">
-            <input type="search" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <input class="bar" type="search" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
             <button type="button" aria-label="Clear search" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
           </div>
-          <div class="topics" role="group" aria-label="Topics">
+          <div class="topics bar" role="group" aria-label="Topics">
             <p>${['All', ...topics].map(
               (topic) => html`
-              <button type="button" data-topic="${topic}" aria-pressed="${String(topic === 'All')}">${topic}</button>`,
+              <button type="button" class="pill" data-topic="${topic}" aria-pressed="${String(topic === 'All')}">${topic}</button>`,
             )}
             </p>
             <button type="button" class="before" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 8 14"><path d="M7 1 1 7l6 6"/></svg></button>
@@ -70,7 +70,7 @@ export const picks: Html = html`
       <p id="new-tab" hidden>Opens in a new tab</p>
       <p class="found" role="status"></p>
       <div class="switches" hidden>
-        <button type="button" aria-label="Tool and view" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h9m5 0h2M2 14h2m5 0h9"/><circle cx="13.5" cy="6" r="2.25"/><circle cx="6.5" cy="14" r="2.25"/></svg></button>
+        <button type="button" class="bar" aria-label="Tool and view" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h9m5 0h2M2 14h2m5 0h9"/><circle cx="13.5" cy="6" r="2.25"/><circle cx="6.5" cy="14" r="2.25"/></svg></button>
         <div id="choices">${choice('Tool', tools)}${choice('View', views)}
         </div>
       </div>

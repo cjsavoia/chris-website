@@ -5,7 +5,7 @@
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "html": { "experimentalFullSupportEnabled": true, "formatter": { "enabled": true } },
-  "plugins": ["./lint/named-colors.grit"],
+  "plugins": ["./lint/named-colors.grit", "./lint/named-text.grit"],
   "linter": {
     "rules": {
       "preset": "recommended",

@@ -61,7 +61,7 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the laser beam goes out when a drawing is done',
   },
   {
-    file: 'shared/base.css',
+    file: 'features/links/switches.css',
     from: 'color-scheme: only light;',
     to: 'color-scheme: light dark;',
     caughtBy: 'Scan is dark and Drawing is light',
@@ -89,6 +89,12 @@ export const mistakes: readonly Mistake[] = [
     from: 'nameOf(one) !== last',
     to: 'one',
     caughtBy: 'each load opens differently, until the visitor chooses',
+  },
+  {
+    file: 'features/links/bar.css',
+    from: 'padding: var(--bar-gap);',
+    to: 'padding: 1rem var(--bar-gap) var(--bar-gap);',
+    caughtBy: 'every bar curves around its chosen pill with the same gap on each side',
   },
   {
     file: 'features/links/handle.ts',

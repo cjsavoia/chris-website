@@ -10,15 +10,6 @@
   background: var(--page);
 }
 
-.find input,
-.topics {
-  box-sizing: border-box;
-  height: 2.5rem;
-  border: 1px solid var(--line);
-  border-radius: 2rem;
-  background: var(--page);
-}
-
 .find input {
   width: 14rem;
   margin: 0;
@@ -67,6 +58,8 @@
 .topics p {
   display: flex;
   height: 100%;
+  margin: 0;
+  border-radius: calc(var(--bar) / 2 - var(--bar-line) - var(--bar-gap));
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -76,7 +69,6 @@
   flex: none;
   padding: 0 0.875rem;
   border: 0;
-  border-radius: 2rem;
   color: var(--quiet);
   background: none;
   font: inherit;
@@ -86,11 +78,6 @@
 
 .topics button:hover {
   color: var(--ink);
-}
-
-.topics button[aria-pressed="true"] {
-  color: var(--page);
-  background: var(--ink);
 }
 
 .topics button:focus-visible {
@@ -154,6 +141,5 @@
 
   .find input {
     width: 100%;
-    font-size: 1rem;
   }
 }
