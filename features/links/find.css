@@ -76,8 +76,10 @@
   cursor: pointer;
 }
 
-.topics button:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .topics button:not([aria-pressed="true"]):hover {
+    color: var(--ink);
+  }
 }
 
 .topics button:focus-visible {

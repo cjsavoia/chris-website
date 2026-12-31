@@ -79,10 +79,16 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'on a phone, the search stays at the top',
   },
   {
+    file: 'features/links/find.css',
+    from: ':not([aria-pressed="true"]):hover',
+    to: ':hover',
+    caughtBy: 'a chosen topic stays readable under the mouse',
+  },
+  {
     file: 'features/links/sideways.ts',
-    from: 'rest > almost',
-    to: 'false',
-    caughtBy: 'on a phone, the topics are one pinned line',
+    from: 'Math.min(Math.max(wanted, 0), furthest())',
+    to: 'wanted',
+    caughtBy: 'the topics never slide past either end',
   },
   {
     file: 'features/links/opening.ts',

@@ -1,0 +1,7 @@
+language css
+
+CssQualifiedRule() as $rule where {
+  $rule <: r"(?s)[^{]*:hover.*",
+  $rule <: not within CssMediaAtRule(),
+  register_diagnostic(span=$rule, message="A phone keeps :hover after a tap. Put this rule inside @media (hover: hover).")
+}

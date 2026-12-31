@@ -76,9 +76,11 @@ main:has(.picks) {
   cursor: pointer;
 }
 
-.picks .topic:enabled:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  .picks .topic:enabled:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .drawing {
