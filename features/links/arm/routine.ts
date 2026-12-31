@@ -26,7 +26,8 @@ const inRange = 0.6;
 const calmly = 0.55;
 const settled = 0.02;
 const biteDepth = 6;
-const closeToHandle = 0.12;
+const closeToHandle = { gripper: 0.12, laser: 0.4 } as const;
+const besideHandle: Vector = [-0.13, 0.12, -0.05];
 const upward: Vector = [0, 0, 1];
 const towardsVisitor: Vector = [0, -1, 0];
 const grips = { open: 0.12, sheet: 0.72, handle: 0.62 } as const;
@@ -114,9 +115,16 @@ export const createRoutine = (view: View, first: Tool) => {
 
   const hold = ({ view: now }: Scene, handle: Spot, seconds: number) => {
     const tip = now.toWorld(handle, -0.01);
-    const near = distanceTo(hand, { ...hand, tip }) < closeToHandle;
+    const near = distanceTo(hand, { ...hand, tip }) < closeToHandle.gripper;
     const grip = near ? grips.handle : grips.open;
     approach({ tip, direction: towardsVisitor, jaws: [1, 0, 0], grip }, seconds);
+  };
+
+  const guide = ({ view: now }: Scene, handle: Spot, seconds: number): readonly Spot[] => {
+    const dot = now.toWorld(handle);
+    const tip = add(dot, besideHandle);
+    const goal = { tip, direction: unit(minus(dot, tip)), jaws: upward, grip: 0 };
+    return approach(goal, seconds * calmly, closeToHandle.laser) ? [handle] : [];
   };
 
   const act = (scene: Scene, seconds: number): readonly Spot[] => {
@@ -125,6 +133,8 @@ export const createRoutine = (view: View, first: Tool) => {
       changeOver(scene, seconds);
     } else if (handle && tool === 'gripper' && !carried) {
       hold(scene, handle, seconds);
+    } else if (handle && tool === 'laser' && picked?.isDone()) {
+      return guide(scene, handle, seconds);
     } else if (picked && tool === 'laser') {
       return etch(scene, picked, seconds);
     } else if (picked) {

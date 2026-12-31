@@ -121,6 +121,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the arm stays calm while the laser etches the grid',
   },
   {
+    file: 'features/links/arm/routine.ts',
+    from: "tool === 'laser' && picked?.isDone()",
+    to: "tool === 'laser'",
+    caughtBy: 'the laser follows the scroll handle, but only when nothing is left to etch',
+  },
+  {
     file: 'features/links/waiting.ts',
     from: 'const clearOfBottom = 0.88;',
     to: 'const clearOfBottom = 2;',
