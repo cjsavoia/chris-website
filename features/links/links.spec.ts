@@ -120,6 +120,13 @@ test('without 3D graphics, the links can still be searched and the robot is gone
   await expect(page.getByRole('radio')).toHaveCount(0);
 });
 
+test('when the robot cannot load, the links are still there', async ({ page }) => {
+  await page.route('**/models/*.bin', (route) => route.abort('aborted'));
+  await page.goto('/');
+  await expect(page.locator('.arm')).toBeHidden();
+  await expect(list(page).first()).toBeVisible();
+});
+
 test('the robot’s makers get their copyright lines and terms, one tap away', async ({
   page,
   request,

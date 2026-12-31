@@ -1,4 +1,5 @@
 import { drawingWidth, type Etching } from '../etching.ts';
+import { load } from '../load.ts';
 import { showBeam } from './beam.ts';
 import { look, type Spot, type View } from './camera.ts';
 import { basis, inverse, type Matrix, multiply, spin, type Vector } from './matrix.ts';
@@ -30,17 +31,17 @@ const toolDetail = 5;
 const sweepSpeed = 1.1;
 const sweepEnd = 3;
 
-const loadParts = async (density: number): Promise<Parts> => {
-  const load = async (name: keyof typeof models, detail: number) => {
-    const file = await fetch(`/models/${models[name]}.bin`);
-    return readParts(await file.arrayBuffer(), density * detail);
+const loadParts = async (density: number): Promise<Parts | undefined> => {
+  const loadModel = async (name: keyof typeof models, detail: number) => {
+    const file = await load(`/models/${models[name]}.bin`);
+    return file && readParts(file, density * detail);
   };
   const [arm, gripper, laser] = await Promise.all([
-    load('arm', 1),
-    load('gripper', toolDetail),
-    load('laser', toolDetail),
+    loadModel('arm', 1),
+    loadModel('gripper', toolDetail),
+    loadModel('laser', toolDetail),
   ]);
-  return { arm, gripper, laser };
+  return arm && gripper && laser && { arm, gripper, laser };
 };
 
 const inkOf = (element: Element): Vector => {
@@ -65,6 +66,9 @@ const frameView = (canvas: HTMLCanvasElement, small: boolean): View => {
 export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | undefined> => {
   const { small } = wish();
   const parts = await loadParts(small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large);
+  if (!parts) {
+    return;
+  }
   const everyPart = [...parts.arm, ...parts.gripper, ...parts.laser];
   let render = createRenderer(picture, everyPart);
   if (!render) {

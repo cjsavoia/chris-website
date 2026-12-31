@@ -1,5 +1,6 @@
 import type { Spot } from './arm/camera.ts';
 import type { Vector } from './arm/matrix.ts';
+import { load } from './load.ts';
 
 type Line = readonly Spot[];
 export type Etching = {
@@ -45,8 +46,8 @@ const strokesOf = (lines: readonly Line[]) => {
 
 export const loadEtching = async (holder: Element): Promise<Etching | undefined> => {
   const picture = holder.querySelector('img');
-  const file = picture && (await fetch(picture.src));
-  const shape = file?.ok && /(?<=\sd=")[^"]+/.exec(await file.text())?.[0];
+  const file = picture && (await load(picture.src));
+  const shape = file && /(?<=\sd=")[^"]+/.exec(new TextDecoder().decode(file))?.[0];
   if (!shape) {
     return;
   }
