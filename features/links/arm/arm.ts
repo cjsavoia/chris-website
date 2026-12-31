@@ -1,5 +1,5 @@
 import { drawingWidth, type Etching } from '../etching.ts';
-import { drawBeam } from './beam.ts';
+import { showBeam } from './beam.ts';
 import { look, type Spot, type View } from './camera.ts';
 import { basis, inverse, type Matrix, multiply, spin, type Vector } from './matrix.ts';
 import { readParts, wireOf } from './mesh.ts';
@@ -19,7 +19,7 @@ export type Wish = {
 export type Arm = { readonly wake: () => void; readonly fit: () => void };
 type Place = {
   readonly picture: HTMLCanvasElement;
-  readonly beam: HTMLCanvasElement;
+  readonly beam: SVGElement;
   readonly wish: () => Wish;
 };
 
@@ -117,7 +117,7 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
       tip,
       faintest: wanted.small ? faintest.small : faintest.large,
     });
-    drawBeam(beam, view, tip, etched);
+    showBeam(beam, view.toScreen(tip), etched);
     awake = !resting || sweep < sweepEnd;
     if (awake) {
       requestAnimationFrame(frame);
@@ -134,10 +134,8 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
 
   const fit = () => {
     view = frameView(picture, wish().small);
-    for (const canvas of [picture, beam]) {
-      canvas.width = canvas.clientWidth * view.sharpness;
-      canvas.height = canvas.clientHeight * view.sharpness;
-    }
+    picture.width = view.width * view.sharpness;
+    picture.height = view.height * view.sharpness;
     wake();
   };
 

@@ -36,7 +36,7 @@ export const enableFinding = (search: HTMLElement, list: HTMLElement, changed: (
   }
   orderSwitch?.addEventListener('click', () => {
     order = order === 'newest' ? 'alphabetical' : 'newest';
-    orderSwitch.textContent = order === 'newest' ? 'A–Z' : 'Newest';
+    orderSwitch.textContent = order === 'newest' ? 'Sort A–Z' : 'Sort by newest';
     list.append(
       ...(order === 'newest'
         ? items

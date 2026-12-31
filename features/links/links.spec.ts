@@ -3,7 +3,7 @@ import { expect, test } from '../../shared/test.ts';
 
 const list = (page: Page) => page.getByRole('list').getByRole('listitem');
 const picked = (page: Page) => page.locator('[data-picked]');
-const tools = (page: Page) => page.getByRole('button', { name: /^(Laser|Gripper)$/ });
+const choose = (page: Page, option: string) => page.getByRole('radio', { name: option }).check();
 const drawingIn = (page: Page, title: string) =>
   list(page).filter({ hasText: title }).locator('path');
 
@@ -37,15 +37,15 @@ test('a visitor narrows the links by word and topic, and sorts them', async ({ p
   await expect(list(page)).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Nothing matches.');
   await search.fill('');
-  await page.getByRole('button', { name: 'Space' }).click();
+  await page.getByRole('button', { name: 'Space', exact: true }).click();
   await expect(list(page).getByRole('link')).toHaveText([/NASA/, /Akin/].reverse());
   await page.getByRole('button', { name: 'All' }).click();
   await expect(list(page)).toHaveCount(all);
   const newest = await list(page).getByRole('link').allTextContents();
-  await page.getByRole('button', { name: 'A–Z' }).click();
+  await page.getByRole('button', { name: 'Sort A–Z' }).click();
   const sorted = newest.toSorted((a, b) => a.localeCompare(b));
   await expect(list(page).getByRole('link')).toHaveText(sorted);
-  await page.getByRole('button', { name: 'Newest' }).click();
+  await page.getByRole('button', { name: 'Sort by newest' }).click();
   await expect(list(page).getByRole('link')).toHaveText(newest);
 });
 
@@ -68,12 +68,38 @@ test('the laser etches the drawing again, a little at a time', async ({ page }) 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  await tools(page).click();
-  await expect(tools(page)).toHaveText('Gripper');
+  await choose(page, 'Laser');
   const drawing = drawingIn(page, 'DESIGN.md');
   await expect.poll(() => drawing.count(), { timeout: 20_000 }).toBeGreaterThan(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(drawing).toHaveCount(1);
+});
+
+test('the laser beam goes out when a drawing is done', async ({ page }) => {
+  await page.goto('/');
+  await choose(page, 'Laser');
+  await expect(drawingIn(page, 'DESIGN.md')).toHaveCount(1);
+  await expect(page.locator('.beam')).toBeHidden();
+});
+
+test('a drawing stays when a visitor scrolls away and back, and a tap draws it again', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const drawing = drawingIn(page, 'DESIGN.md');
+  await expect(drawing).toHaveCount(1);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(picked(page)).toContainText('Skills for Real Engineers');
+  await expect(drawing).toHaveCount(1);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(picked(page)).toContainText('DESIGN.md');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.getByRole('button', { name: 'Draw DESIGN.md again' }).click();
+  await expect(drawing).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(drawing).toHaveCount(1);
+  await expect(page).toHaveURL('/');
 });
 
 test('on a phone, the robot picks the link in the middle as the page scrolls', async ({ page }) => {
@@ -100,16 +126,32 @@ test('the handle that the gripper pulls scrolls the page', async ({ page }) => {
   await expect.poll(async () => (await handle.boundingBox())?.y).toBeGreaterThan(y + 150);
 });
 
-test('the switch turns the scan into a drawing and back', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
-  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const dark = await background();
-  await page.getByRole('button', { name: 'Drawing' }).click();
-  await expect.poll(background).not.toBe(dark);
-  await page.getByRole('button', { name: 'Scan' }).click();
-  await expect.poll(background).toBe(dark);
-});
+for (const view of ['Drawing', 'Scan']) {
+  test(`the ${view} view follows the device between light and dark while the page is open`, async ({
+    page,
+  }) => {
+    const colors = () =>
+      page.evaluate(() => {
+        const { backgroundColor, color } = getComputedStyle(document.body);
+        const link = document.querySelector('.picks a') ?? document.body;
+        return { backgroundColor, color, link: getComputedStyle(link).color };
+      });
+    const light = 'rgb(244, 244, 242)';
+    const dark = 'rgb(242, 242, 240)';
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await choose(page, view);
+    expect(await colors()).toMatchObject({ backgroundColor: light });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(colors).toEqual({ backgroundColor: 'rgb(5, 5, 5)', color: dark, link: dark });
+    await expect(page.getByRole('radio', { name: view })).toBeChecked();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+      'light dark',
+    );
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(colors).toMatchObject({ backgroundColor: light });
+  });
+}
 
 test('without 3D graphics, the links can still be searched and the robot is gone', async ({
   page,
@@ -119,7 +161,7 @@ test('without 3D graphics, the links can still be searched and the robot is gone
   await page.getByRole('searchbox', { name: 'Search' }).fill('rockets');
   await expect(list(page)).toHaveText(/NASASpaceflight/);
   await expect(page.locator('.arm')).toBeHidden();
-  await expect(tools(page)).toBeHidden();
+  await expect(page.getByRole('radio')).toHaveCount(0);
 });
 
 test('the robot’s makers get their copyright lines and terms, one tap away', async ({

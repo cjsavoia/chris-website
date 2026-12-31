@@ -13,7 +13,8 @@ const readingLine = 0.5;
 const scrollPause = 260;
 
 const stage = document.querySelector<HTMLElement>('.arm');
-const [picture, beam] = stage?.querySelectorAll('canvas') ?? [];
+const picture = stage?.querySelector('canvas');
+const beam = stage?.querySelector('svg');
 const list = document.querySelector<HTMLElement>('.picks');
 const search = document.querySelector<HTMLElement>('.find');
 const switches = document.querySelector<HTMLElement>('.switches');
@@ -23,7 +24,7 @@ const items = [...document.querySelectorAll<HTMLElement>('.picks li')];
 const etchings = new Map<HTMLElement, Etching>();
 let picked: HTMLElement | undefined;
 let tool: Tool = 'gripper';
-let style: Style = dark.matches ? 'scan' : 'drawing';
+let style: Style = 'drawing';
 let scrolledAt = Number.NEGATIVE_INFINITY;
 let handleSpot: () => Wish['handle'] = () => undefined;
 let arm: Arm | undefined;
@@ -33,6 +34,13 @@ const pick = (item: HTMLElement | undefined) => {
   item?.setAttribute('data-picked', '');
   picked = item;
   arm?.wake();
+};
+
+const drawAgain = (item: HTMLElement | undefined) => {
+  if (item) {
+    etchings.get(item)?.clear();
+  }
+  pick(item);
 };
 
 const distanceFromEye = (item: HTMLElement): number => {
@@ -62,43 +70,31 @@ const wish = (): Wish => ({
   handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
 });
 
-const showStyle = () => {
-  document.documentElement.style.colorScheme = style === 'scan' ? 'dark' : 'light';
-  arm?.wake();
-};
-
 const enableSwitches = (holder: HTMLElement) => {
-  const [toolSwitch, styleSwitch] = holder.querySelectorAll('button');
-  const label = () => {
-    if (toolSwitch && styleSwitch) {
-      toolSwitch.textContent = tool === 'gripper' ? 'Laser' : 'Gripper';
-      styleSwitch.textContent = style === 'scan' ? 'Drawing' : 'Scan';
+  const isChosen = (option: string) => Boolean(holder.querySelector(`[value="${option}"]:checked`));
+  const read = () => {
+    const before = tool;
+    tool = isChosen('laser') ? 'laser' : 'gripper';
+    style = isChosen('scan') ? 'scan' : 'drawing';
+    if (tool !== before) {
+      drawAgain(picked);
     }
-  };
-  toolSwitch?.addEventListener('click', () => {
-    tool = tool === 'gripper' ? 'laser' : 'gripper';
-    if (picked) {
-      etchings.get(picked)?.clear();
-    }
-    label();
     arm?.wake();
-  });
-  styleSwitch?.addEventListener('click', () => {
-    style = style === 'scan' ? 'drawing' : 'scan';
-    label();
-    showStyle();
-  });
-  label();
+  };
+  read();
+  holder.addEventListener('change', read);
   holder.hidden = false;
 };
 
 const loadEtchings = () =>
   Promise.all(
     items.map(async (item) => {
-      const holder = item.querySelector('.drawing');
+      const holder = item.querySelector<HTMLButtonElement>('.drawing');
       const etching = holder && (await loadEtching(holder));
       if (etching) {
         etchings.set(item, etching);
+        holder.disabled = false;
+        holder.addEventListener('click', () => drawAgain(item));
       }
     }),
   );
@@ -114,9 +110,10 @@ if (stage && picture && beam && switches && handle) {
     await loadEtchings();
     handleSpot = enableHandle(handle);
     enableSwitches(switches);
-    showStyle();
     pickNearest();
-    const { fit } = arm;
+    const { fit, wake } = arm;
+    dark.addEventListener('change', wake);
+    document.addEventListener('visibilitychange', wake);
     new ResizeObserver(fit).observe(picture);
     addEventListener(
       'scroll',

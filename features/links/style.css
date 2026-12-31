@@ -5,7 +5,7 @@ main:has(.picks) {
   padding: 1.75rem 2.5rem;
 }
 
-.arm canvas {
+.arm :is(canvas, svg) {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -14,9 +14,33 @@ main:has(.picks) {
   pointer-events: none;
 }
 
-.arm canvas + canvas {
+.arm .beam {
   z-index: 1;
-  color: var(--beam);
+  fill: var(--beam);
+  stroke: var(--beam);
+  stroke-width: 0.75;
+}
+
+.beam[hidden] {
+  display: none;
+}
+
+.beam path {
+  fill: none;
+  stroke-opacity: 0.3;
+}
+
+.beam circle {
+  stroke: none;
+  fill-opacity: 0.12;
+}
+
+.beam circle + circle {
+  fill-opacity: 0.35;
+}
+
+.beam circle + circle + circle {
+  fill-opacity: 1;
 }
 
 .picks {
@@ -66,6 +90,15 @@ main:has(.picks) {
 
 .drawing {
   position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.drawing:disabled {
+  pointer-events: none;
 }
 
 .drawing :is(img, svg) {

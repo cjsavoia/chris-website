@@ -1,47 +1,16 @@
-import type { Spot, View } from './camera.ts';
-import type { Vector } from './matrix.ts';
+import type { Spot } from './camera.ts';
 
 const raysAtOnce = 7;
-const glow = [
-  [9, 0.12],
-  [4, 0.35],
-  [1.6, 1],
-] as const;
 
-export const drawBeam = (
-  canvas: HTMLCanvasElement,
-  view: View,
-  tip: Vector,
-  spots: readonly Spot[],
-): void => {
-  const pen = canvas.getContext('2d');
-  if (!pen) {
-    return;
-  }
-  pen.reset();
+export const showBeam = (beam: SVGElement, from: Spot, spots: readonly Spot[]): void => {
   const last = spots.at(-1);
+  beam.toggleAttribute('hidden', !last);
   if (!last) {
     return;
   }
-  pen.scale(view.sharpness, view.sharpness);
-  const { color } = getComputedStyle(canvas);
-  pen.strokeStyle = color;
-  pen.fillStyle = color;
-  const from = view.toScreen(tip);
   const every = Math.ceil(spots.length / raysAtOnce);
-  const rays = spots.filter((_, index) => index % every === 0);
-  pen.lineWidth = 0.75;
-  pen.globalAlpha = 0.3;
-  for (const to of [...rays, last]) {
-    pen.beginPath();
-    pen.moveTo(from.x, from.y);
-    pen.lineTo(to.x, to.y);
-    pen.stroke();
-  }
-  for (const [radius, strength] of glow) {
-    pen.globalAlpha = strength;
-    pen.beginPath();
-    pen.arc(last.x, last.y, radius, 0, Math.PI * 2);
-    pen.fill();
-  }
+  const ends = [...spots.filter((_, index) => index % every === 0), last];
+  const rays = ends.map(({ x, y }) => `M${from.x} ${from.y}L${x} ${y}`).join('');
+  beam.querySelector('path')?.setAttribute('d', rays);
+  beam.querySelector('g')?.setAttribute('transform', `translate(${last.x} ${last.y})`);
 };

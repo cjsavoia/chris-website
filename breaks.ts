@@ -73,6 +73,18 @@ const mistakes: readonly Mistake[] = [
     caughtBy: 'the laser etches the drawing again',
   },
   {
+    file: 'features/links/arm/beam.ts',
+    from: "beam.toggleAttribute('hidden', !last);",
+    to: "beam.removeAttribute('hidden');",
+    caughtBy: 'the laser beam goes out when a drawing is done',
+  },
+  {
+    file: 'shared/base.css',
+    from: 'color-scheme: light dark;',
+    to: 'color-scheme: light;',
+    caughtBy: 'the Scan view follows the device between light and dark',
+  },
+  {
     file: 'features/links/handle.ts',
     from: 'movementY / track()',
     to: 'movementY / innerWidth / track()',

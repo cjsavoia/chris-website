@@ -9,8 +9,18 @@
   --ink: light-dark(#111111, #f2f2f0);
   --page: light-dark(#f4f4f2, #050505);
   --quiet: light-dark(#6b6b67, #858581);
+  --line: light-dark(#d0d0cc, #333331);
   --beam: light-dark(#d8361b, #ff5a3c);
   color-scheme: light dark;
+}
+
+body::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 0.375rem;
+  background: var(--page);
+  content: "";
 }
 
 body {

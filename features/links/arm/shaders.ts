@@ -22,6 +22,7 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform float size;
 uniform float sweep;
+uniform vec3 ink;
 uniform vec3 tip;
 uniform float faintest;
 out float strength;
@@ -33,8 +34,9 @@ void main() {
   vec3 normal = mat3(pose) * facing;
   float rim = pow(1.0 - abs(dot(normal, normalize(eye - world.xyz))), 1.7);
   float lit = max(dot(normal, normalize(vec3(-0.5, -0.45, 0.74))), 0.0);
+  float shade = ink.r > 0.5 ? lit : 1.0 - lit;
   float edge = sweep - world.z - chance * 0.05;
-  strength = (0.2 + 0.5 * lit + 0.85 * rim) * step(0.0, edge) + 0.9 * exp(-abs(edge) * 34.0) * step(0.0, edge);
+  strength = (0.2 + 0.5 * shade + 0.85 * rim) * step(0.0, edge) + 0.9 * exp(-abs(edge) * 34.0) * step(0.0, edge);
   strength *= nearness(world.xyz);
   gl_Position = view * world;
   gl_PointSize = size * (0.75 + 0.5 * chance);
