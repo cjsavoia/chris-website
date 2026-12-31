@@ -1,15 +1,9 @@
-type Order = 'newest' | 'alphabetical';
-
-const titleOf = (item: Element): string => item.querySelector('a')?.textContent ?? '';
-
 export const enableFinding = (search: HTMLElement, list: HTMLElement, changed: () => void) => {
   const items = [...list.querySelectorAll('li')];
   const input = search.querySelector('input');
   const topics = [...search.querySelectorAll<HTMLButtonElement>('button[data-topic]')];
-  const orderSwitch = search.querySelector('[data-switch="order"]');
   const nothing = document.querySelector<HTMLElement>('.nothing');
   let topic = 'All';
-  let order: Order = 'newest';
 
   const update = () => {
     const words = (input?.value ?? '').toLowerCase().split(/\s+/);
@@ -34,15 +28,5 @@ export const enableFinding = (search: HTMLElement, list: HTMLElement, changed: (
       update();
     });
   }
-  orderSwitch?.addEventListener('click', () => {
-    order = order === 'newest' ? 'alphabetical' : 'newest';
-    orderSwitch.textContent = order === 'newest' ? 'Sort A–Z' : 'Sort by newest';
-    list.append(
-      ...(order === 'newest'
-        ? items
-        : items.toSorted((a, b) => titleOf(a).localeCompare(titleOf(b)))),
-    );
-    update();
-  });
   search.hidden = false;
 };

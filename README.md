@@ -67,8 +67,8 @@ if you forget. To move to a hosted Postgres, change the driver in `shared/databa
 
 ### Add a link
 
-Add a row to `features/links/content.sql`: when it was added, its title, its topic, the name of its drawing, a
-one-sentence summary and its address. The newest comes first. Postgres refuses an address that isn't `https`
+Add a row to `features/links/content.sql`: its title, its topic, the name of its drawing, a one-sentence
+summary and its address. The page keeps the order of the rows, so put it near its neighbors. Postgres refuses an address that isn't `https`
 or that carries a tracking code, and a summary that runs long.
 
 The drawing is `features/links/images/<name>.svg`: one path of straight lines, 400 by 300, with a title that

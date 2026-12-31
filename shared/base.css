@@ -14,6 +14,10 @@
   color-scheme: light dark;
 }
 
+:root:has([value="drawing"]:checked) {
+  color-scheme: only light;
+}
+
 body::before {
   position: fixed;
   inset: 0 0 auto;

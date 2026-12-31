@@ -4,6 +4,7 @@ import type { Tool } from './arm/tools.ts';
 import { type Etching, loadEtching } from './etching.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
+import { enableSwitches } from './switches.ts';
 
 const small = matchMedia('(width < 60rem)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,7 +25,7 @@ const items = [...document.querySelectorAll<HTMLElement>('.picks li')];
 const etchings = new Map<HTMLElement, Etching>();
 let picked: HTMLElement | undefined;
 let tool: Tool = 'gripper';
-let style: Style = 'drawing';
+let style: Style = 'scan';
 let scrolledAt = Number.NEGATIVE_INFINITY;
 let handleSpot: () => Wish['handle'] = () => undefined;
 let arm: Arm | undefined;
@@ -70,22 +71,6 @@ const wish = (): Wish => ({
   handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
 });
 
-const enableSwitches = (holder: HTMLElement) => {
-  const isChosen = (option: string) => Boolean(holder.querySelector(`[value="${option}"]:checked`));
-  const read = () => {
-    const before = tool;
-    tool = isChosen('laser') ? 'laser' : 'gripper';
-    style = isChosen('scan') ? 'scan' : 'drawing';
-    if (tool !== before) {
-      drawAgain(picked);
-    }
-    arm?.wake();
-  };
-  read();
-  holder.addEventListener('change', read);
-  holder.hidden = false;
-};
-
 const loadEtchings = () =>
   Promise.all(
     items.map(async (item) => {
@@ -109,7 +94,14 @@ if (stage && picture && beam && switches && handle) {
   if (arm) {
     await loadEtchings();
     handleSpot = enableHandle(handle);
-    enableSwitches(switches);
+    enableSwitches(switches, (chosen) => {
+      style = chosen.style;
+      if (tool !== chosen.tool) {
+        tool = chosen.tool;
+        drawAgain(picked);
+      }
+      arm?.wake();
+    });
     pickNearest();
     const { fit, wake } = arm;
     dark.addEventListener('change', wake);

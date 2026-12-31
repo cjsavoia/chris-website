@@ -80,9 +80,9 @@ const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/base.css',
-    from: 'color-scheme: light dark;',
-    to: 'color-scheme: light;',
-    caughtBy: 'the Scan view follows the device between light and dark',
+    from: 'color-scheme: only light;',
+    to: 'color-scheme: light dark;',
+    caughtBy: 'Scan comes first and follows the device',
   },
   {
     file: 'features/links/handle.ts',

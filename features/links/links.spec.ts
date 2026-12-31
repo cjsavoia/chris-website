@@ -1,16 +1,5 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
-
-const list = (page: Page) => page.getByRole('list').getByRole('listitem');
-const picked = (page: Page) => page.locator('[data-picked]');
-const choose = (page: Page, option: string) => page.getByRole('radio', { name: option }).check();
-const drawingIn = (page: Page, title: string) =>
-  list(page).filter({ hasText: title }).locator('path');
-
-const turnOffGraphics = (page: Page) =>
-  page.addInitScript(() => {
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
-  });
+import { choose, drawingIn, list, picked, turnOffGraphics } from './links-page.ts';
 
 test('a visitor finds links that open securely, each with its site, a summary and a drawing', async ({
   page,
@@ -26,27 +15,21 @@ test('a visitor finds links that open securely, each with its site, a summary an
   }
 });
 
-test('a visitor narrows the links by word and topic, and sorts them', async ({ page }) => {
+test('a visitor narrows the links by word and topic', async ({ page }) => {
   await turnOffGraphics(page);
   await page.goto('/');
   const all = await list(page).count();
   const search = page.getByRole('searchbox', { name: 'Search' });
   await search.fill('cube RUWIX');
-  await expect(list(page)).toHaveText(/Rubik/);
+  await expect(list(page)).toHaveText(/How to Solve a Rubik/);
   await search.fill('no such thing');
   await expect(list(page)).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Nothing matches.');
   await search.fill('');
   await page.getByRole('button', { name: 'Space', exact: true }).click();
-  await expect(list(page).getByRole('link')).toHaveText([/NASA/, /Akin/].reverse());
+  await expect(list(page).getByRole('link')).toHaveText([/Akin/, /NASA/, /Ringwatchers/]);
   await page.getByRole('button', { name: 'All' }).click();
   await expect(list(page)).toHaveCount(all);
-  const newest = await list(page).getByRole('link').allTextContents();
-  await page.getByRole('button', { name: 'Sort A–Z' }).click();
-  const sorted = newest.toSorted((a, b) => a.localeCompare(b));
-  await expect(list(page).getByRole('link')).toHaveText(sorted);
-  await page.getByRole('button', { name: 'Sort by newest' }).click();
-  await expect(list(page).getByRole('link')).toHaveText(newest);
 });
 
 test('the gripper brings the drawing of the link a visitor picks, by mouse or keyboard', async ({
@@ -54,13 +37,13 @@ test('the gripper brings the drawing of the link a visitor picks, by mouse or ke
 }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto('/');
-  await expect(picked(page)).toContainText('AP Style');
-  await list(page).filter({ hasText: 'DESIGN.md' }).hover();
-  await expect(picked(page)).toContainText('DESIGN.md');
-  await expect(drawingIn(page, 'DESIGN.md')).toHaveCount(1);
-  await page.getByRole('link', { name: 'AP Style' }).focus();
-  await expect(picked(page)).toContainText('AP Style');
-  await expect(drawingIn(page, 'AP Style')).toHaveCount(1);
+  await expect(picked(page)).toContainText('pstack');
+  await list(page).filter({ hasText: 'Skills for Real Engineers' }).hover();
+  await expect(picked(page)).toContainText('Skills for Real Engineers');
+  await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1);
+  await page.getByRole('link', { name: 'pstack' }).focus();
+  await expect(picked(page)).toContainText('pstack');
+  await expect(drawingIn(page, 'pstack')).toHaveCount(1);
   await expect(drawingIn(page, 'Fast')).toHaveCount(0);
 });
 
@@ -69,7 +52,7 @@ test('the laser etches the drawing again, a little at a time', async ({ page }) 
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
   await choose(page, 'Laser');
-  const drawing = drawingIn(page, 'DESIGN.md');
+  const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect.poll(() => drawing.count(), { timeout: 20_000 }).toBeGreaterThan(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(drawing).toHaveCount(1);
@@ -78,7 +61,7 @@ test('the laser etches the drawing again, a little at a time', async ({ page }) 
 test('the laser beam goes out when a drawing is done', async ({ page }) => {
   await page.goto('/');
   await choose(page, 'Laser');
-  await expect(drawingIn(page, 'DESIGN.md')).toHaveCount(1);
+  await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1);
   await expect(page.locator('.beam')).toBeHidden();
 });
 
@@ -87,15 +70,15 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  const drawing = drawingIn(page, 'DESIGN.md');
+  const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect(drawing).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  await expect(picked(page)).toContainText('Skills for Real Engineers');
+  await expect(picked(page)).toContainText('Fast');
   await expect(drawing).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, 0));
-  await expect(picked(page)).toContainText('DESIGN.md');
+  await expect(picked(page)).toContainText('Skills for Real Engineers');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByRole('button', { name: 'Draw DESIGN.md again' }).click();
+  await page.getByRole('button', { name: 'Draw Skills for Real Engineers again' }).click();
   await expect(drawing).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(drawing).toHaveCount(1);
@@ -105,7 +88,7 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
 test('on a phone, the robot picks the link in the middle as the page scrolls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  await expect(picked(page)).toContainText('DESIGN.md');
+  await expect(picked(page)).toContainText('Skills for Real Engineers');
   await list(page)
     .filter({ hasText: 'Anki' })
     .evaluate((item) => item.scrollIntoView({ block: 'center' }));
@@ -125,33 +108,6 @@ test('the handle that the gripper pulls scrolls the page', async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
   await expect.poll(async () => (await handle.boundingBox())?.y).toBeGreaterThan(y + 150);
 });
-
-for (const view of ['Drawing', 'Scan']) {
-  test(`the ${view} view follows the device between light and dark while the page is open`, async ({
-    page,
-  }) => {
-    const colors = () =>
-      page.evaluate(() => {
-        const { backgroundColor, color } = getComputedStyle(document.body);
-        const link = document.querySelector('.picks a') ?? document.body;
-        return { backgroundColor, color, link: getComputedStyle(link).color };
-      });
-    const light = 'rgb(244, 244, 242)';
-    const dark = 'rgb(242, 242, 240)';
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/');
-    await choose(page, view);
-    expect(await colors()).toMatchObject({ backgroundColor: light });
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await expect.poll(colors).toEqual({ backgroundColor: 'rgb(5, 5, 5)', color: dark, link: dark });
-    await expect(page.getByRole('radio', { name: view })).toBeChecked();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
-      'light dark',
-    );
-    await page.emulateMedia({ colorScheme: 'light' });
-    await expect.poll(colors).toMatchObject({ backgroundColor: light });
-  });
-}
 
 test('without 3D graphics, the links can still be searched and the robot is gone', async ({
   page,

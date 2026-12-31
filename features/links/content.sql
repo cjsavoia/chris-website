@@ -1,66 +1,116 @@
-insert into link (added, title, topic, drawing, summary, url) values
+insert into link (title, topic, drawing, summary, url) values
   (
-    '2026-12-23 18:24 America/New_York', 'Skills for Real Engineers', 'Software', 'skills',
+    'Skills for Real Engineers', 'AI', 'skills',
     'Matt Pocock’s collection of skills for coding agents.',
     'https://github.com/mattpocock/skills'
   ),
   (
-    '2026-12-23 21:10 America/New_York', 'Atoms in Motion', 'Learning', 'atoms-in-motion',
-    'The first Feynman lecture on physics: everything is made of atoms.',
-    'https://www.feynmanlectures.caltech.edu/I_01.html#Ch1-S1'
+    'pstack', 'AI', 'pstack',
+    'Lauren Tan’s skills for agents that write less code, and better code.',
+    'https://github.com/cursor/plugins/tree/main/pstack'
   ),
   (
-    '2026-12-23 21:11 America/New_York', 'Total Real Returns', 'Tools', 'total-real-returns',
-    'Charts what funds returned with dividends added and inflation taken out.',
-    'https://totalrealreturns.com/s/FXAIX,SCHD,QQQM,SSO?start=2008-12-15'
+    'LLM Wiki', 'AI', 'llm-wiki',
+    'Andrej Karpathy’s pattern for a personal wiki that an LLM keeps up to date.',
+    'https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f'
   ),
   (
-    '2026-12-23 21:12 America/New_York', 'Fast', 'Tools', 'fast',
-    'Netflix’s internet speed test.',
-    'https://fast.com'
+    'DESIGN.md', 'AI', 'design-md',
+    'A file format that describes a design system to coding agents.',
+    'https://stitch.google.com/docs/design-md/overview'
   ),
   (
-    '2026-12-23 21:13 America/New_York', 'Introduction to PID Controllers', 'Engineering', 'pid-controllers',
+    'Automate the Boring Stuff with Python', 'Programming', 'boring-stuff',
+    'Al Sweigart’s beginner’s guide to handing dull computer work to a script.',
+    'https://automatetheboringstuff.com/3e/chapter0.html'
+  ),
+  (
+    'Introduction to PID Controllers', 'Engineering', 'pid-controllers',
     'How three terms steer a system to its target and hold it there.',
     'https://raw.org/book/control-theory/introduction-to-pid-controllers/'
   ),
   (
-    '2026-12-23 21:14 America/New_York', 'How to Solve a Rubik’s Cube', 'Learning', 'rubiks-cube',
-    'The beginner’s method, solving the cube one layer at a time.',
-    'https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/'
-  ),
-  (
-    '2026-12-23 21:15 America/New_York', 'Learning the Art of Electronics', 'Engineering', 'art-of-electronics',
+    'Learning the Art of Electronics', 'Engineering', 'art-of-electronics',
     'The companion site to the hands-on electronics lab course.',
     'https://learningtheartofelectronics.com'
   ),
   (
-    '2026-12-23 21:16 America/New_York', 'How a Car Works', 'Engineering', 'how-a-car-works',
+    'How a Car Works', 'Engineering', 'how-a-car-works',
     'What each system in a car does and how the parts fit together.',
     'https://www.howacarworks.com/basics'
   ),
   (
-    '2026-12-23 21:17 America/New_York', 'NASASpaceflight', 'Space', 'nasaspaceflight',
-    'Independent news on rockets and spaceflight.',
-    'https://www.nasaspaceflight.com/'
+    'As Hangs the Flexible Line', 'Engineering', 'masonry-arches',
+    'How a hanging chain, turned upside down, shows whether a stone arch will stand.',
+    'https://web.mit.edu/masonry/papers/block_dejong_ochs_NNJ.pdf'
   ),
   (
-    '2026-12-23 21:18 America/New_York', 'Akin’s Laws of Spacecraft Design', 'Space', 'akins-laws',
+    'Akin’s Laws of Spacecraft Design', 'Space', 'akins-laws',
     'Rules of thumb for designing spacecraft, collected by Dave Akin.',
     'https://spacecraft.ssl.umd.edu/akins_laws.html'
   ),
   (
-    '2026-12-23 21:19 America/New_York', 'Anki', 'Learning', 'anki',
+    'NASASpaceflight', 'Space', 'nasaspaceflight',
+    'Independent news on rockets and spaceflight.',
+    'https://www.nasaspaceflight.com/'
+  ),
+  (
+    'Ringwatchers', 'Space', 'ringwatchers',
+    'The history of SpaceX’s Starships and boosters, vehicle by vehicle.',
+    'https://ringwatchers.com/articles'
+  ),
+  (
+    'The Feynman Lectures on Physics', 'Physics', 'feynman-lectures',
+    'Richard Feynman’s physics course, free to read online.',
+    'https://www.feynmanlectures.caltech.edu/I_toc.html'
+  ),
+  (
+    'How to Solve a Rubik’s Cube', 'Puzzles', 'rubiks-cube',
+    'The beginner’s method, solving the cube one layer at a time.',
+    'https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/'
+  ),
+  (
+    'The Rubik’s Cube Solution', 'Puzzles', 'rubiks-layers',
+    'Seven steps from scrambled to solved, with every move written out.',
+    'https://chessandpoker.com/rubiks-cube-solution.html'
+  ),
+  (
+    'The Science of Scientific Writing', 'Writing', 'scientific-writing',
+    'Gopen and Swan on putting words where readers expect to find them.',
+    'https://www.americanscientist.org/blog/the-long-view/the-science-of-scientific-writing'
+  ),
+  (
+    'AP Stylebook', 'Writing', 'ap-style',
+    'Purdue’s guide to the Associated Press style that news writers follow.',
+    'https://owl.purdue.edu/owl/subject_specific_writing/journalism_and_journalistic_writing/ap_style.html'
+  ),
+  (
+    'The Last Question', 'Stories', 'last-question',
+    'Isaac Asimov’s short story about a question put to a giant computer.',
+    'https://www.astronomy.org/moravian/C00-Last%20Question.pdf'
+  ),
+  (
+    'Coding Machines', 'Stories', 'coding-machines',
+    'A short story about programmers who find strange code in their compiler.',
+    'https://www.teamten.com/lawrence/writings/coding-machines/'
+  ),
+  (
+    'Total Real Returns', 'Money', 'total-real-returns',
+    'Charts what funds returned with dividends added and inflation taken out.',
+    'https://totalrealreturns.com/s/FXAIX,SCHD,QQQM,SSO?start=2008-12-15'
+  ),
+  (
+    'Pricing Niche Products', 'Money', 'niche-pricing',
+    'Why a $1,668 keyboard kit sells, and how a sealed auction found its price.',
+    'https://kevinlynagh.com/notes/pricing-niche-products/'
+  ),
+  (
+    'Anki', 'Tools', 'anki',
     'Getting started with flashcards that come back just before they fade.',
     'https://docs.ankiweb.net/manual/getting-started'
   ),
   (
-    '2026-12-23 21:24 America/New_York', 'AP Style', 'Learning', 'ap-style',
-    'Purdue’s guide to the style rules that news writers follow.',
-    'https://owl.purdue.edu/owl/subject_specific_writing/journalism_and_journalistic_writing/ap_style.html'
-  ),
-  (
-    '2026-12-23 21:54 America/New_York', 'DESIGN.md', 'Software', 'design-md',
-    'A file format that describes a design system to coding agents.',
-    'https://stitch.google.com/docs/design-md/overview'
+    'Fast', 'Tools', 'fast',
+    'Netflix’s internet speed test.',
+    'https://fast.com'
   );

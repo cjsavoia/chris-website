@@ -1,5 +1,5 @@
 {
-  "id": "a945f8d5-244a-4db3-a615-603bd75de9cd",
+  "id": "b866cee2-94ab-402b-97fb-6072f9f6a20f",
   "prevId": "b973db93-b6cb-43d7-8cdb-d03bd9e9d382",
   "version": "7",
   "dialect": "postgresql",
@@ -235,11 +235,22 @@
           "primaryKey": false,
           "notNull": true
         },
-        "added": {
-          "name": "added",
-          "type": "timestamp with time zone",
+        "place": {
+          "name": "place",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "link_place_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
         }
       },
       "indexes": {},
@@ -285,10 +296,15 @@
       "name": "link_topic",
       "schema": "public",
       "values": [
+        "AI",
+        "Programming",
         "Engineering",
         "Space",
-        "Software",
-        "Learning",
+        "Physics",
+        "Puzzles",
+        "Writing",
+        "Stories",
+        "Money",
         "Tools"
       ]
     }

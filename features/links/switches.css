@@ -2,9 +2,18 @@
   position: fixed;
   right: 1.5rem;
   bottom: 1.25rem;
+  --roominess: 0.5rem 0.75rem;
+
   z-index: 2;
+}
+
+.switches > div {
   display: flex;
   gap: 1.5rem;
+}
+
+.switches > button {
+  display: none;
 }
 
 .switches fieldset {
@@ -28,7 +37,7 @@
 
 .switches label {
   position: relative;
-  padding: 0.5rem 0.75rem;
+  padding: var(--roominess);
   border-radius: 2rem;
   font-size: 0.8125rem;
   line-height: 1.25;
@@ -55,30 +64,44 @@
 
 @media (width < 60rem) {
   .switches:not([hidden]) {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    flex-wrap: wrap;
-    justify-content: center;
+    right: 1.25rem;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    --roominess: 0.75rem 0.875rem;
+
+    display: grid;
     gap: 0.5rem;
-    padding: 2.5rem 0.5rem max(0.75rem, env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, var(--page) 2.5rem);
-    pointer-events: none;
+    justify-items: end;
   }
 
-  .switches fieldset {
-    pointer-events: auto;
+  .switches > button {
+    display: grid;
+    order: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    place-items: center;
+    color: var(--ink);
+    background: var(--page);
+    cursor: pointer;
   }
 
-  .switches legend {
-    padding-left: 0.625rem;
+  .switches > button svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
   }
 
-  .switches label {
-    padding: 0.75rem 0.5625rem;
+  .switches > div {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: end;
   }
 
-  main:has(.picks) > .foot {
-    padding-bottom: 5rem;
+  .switches > button[aria-expanded="false"] + div {
+    display: none;
   }
 }

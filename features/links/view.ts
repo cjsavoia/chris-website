@@ -1,9 +1,8 @@
-import { desc } from 'drizzle-orm';
 import { database } from '../../shared/database/database.ts';
 import { type Html, html } from '../../shared/html.ts';
 import { link, topics } from './tables.ts';
 
-const newestFirst = await database.select().from(link).orderBy(desc(link.added));
+const links = await database.select().from(link).orderBy(link.place);
 
 const choice = (name: string, options: readonly string[]): Html => html`
         <fieldset>
@@ -29,10 +28,9 @@ export const picks: Html = html`
             <button type="button" data-topic="${topic}" aria-pressed="${String(topic === 'All')}">${topic}</button>`,
           )}
           </p>
-          <button type="button" data-switch="order">Sort A–Z</button>
         </search>
       </header>
-      <ol class="picks">${newestFirst.map(
+      <ol class="picks">${links.map(
         ({ title, url, summary, topic, drawing }) => html`
         <li data-topic="${topic}">
           <div>
@@ -45,7 +43,10 @@ export const picks: Html = html`
       )}
       </ol>
       <p class="nothing" role="status" hidden>Nothing matches.</p>
-      <div class="switches" hidden>${choice('Tool', ['Gripper', 'Laser'])}${choice('View', ['Drawing', 'Scan'])}
+      <div class="switches" hidden>
+        <button type="button" aria-label="Tool and view" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h9m5 0h2M2 14h2m5 0h9"/><circle cx="13.5" cy="6" r="2.25"/><circle cx="6.5" cy="14" r="2.25"/></svg></button>
+        <div id="choices">${choice('Tool', ['Gripper', 'Laser'])}${choice('View', ['Scan', 'Drawing'])}
+        </div>
       </div>
       <div class="handle" aria-hidden="true" hidden></div>
       <footer class="foot">
