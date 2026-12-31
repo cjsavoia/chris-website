@@ -109,6 +109,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'on a phone, the topics fold into the settings while the page scrolls',
   },
   {
+    file: 'features/links/delivery.ts',
+    from: 'next: carrying,',
+    to: 'next: undefined,',
+    caughtBy: 'in the grid, the gripper brings each drawing on the screen to its tile',
+  },
+  {
     file: 'features/links/sweep.ts',
     from: 'top < innerHeight',
     to: 'top < 0',

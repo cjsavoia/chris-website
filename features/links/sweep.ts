@@ -1,8 +1,7 @@
 import type { Etching } from './etching.ts';
+import { waitingIn } from './waiting.ts';
 
 const speed = { least: 9, perDrawing: 3.5 } as const;
-
-const isInView = ({ top, bottom }: DOMRect): boolean => bottom > 0 && top < innerHeight;
 
 const spanOf = (boxes: readonly DOMRect[]): DOMRect => {
   const left = Math.min(...boxes.map((box) => box.left));
@@ -15,7 +14,7 @@ export const createSweep = (
   shown: () => readonly Etching[],
   nearest: () => Etching | undefined,
 ): Etching => {
-  const waiting = () => shown().filter(({ isDone, box }) => !isDone() && isInView(box()));
+  const waiting = () => waitingIn(shown());
 
   return {
     isBroad: true,

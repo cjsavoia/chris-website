@@ -9,6 +9,7 @@ export type Scene = {
   readonly tool: Tool;
   readonly picked: Etching | undefined;
   readonly handle: Spot | undefined;
+  readonly hurry: number;
   readonly calm: boolean;
 };
 export type Moment = {
@@ -125,7 +126,7 @@ export const createRoutine = (view: View, first: Tool) => {
     } else if (picked && tool === 'laser') {
       return etch(scene, picked, seconds);
     } else if (picked) {
-      place(scene, picked, seconds);
+      place(scene, picked, seconds * scene.hurry);
     }
     return [];
   };

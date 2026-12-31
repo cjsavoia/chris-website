@@ -65,6 +65,18 @@ test('in the grid, the laser etches what is on the screen as the page scrolls', 
   await expect(list(page).locator('.drawing path')).toHaveCount(await list(page).count());
 });
 
+test('in the grid, the gripper brings each drawing on the screen to its tile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/?layout=grid');
+  await expect(list(page).locator('.drawing svg').first()).toBeAttached();
+  await expect(list(page).locator('.drawing path')).toHaveCount(0);
+  await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1, { timeout: 20_000 });
+  await expect(drawingIn(page, 'pstack')).toHaveCount(0);
+  await expect(drawingIn(page, 'pstack')).toHaveCount(1, { timeout: 20_000 });
+  await expect(drawingIn(page, 'Coding Machines')).toHaveCount(0);
+});
+
 test('a tile opens its link wherever it is tapped', async ({ page }) => {
   await page.goto('/');
   await choose(page, 'Grid');

@@ -88,8 +88,8 @@ The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser
 | `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
-by `grid.css`. The gripper points at the tile a visitor is on, and the laser etches every tile as it comes into
-view, which is `sweep.ts`. The topics fold into the settings once the page scrolls.
+by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
+The laser etches them row by row, which is `sweep.ts`. The topics fold into the settings once the page scrolls.
 
 The address keeps the settings that were changed, such as `/?layout=grid&view=light&topic=space`, so a refresh or a
 shared link shows the same page. `start.ts` asks the browser to wait for it before painting, so the page doesn't

@@ -1,5 +1,6 @@
 import { must } from '../../shared/must.ts';
 import { type Arm, createArm, type Wish } from './arm/arm.ts';
+import { createDelivery } from './delivery.ts';
 import { type Etching, loadEtching } from './etching.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
@@ -59,20 +60,26 @@ const pickNearest = () => {
 };
 
 const etchingOf = (item: HTMLElement | undefined) => item && etchings.get(item);
-const sweep = createSweep(
-  () => items.flatMap((item) => (item.hidden ? [] : (etchingOf(item) ?? []))),
-  () => etchingOf(picked),
-);
+const shownEtchings = () => items.flatMap((item) => (item.hidden ? [] : (etchingOf(item) ?? [])));
+const sweep = createSweep(shownEtchings, () => etchingOf(picked));
+const deliver = createDelivery(shownEtchings, () => etchingOf(hovered()));
 const isSweeping = () =>
   choice.layout === 'grid' && choice.tool === 'laser' && !(sweep.isDone() && hovered());
 
-const wish = (): Wish => ({
-  ...choice,
-  calm: calm.matches,
-  small: small.matches,
-  picked: isSweeping() ? sweep : etchingOf(picked),
-  handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
-});
+const wish = (): Wish => {
+  const { next, hurry } =
+    choice.layout === 'grid' && choice.tool === 'gripper'
+      ? deliver()
+      : { next: undefined, hurry: 1 };
+  return {
+    ...choice,
+    hurry,
+    calm: calm.matches,
+    small: small.matches,
+    picked: isSweeping() ? sweep : (next ?? etchingOf(picked)),
+    handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
+  };
+};
 
 const enableDrawing = async (item: HTMLElement) => {
   const holder = must(item, '.drawing', HTMLButtonElement);
@@ -86,7 +93,7 @@ const enableDrawing = async (item: HTMLElement) => {
 
 const layOut = () => {
   const isGrid = choice.layout === 'grid';
-  const isFinished = isGrid && choice.tool === 'gripper';
+  const isFinished = isGrid && choice.tool === 'gripper' && calm.matches;
   for (const [item, { finish, clear }] of etchings) {
     must(item, '.drawing', HTMLButtonElement).inert = isGrid;
     (isFinished ? finish : clear)();

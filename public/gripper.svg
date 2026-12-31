@@ -2,13 +2,17 @@
   <title>Chris Savoia</title>
   <rect width="32" height="32" rx="7" fill="#050505" />
   <g fill="none" stroke="#f2f2f0" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M22.6 24.8L19.1 7.3L8.6 9.8" stroke-width="4.2" />
-    <path d="M18.1 25.8H27.1" stroke-width="3" />
-    <path d="M8.6 10.3V14.3" stroke-width="3.4" />
-    <path d="M4.6 20.8V16.5H12.6V20.8" stroke-width="2.4" />
+    <path d="M24 25V20.5L20.5 6.5H10.5" stroke-width="3.6" />
+    <path d="M10.5 6.5L6.8 10.2L9.6 14.4" stroke-width="3.2" />
+    <path d="M9.6 14.4V18.6M5.8 23.4V19.2H13.4V23.4" stroke-width="1.9" />
+    <path d="M19.6 27.6H28.4" stroke-width="2.4" />
   </g>
   <g fill="#050505">
-    <circle cx="19.1" cy="7.3" r="1.1" />
-    <circle cx="8.6" cy="9.8" r="1.1" />
+    <circle cx="24" cy="25" r="0.85" />
+    <circle cx="24" cy="20.5" r="0.85" />
+    <circle cx="20.5" cy="6.5" r="0.85" />
+    <circle cx="10.5" cy="6.5" r="0.85" />
+    <circle cx="6.8" cy="10.2" r="0.85" />
+    <circle cx="9.6" cy="14.4" r="0.85" />
   </g>
 </svg>

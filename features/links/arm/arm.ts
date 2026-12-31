@@ -14,6 +14,7 @@ export type Wish = {
   readonly style: Style;
   readonly picked: Etching | undefined;
   readonly handle: Spot | undefined;
+  readonly hurry: number;
   readonly calm: boolean;
   readonly small: boolean;
 };
