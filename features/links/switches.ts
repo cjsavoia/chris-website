@@ -1,33 +1,35 @@
-import { must } from '../../shared/must.ts';
-import { type Choice, keepForThisVisit } from './opening.ts';
+import { writeAddress } from './address.ts';
+import type { Style } from './arm/renderer.ts';
+import type { Tool } from './arm/tools.ts';
+
+export type Choice = {
+  readonly tool: Tool;
+  readonly style: Style;
+  readonly layout: 'list' | 'grid';
+};
+
+export const usual: Choice = { tool: 'gripper', style: 'scan', layout: 'list' };
+
+export const removeRobotSwitches = (holder: HTMLElement) => {
+  for (const part of holder.querySelectorAll(
+    '#tool, #view, [aria-labelledby="tool"], [aria-labelledby="view"]',
+  )) {
+    part.remove();
+  }
+};
 
 export const enableSwitches = (holder: HTMLElement, choose: (choice: Choice) => void) => {
-  const opener = must(holder, 'button', HTMLButtonElement);
   const isChosen = (option: string) => Boolean(holder.querySelector(`[value="${option}"]:checked`));
   const read = (): Choice => ({
     tool: isChosen('laser') ? 'laser' : 'gripper',
-    style: isChosen('drawing') ? 'drawing' : 'scan',
+    style: isChosen('light') ? 'drawing' : 'scan',
+    layout: isChosen('grid') ? 'grid' : 'list',
   });
-  const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
-  const open = (wanted: boolean) => opener.setAttribute('aria-expanded', String(wanted));
-
-  opener.addEventListener('click', () => open(!isOpen()));
-  holder.addEventListener('change', () => {
-    const choice = read();
-    keepForThisVisit(choice);
-    choose(choice);
-    open(false);
-  });
-  document.addEventListener('pointerdown', ({ target }) => {
-    if (target instanceof Node && !holder.contains(target)) {
-      open(false);
+  holder.addEventListener('change', ({ target }) => {
+    if (target instanceof HTMLInputElement) {
+      writeAddress(target.name, target.defaultChecked ? undefined : target.value);
     }
-  });
-  document.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape' && isOpen()) {
-      open(false);
-      opener.focus();
-    }
+    choose(read());
   });
   choose(read());
   holder.hidden = false;

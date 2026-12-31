@@ -1,11 +1,13 @@
 import { must } from '../../shared/must.ts';
 import { type Arm, createArm, type Wish } from './arm/arm.ts';
+import { createDelivery } from './delivery.ts';
 import { type Etching, loadEtching } from './etching.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
 import { calm, mouse, small } from './media.ts';
-import type { Choice } from './opening.ts';
-import { enableSwitches } from './switches.ts';
+import { enableSettings } from './settings.ts';
+import { createSweep } from './sweep.ts';
+import { type Choice, enableSwitches, removeRobotSwitches, usual } from './switches.ts';
 import { sendTypingTo } from './typing.ts';
 
 const readingLine = 0.5;
@@ -22,7 +24,7 @@ const items = [...list.querySelectorAll('li')];
 
 const etchings = new Map<HTMLElement, Etching>();
 let picked: HTMLElement | undefined;
-let choice: Choice = { tool: 'gripper', style: 'scan' };
+let choice: Choice = usual;
 let scrolledAt = Number.NEGATIVE_INFINITY;
 let handleSpot: () => Wish['handle'] = () => undefined;
 let arm: Arm | undefined;
@@ -43,7 +45,7 @@ const drawAgain = (item: HTMLElement | undefined) => {
 
 const distanceFromEye = (item: HTMLElement): number => {
   const { top, height } = item.getBoundingClientRect();
-  return Math.abs(top + height / 2 - innerHeight * readingLine);
+  return Math.round(Math.abs(top + height / 2 - innerHeight * readingLine));
 };
 
 const nearestOf = (shown: readonly HTMLElement[]): HTMLElement | undefined => {
@@ -51,18 +53,33 @@ const nearestOf = (shown: readonly HTMLElement[]): HTMLElement | undefined => {
   return shown[distances.indexOf(Math.min(...distances))];
 };
 
+const hovered = () => (mouse.matches ? items.find((item) => item.matches(':hover')) : undefined);
+
 const pickNearest = () => {
-  const hovered = mouse.matches && items.find((item) => item.matches(':hover'));
-  pick(hovered || nearestOf(items.filter((item) => !item.hidden)));
+  pick(hovered() ?? nearestOf(items.filter((item) => !item.hidden)));
 };
 
-const wish = (): Wish => ({
-  ...choice,
-  calm: calm.matches,
-  small: small.matches,
-  picked: picked && etchings.get(picked),
-  handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
-});
+const etchingOf = (item: HTMLElement | undefined) => item && etchings.get(item);
+const shownEtchings = () => items.flatMap((item) => (item.hidden ? [] : (etchingOf(item) ?? [])));
+const sweep = createSweep(shownEtchings, () => etchingOf(picked));
+const deliver = createDelivery(shownEtchings, () => etchingOf(hovered()));
+const isSweeping = () =>
+  choice.layout === 'grid' && choice.tool === 'laser' && !(sweep.isDone() && hovered());
+
+const wish = (): Wish => {
+  const { next, hurry } =
+    choice.layout === 'grid' && choice.tool === 'gripper'
+      ? deliver()
+      : { next: undefined, hurry: 1 };
+  return {
+    ...choice,
+    hurry,
+    calm: calm.matches,
+    small: small.matches,
+    picked: isSweeping() ? sweep : (next ?? etchingOf(picked)),
+    handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
+  };
+};
 
 const enableDrawing = async (item: HTMLElement) => {
   const holder = must(item, '.drawing', HTMLButtonElement);
@@ -74,10 +91,25 @@ const enableDrawing = async (item: HTMLElement) => {
   }
 };
 
+const layOut = () => {
+  const isGrid = choice.layout === 'grid';
+  const isFinished = isGrid && choice.tool === 'gripper' && calm.matches;
+  for (const [item, { finish, clear }] of etchings) {
+    must(item, '.drawing', HTMLButtonElement).inert = isGrid;
+    (isFinished ? finish : clear)();
+  }
+};
+
 const switchTo = (chosen: Choice) => {
-  const isNewTool = choice.tool !== chosen.tool;
+  const before = choice;
   choice = chosen;
-  if (isNewTool) {
+  if (before.layout !== chosen.layout) {
+    layOut();
+    picked?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    pickNearest();
+  } else if (before.tool !== chosen.tool && chosen.layout === 'grid') {
+    layOut();
+  } else if (before.tool !== chosen.tool) {
     drawAgain(picked);
   }
   arm?.wake();
@@ -104,6 +136,7 @@ const followVisitor = ({ fit, wake }: Arm) => {
   }
 };
 
+enableSettings(search);
 sendTypingTo(enableFinding(search, list, pickNearest));
 stage.hidden = false;
 arm = await createArm({ picture, beam, wish });
@@ -115,5 +148,6 @@ if (arm) {
   followVisitor(arm);
 } else {
   stage.hidden = true;
-  switches.remove();
+  removeRobotSwitches(switches);
+  enableSwitches(switches, switchTo);
 }

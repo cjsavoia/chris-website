@@ -20,7 +20,7 @@ test('a visitor finds links that open securely in a new tab, each with its site,
 test('the gripper brings the drawing of the link a visitor picks, by mouse or keyboard', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.setViewportSize({ width: 1280, height: 1100 });
   await page.goto('/');
   await expect(picked(page)).toContainText('pstack');
   await list(page).filter({ hasText: 'Skills for Real Engineers' }).hover();
@@ -102,7 +102,9 @@ test('without 3D graphics, the links can still be searched and the robot is gone
   await page.getByRole('searchbox', { name: 'Search' }).fill('rockets');
   await expect(list(page)).toHaveText(/NASASpaceflight/);
   await expect(page.locator('.arm')).toBeHidden();
-  await expect(page.getByRole('radio')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('radio', { name: 'Grid' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Gripper' })).toHaveCount(0);
 });
 
 test('when the robot cannot load, the links are still there', async ({ page }) => {

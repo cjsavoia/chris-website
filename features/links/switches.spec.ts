@@ -2,6 +2,13 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { choose } from './links-page.ts';
 
+const measure = (part: Locator) =>
+  part.evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius);
+    return { left, right, top, bottom, radius };
+  });
+
 test('Scan is dark and Drawing is light, whatever the device prefers', async ({ page }) => {
   const colors = () =>
     page.evaluate(() => {
@@ -23,37 +30,33 @@ test('Scan is dark and Drawing is light, whatever the device prefers', async ({ 
   }
 });
 
-test('on a phone, one button opens the tool and view, and a pick closes them', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
+test('a button in the search bar opens the settings, and a pick closes them', async ({ page }) => {
   await page.goto('/');
-  const opener = page.getByRole('button', { name: 'Tool and view' });
+  const opener = page.getByRole('button', { name: 'Settings' });
   const laser = page.locator('[value="laser"]');
   await expect(opener).toBeVisible();
+  const [bar, button] = [await measure(page.getByRole('searchbox')), await measure(opener)];
+  expect(button.left).toBeGreaterThan((bar.left + bar.right) / 2);
+  expect(button.right).toBeCloseTo(bar.right, 1);
   await expect(laser).toBeHidden();
   await opener.click();
   await page.keyboard.press('Escape');
   await expect(laser).toBeHidden();
   await opener.click();
-  await page.getByRole('heading', { name: 'Picks' }).click();
+  await page.getByRole('heading', { name: 'Link Picks' }).click();
   await expect(laser).toBeHidden();
   await choose(page, 'Laser');
   await expect(laser).toBeHidden();
   await expect(laser).toBeChecked();
 });
 
-const measure = (part: Locator) =>
-  part.evaluate((element) => {
-    const { left, right, top, bottom } = element.getBoundingClientRect();
-    const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius);
-    return { left, right, top, bottom, radius };
-  });
-
 test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tool and view' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
   for (const [name, end] of [
     ['Topics', 'left'],
+    ['Layout', 'right'],
     ['Tool', 'right'],
     ['View', 'right'],
   ] as const) {
@@ -76,9 +79,10 @@ test('every bar curves around its chosen pill with the same gap on each side', a
 test('each switch is a pair of equal halves, with its label outside', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tool and view' }).click();
-  const panel = await measure(page.locator('#choices'));
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const panel = await measure(page.locator('.switches'));
   for (const [name, options] of [
+    ['Layout', ['List', 'Grid']],
     ['Tool', ['Gripper', 'Laser']],
     ['View', ['Scan, dark', 'Drawing, light']],
   ] as const) {
@@ -102,12 +106,12 @@ test('each switch is a pair of equal halves, with its label outside', async ({ p
 test('on a phone, the bars, the panel and its button end at the same edge', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
-  const opener = page.getByRole('button', { name: 'Tool and view' });
+  const opener = page.getByRole('button', { name: 'Settings' });
   await opener.click();
   for (const part of [
     page.getByRole('searchbox'),
     page.getByRole('group', { name: 'Topics' }),
-    page.locator('#choices'),
+    page.locator('.switches'),
     opener,
   ]) {
     expect((await measure(part)).right).toBeCloseTo(370, 1);

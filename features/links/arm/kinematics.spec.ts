@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { type Goal, poses, solve, withinReach } from './kinematics.ts';
+import { type Goal, poses, solve } from './kinematics.ts';
 import { add, axisOf, originOf, type Vector } from './matrix.ts';
+import { avoidSingularities } from './singularities.ts';
 
 const steps = [-1.4, -1, -0.6, -0.2];
 const heights = [0, 0.4, 0.8, 1.2, 1.6];
@@ -12,7 +13,10 @@ const directions: readonly Vector[] = [
 ];
 const goals = directions.flatMap((direction) =>
   steps.flatMap((x) =>
-    heights.map((z): Goal => ({ place: withinReach([x, x / 2, z]), direction })),
+    heights.map((z): Goal => {
+      const aim = avoidSingularities({ tip: [x, x / 2, z], direction }, 0);
+      return { place: aim.tip, direction: aim.direction };
+    }),
   ),
 );
 

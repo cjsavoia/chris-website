@@ -16,7 +16,7 @@ export type Goal = { readonly place: Vector; readonly direction: Vector };
 const quarter = Math.PI / 2;
 const wholeTurn = Math.PI * 2;
 
-const lengths = {
+export const lengths = {
   base: 0.2186,
   upperArm: 0.8989,
   forearm: 0.7149,
@@ -48,29 +48,27 @@ export const poses = (joints: Joints): readonly Matrix[] => {
 const between = (value: number, low: number, high: number): number =>
   Math.min(Math.max(value, low), high);
 
-const nearest = 0.5;
-const farthest = 1.45;
-const highest = lengths.base + Math.sqrt(farthest ** 2 - nearest ** 2);
+export const planeOf = (wrist3: Vector) => {
+  const offset = lengths.wrist1 / Math.hypot(wrist3[0], wrist3[1]);
+  const base = Math.atan2(wrist3[1], wrist3[0]) + Math.PI - Math.asin(between(offset, -1, 1));
+  const forward: Vector = [Math.cos(base), Math.sin(base), 0];
+  const sideways: Vector = [Math.sin(base), -Math.cos(base), 0];
+  return { base, forward, sideways };
+};
 
-export const withinReach = ([x, y, z]: Vector): Vector => {
-  const height = between(z, 0, highest);
-  const along = Math.hypot(x, y);
-  const limit = Math.sqrt(farthest ** 2 - (height - lengths.base) ** 2);
-  const share = between(along, nearest, limit) / along;
-  return [x * share, y * share, height];
+export const wrist2Of = ({ place, direction }: Goal): Vector => {
+  const wrist3 = add(place, direction, -lengths.wrist3);
+  const wristAxis = unit(cross(direction, planeOf(wrist3).sideways));
+  return add(wrist3, wristAxis, -lengths.wrist2);
 };
 
 const negative = (angle: number): number => ((angle % wholeTurn) - wholeTurn) % wholeTurn;
 
 export const solve = ({ place, direction }: Goal): Joints => {
   const wrist3 = add(place, direction, -lengths.wrist3);
-  const offset = lengths.wrist1 / Math.hypot(wrist3[0], wrist3[1]);
-  const base = Math.atan2(wrist3[1], wrist3[0]) + Math.PI - Math.asin(between(offset, -1, 1));
-
-  const forward: Vector = [Math.cos(base), Math.sin(base), 0];
-  const sideways: Vector = [Math.sin(base), -Math.cos(base), 0];
+  const { base, forward, sideways } = planeOf(wrist3);
   const wristAxis = unit(cross(direction, sideways));
-  const wrist2 = add(wrist3, wristAxis, -lengths.wrist2);
+  const wrist2 = wrist2Of({ place, direction });
 
   const { upperArm, forearm } = lengths;
   const [along, above] = [-dot(wrist2, forward), lengths.base - wrist2[2]];

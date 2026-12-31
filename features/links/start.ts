@@ -1,6 +1,10 @@
-import { must } from '../../shared/must.ts';
-import { firstChoice } from './opening.ts';
+import { readAddress } from './address.ts';
 
-for (const value of Object.values(firstChoice())) {
-  must(document, `.switches [value="${value}"]`, HTMLInputElement).checked = true;
+for (const option of document.querySelectorAll<HTMLInputElement>('.switches input')) {
+  option.checked = option.defaultChecked;
+}
+for (const option of document.querySelectorAll<HTMLInputElement>('.switches input')) {
+  if (option.value === readAddress(option.name)) {
+    option.checked = true;
+  }
 }

@@ -7,6 +7,12 @@ export type Mistake = {
 
 export const mistakes: readonly Mistake[] = [
   {
+    file: 'features/links/heading.css',
+    from: 'font-size: 11vw;',
+    to: '',
+    caughtBy: 'the name of the page stays on one line and leaves the top right corner free',
+  },
+  {
     file: 'worker.ts',
     from: 'redirected.has(hostname) ?',
     to: "hostname.startsWith('chris-website') ?",
@@ -47,6 +53,18 @@ export const mistakes: readonly Mistake[] = [
     from: 'words.every(',
     to: 'words.some(',
     caughtBy: 'a visitor narrows the links by word and topic',
+  },
+  {
+    file: 'features/links/arm/motion.ts',
+    from: 'fastest = { tip: 5,',
+    to: 'fastest = { tip: 8,',
+    caughtBy: 'the gripper stays under 5 m/s and clear of singularities, 1440 wide',
+  },
+  {
+    file: 'features/links/arm/singularities.ts',
+    from: 'elbow: 20,',
+    to: 'elbow: 1,',
+    caughtBy: 'a place that is too far, too close or in line with the wrist is moved clear',
   },
   {
     file: 'features/links/arm/routine.ts',
@@ -91,16 +109,52 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the topics never slide past either end',
   },
   {
-    file: 'features/links/opening.ts',
-    from: 'nameOf(one) !== last',
-    to: 'one',
-    caughtBy: 'each load opens differently, until the visitor chooses',
+    file: 'features/links/start.ts',
+    from: 'option.value === readAddress(option.name)',
+    to: 'option.defaultChecked',
+    caughtBy: 'the address keeps the settings that were changed',
   },
   {
     file: 'features/links/bar.css',
     from: 'padding: var(--bar-gap);',
     to: 'padding: 1rem var(--bar-gap) var(--bar-gap);',
     caughtBy: 'every bar curves around its chosen pill with the same gap on each side',
+  },
+  {
+    file: 'features/links/settings.css',
+    from: 'margin-bottom: calc(1.25rem + var(--bar));',
+    to: 'margin-bottom: 0;',
+    caughtBy: 'on a phone, the topics fold into the settings while the page scrolls',
+  },
+  {
+    file: 'features/links/delivery.ts',
+    from: 'next: carrying,',
+    to: 'next: undefined,',
+    caughtBy: 'in the grid, the gripper brings each drawing on the screen to its tile',
+  },
+  {
+    file: 'features/links/arm/routine.ts',
+    from: 'focus ? scene.view.toWorld(focus()) : spot',
+    to: 'spot',
+    caughtBy: 'the arm stays calm while the laser etches the grid',
+  },
+  {
+    file: 'features/links/arm/routine.ts',
+    from: "tool === 'laser' && picked?.isDone()",
+    to: "tool === 'laser'",
+    caughtBy: 'the laser follows the scroll handle, but only when nothing is left to etch',
+  },
+  {
+    file: 'features/links/waiting.ts',
+    from: 'const clearOfBottom = 0.88;',
+    to: 'const clearOfBottom = 2;',
+    caughtBy: 'in the grid, a drawing waits until it is clear of the bottom of the screen',
+  },
+  {
+    file: 'features/links/browser.ts',
+    from: '.inert = isGrid',
+    to: '.inert = false',
+    caughtBy: 'a tile opens its link wherever it is tapped',
   },
   {
     file: 'features/links/handle.ts',
@@ -119,6 +173,12 @@ export const mistakes: readonly Mistake[] = [
     from: '  X-Content-Type-Options: nosniff\n',
     to: '',
     caughtBy: '/ is sent with security headers',
+  },
+  {
+    file: 'features/links/settings.css',
+    from: '.topics.zapping {',
+    to: '.zapping {',
+    caughtBy: 'the topics fly into the settings button as the page scrolls',
   },
   {
     file: 'shared/page.ts',

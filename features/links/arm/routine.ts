@@ -1,14 +1,15 @@
 import type { Etching } from '../etching.ts';
 import type { Spot, View } from './camera.ts';
 import { add, minus, mix, unit, type Vector } from './matrix.ts';
-import { distanceTo, type Goal, type Hand, moveTowards } from './motion.ts';
-import type { Tool } from './tools.ts';
+import { distanceTo, type Goal, type Hand, moveTowards, safely } from './motion.ts';
+import { type Tool, toolLength } from './tools.ts';
 
 export type Scene = {
   readonly view: View;
   readonly tool: Tool;
   readonly picked: Etching | undefined;
   readonly handle: Spot | undefined;
+  readonly hurry: number;
   readonly calm: boolean;
 };
 export type Moment = {
@@ -21,9 +22,12 @@ export type Moment = {
 
 const etchSeconds = 2.4;
 const arrived = 0.035;
+const inRange = 0.6;
+const calmly = 0.55;
 const settled = 0.02;
 const biteDepth = 6;
-const closeToHandle = 0.12;
+const closeToHandle = { gripper: 0.12, laser: 0.4 } as const;
+const besideHandle: Vector = [-0.13, 0.12, -0.05];
 const upward: Vector = [0, 0, 1];
 const towardsVisitor: Vector = [0, -1, 0];
 const grips = { open: 0.12, sheet: 0.72, handle: 0.62 } as const;
@@ -35,12 +39,13 @@ const centerOf = (view: View, etching: Etching): Vector => {
 
 export const edgeOf = (view: View, etching: Etching): Goal => {
   const { x, y } = etching.corner();
-  return {
+  const edge: Goal = {
     tip: view.toWorld({ x: x - biteDepth, y }),
     direction: [-1, 0, 0],
     jaws: towardsVisitor,
     grip: grips.sheet,
   };
+  return safely(edge, toolLength.gripper);
 };
 
 const storage = (view: View): Goal => ({
@@ -69,14 +74,17 @@ export const createRoutine = (view: View, first: Tool) => {
   let carried: Etching | undefined;
   let lastSpot: { readonly etching: Etching; readonly place: Vector } | undefined;
 
-  const approach = (goal: Goal, seconds: number): boolean => {
-    hand = moveTowards(hand, goal, seconds);
-    return distanceTo(hand, goal) < arrived;
+  const approach = (wanted: Goal, seconds: number, within = arrived, pace = 1): boolean => {
+    const goal = safely(wanted, toolLength[tool]);
+    hand = moveTowards(hand, goal, { seconds, pace, toolLength: toolLength[tool] });
+    return distanceTo(hand, goal) < within;
   };
 
   const etch = (scene: Scene, etching: Etching, seconds: number): readonly Spot[] => {
-    const at = lastSpot?.etching === etching ? lastSpot.place : centerOf(scene.view, etching);
-    const ready = approach(aim(scene.view, etching, at), seconds);
+    const { focus } = etching;
+    const spot = lastSpot?.etching === etching ? lastSpot.place : centerOf(scene.view, etching);
+    const goal = aim(scene.view, etching, focus ? scene.view.toWorld(focus()) : spot);
+    const ready = approach(goal, seconds, focus ? inRange : arrived, focus ? calmly : 1);
     if (etching.isDone() || !(ready || lastSpot?.etching === etching)) {
       return [];
     }
@@ -87,21 +95,24 @@ export const createRoutine = (view: View, first: Tool) => {
   };
 
   const place = (scene: Scene, etching: Etching, seconds: number) => {
+    const { hurry } = scene;
     const goal = edgeOf(scene.view, etching);
     if (carried === etching) {
-      if (approach(goal, seconds)) {
+      if (approach(goal, seconds, arrived, hurry)) {
         etching.finish();
         carried = undefined;
       }
     } else if (etching.isDone()) {
-      approach(letGo(goal), seconds);
-    } else if (approach(storage(scene.view), seconds)) {
+      approach(letGo(goal), seconds, arrived, hurry);
+    } else if (approach(storage(scene.view), seconds, arrived, hurry)) {
       carried = etching;
     }
   };
 
   const changeOver = (scene: Scene, seconds: number) => {
     if (approach(storage(scene.view), seconds)) {
+      const longer = toolLength[scene.tool] - toolLength[tool];
+      hand = { ...hand, tip: add(hand.tip, hand.direction, longer) };
       tool = scene.tool;
       carried = undefined;
     }
@@ -109,9 +120,16 @@ export const createRoutine = (view: View, first: Tool) => {
 
   const hold = ({ view: now }: Scene, handle: Spot, seconds: number) => {
     const tip = now.toWorld(handle, -0.01);
-    const near = distanceTo(hand, { ...hand, tip }) < closeToHandle;
+    const near = distanceTo(hand, { ...hand, tip }) < closeToHandle.gripper;
     const grip = near ? grips.handle : grips.open;
     approach({ tip, direction: towardsVisitor, jaws: [1, 0, 0], grip }, seconds);
+  };
+
+  const guide = ({ view: now }: Scene, handle: Spot, seconds: number): readonly Spot[] => {
+    const dot = now.toWorld(handle);
+    const tip = add(dot, besideHandle);
+    const goal = { tip, direction: unit(minus(dot, tip)), jaws: upward, grip: 0 };
+    return approach(goal, seconds, closeToHandle.laser, calmly) ? [handle] : [];
   };
 
   const act = (scene: Scene, seconds: number): readonly Spot[] => {
@@ -120,6 +138,8 @@ export const createRoutine = (view: View, first: Tool) => {
       changeOver(scene, seconds);
     } else if (handle && tool === 'gripper' && !carried) {
       hold(scene, handle, seconds);
+    } else if (handle && tool === 'laser' && picked?.isDone()) {
+      return guide(scene, handle, seconds);
     } else if (picked && tool === 'laser') {
       return etch(scene, picked, seconds);
     } else if (picked) {

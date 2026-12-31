@@ -2,12 +2,6 @@
   display: contents;
 }
 
-.top h1 {
-  font-size: var(--headline);
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
 main:has(.picks) {
   box-sizing: border-box;
   max-width: 90rem;

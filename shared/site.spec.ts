@@ -67,7 +67,7 @@ for (const path of [...pages, missingPage]) {
   test(`${path} is accessible in light and dark mode`, async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
-      await page.goto(path);
+      await page.goto(`${path}?view=${colorScheme}`);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations, colorScheme).toEqual([]);
     }
