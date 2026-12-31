@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { choose, drawingIn, list, turnOffGraphics } from './links-page.ts';
 
@@ -10,6 +10,13 @@ const placesOf = (items: Locator) =>
       return { left: Math.round(left), width: Math.round(width) };
     }),
   );
+
+const framesGoBy = (page: Page, frames: number) =>
+  page.evaluate(async (count) => {
+    for (let frame = 0; frame < count; frame += 1) {
+      await new Promise(requestAnimationFrame);
+    }
+  }, frames);
 
 test('the grid shows every link with its drawing and text, two across on a phone', async ({
   page,
@@ -77,6 +84,7 @@ test('in the grid, a drawing waits until it is clear of the bottom of the screen
     scrollTo(0, scrollY + drawing.getBoundingClientRect().top - innerHeight + 60);
   });
   await expect(above).toHaveCount(1);
+  await framesGoBy(page, 30);
   await expect(low).toHaveCount(0);
   await page.evaluate(() => scrollBy(0, 200));
   await expect(low).toHaveCount(1);
