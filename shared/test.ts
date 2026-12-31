@@ -6,6 +6,9 @@ export const test = base.extend<{ problems: string[] }>({
   problems: [
     async ({ page }, use) => {
       const problems: string[] = [];
+      await page.addInitScript(() => {
+        Math.random = () => 0;
+      });
       page.on('pageerror', (error) => problems.push(String(error)));
       page.on('console', (message) => {
         if (message.text().includes('Content Security Policy')) {

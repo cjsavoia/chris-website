@@ -5,6 +5,7 @@ export type Page = {
   readonly title: string;
   readonly description: string;
   readonly main: Html;
+  readonly startScripts?: readonly string[];
   readonly scripts?: readonly string[];
   readonly unlisted?: true;
 };
@@ -53,7 +54,10 @@ export const renderPage = (path: string, page: Page): string =>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/site.css">${(page.scripts ?? []).map(
+    <link rel="stylesheet" href="/site.css">${(page.startScripts ?? []).map(
+      (name) => html`
+    <script type="module" blocking="render" src="/scripts/${name}-start.js"></script>`,
+    )}${(page.scripts ?? []).map(
       (name) => html`
     <script type="module" src="/scripts/${name}.js"></script>`,
     )}

@@ -1,22 +1,20 @@
-import type { Style } from './arm/renderer.ts';
-import type { Tool } from './arm/tools.ts';
-
-type Choice = { readonly tool: Tool; readonly style: Style };
+import { type Choice, keepForThisVisit } from './opening.ts';
 
 export const enableSwitches = (holder: HTMLElement, choose: (choice: Choice) => void) => {
   const opener = holder.querySelector('button');
   const isChosen = (option: string) => Boolean(holder.querySelector(`[value="${option}"]:checked`));
-  const read = () =>
-    choose({
-      tool: isChosen('laser') ? 'laser' : 'gripper',
-      style: isChosen('drawing') ? 'drawing' : 'scan',
-    });
+  const read = (): Choice => ({
+    tool: isChosen('laser') ? 'laser' : 'gripper',
+    style: isChosen('drawing') ? 'drawing' : 'scan',
+  });
   const isOpen = () => opener?.getAttribute('aria-expanded') === 'true';
   const open = (wanted: boolean) => opener?.setAttribute('aria-expanded', String(wanted));
 
   opener?.addEventListener('click', () => open(!isOpen()));
   holder.addEventListener('change', () => {
-    read();
+    const choice = read();
+    keepForThisVisit(choice);
+    choose(choice);
     open(false);
   });
   document.addEventListener('pointerdown', ({ target }) => {
@@ -30,6 +28,6 @@ export const enableSwitches = (holder: HTMLElement, choose: (choice: Choice) => 
       opener?.focus();
     }
   });
-  read();
+  choose(read());
   holder.hidden = false;
 };

@@ -1,34 +1,25 @@
 import { expect, test } from '../../shared/test.ts';
 import { choose } from './links-page.ts';
 
-test('Scan comes first and follows the device, and Drawing stays dark on white', async ({
-  page,
-}) => {
+test('Scan is dark and Drawing is light, whatever the device prefers', async ({ page }) => {
   const colors = () =>
     page.evaluate(() => {
-      const link = document.querySelector('.picks a') ?? document.body;
       const { colorScheme } = getComputedStyle(document.documentElement);
-      return [
-        colorScheme,
-        getComputedStyle(document.body).backgroundColor,
-        getComputedStyle(link).color,
-      ];
+      const { backgroundColor } = getComputedStyle(document.body);
+      const link = document.querySelector('.picks a') ?? document.body;
+      return [colorScheme.includes('only'), backgroundColor, getComputedStyle(link).color];
     });
-  const black = ['light dark', 'rgb(5, 5, 5)', 'rgb(242, 242, 240)'];
-  const white = ['rgb(244, 244, 242)', 'rgb(17, 17, 17)'];
-  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await expect(page.getByRole('radio', { name: 'Scan' })).toBeChecked();
-  await expect.poll(colors).toEqual(black);
-  await choose(page, 'Drawing');
-  await expect.poll(colors).toEqual([expect.stringContaining('only'), ...white]);
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(colors).toEqual([expect.stringContaining('only'), ...white]);
-  await choose(page, 'Scan');
-  await expect.poll(colors).toEqual(black);
-  await page.emulateMedia({ colorScheme: 'light' });
-  await expect.poll(colors).toEqual(['light dark', ...white]);
+  for (const [view, ...shades] of [
+    ['Scan, dark', 'rgb(5, 5, 5)', 'rgb(242, 242, 240)'],
+    ['Drawing, light', 'rgb(244, 244, 242)', 'rgb(17, 17, 17)'],
+  ] as const) {
+    await choose(page, view);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect.poll(colors, `${view} on a ${colorScheme} device`).toEqual([true, ...shades]);
+    }
+  }
 });
 
 test('on a phone, one button opens the tool and view, and a pick closes them', async ({ page }) => {

@@ -1,8 +1,5 @@
 .top {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1.5rem;
-  align-items: baseline;
+  display: contents;
 }
 
 .top h1 {
@@ -15,60 +12,12 @@
   margin: 0;
 }
 
-.top button,
-.top input {
-  padding: 0.5rem 0;
-  border: 0;
-  border-radius: 0;
-  color: var(--quiet);
-  background: none;
-  font: inherit;
-  letter-spacing: -0.01em;
-}
-
-.top button {
-  margin-right: 1rem;
-  cursor: pointer;
-}
-
-.top button:is(:hover, [aria-pressed="true"]),
-.top input {
-  color: var(--ink);
-}
-
-.find:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 0 2rem;
-}
-
-.find input {
-  width: 14rem;
-  border-bottom: 1px solid var(--quiet);
-  outline: none;
-}
-
-.find input:focus {
-  border-color: var(--ink);
-}
-
-.find input::placeholder {
-  color: var(--quiet);
-  opacity: 1;
+.picks a {
+  scroll-margin-top: 8rem;
 }
 
 @media (width < 60rem) {
-  .top {
-    gap: 1rem;
-  }
-
   .top h1 {
     font-size: 2.75rem;
-  }
-
-  .find input {
-    width: 100%;
-    font-size: 1rem;
   }
 }

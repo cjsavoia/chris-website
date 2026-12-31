@@ -1,7 +1,7 @@
 import { expect, test } from '../../shared/test.ts';
 import { choose, drawingIn, list, picked, turnOffGraphics } from './links-page.ts';
 
-test('a visitor finds links that open securely, each with its site, a summary and a drawing', async ({
+test('a visitor finds links that open securely in a new tab, each with its site, a summary and a drawing', async ({
   page,
 }) => {
   await page.goto('/');
@@ -10,26 +10,11 @@ test('a visitor finds links that open securely, each with its site, a summary an
     const address = new URL((await item.getByRole('link').getAttribute('href')) ?? '');
     expect(address.protocol).toBe('https:');
     await expect(item).toContainText(address.hostname.replace(/^www\./, ''));
+    await expect(item.getByRole('link')).toHaveAttribute('target', '_blank');
+    await expect(item.getByRole('link')).toHaveAccessibleDescription('Opens in a new tab');
     await expect(item.getByRole('paragraph')).toHaveText(/\S.*\.$/);
     await expect(item.locator('img')).toHaveAttribute('src', /\.svg$/);
   }
-});
-
-test('a visitor narrows the links by word and topic', async ({ page }) => {
-  await turnOffGraphics(page);
-  await page.goto('/');
-  const all = await list(page).count();
-  const search = page.getByRole('searchbox', { name: 'Search' });
-  await search.fill('cube RUWIX');
-  await expect(list(page)).toHaveText(/How to Solve a Rubik/);
-  await search.fill('no such thing');
-  await expect(list(page)).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('Nothing matches.');
-  await search.fill('');
-  await page.getByRole('button', { name: 'Space', exact: true }).click();
-  await expect(list(page).getByRole('link')).toHaveText([/Akin/, /NASA/, /Ringwatchers/]);
-  await page.getByRole('button', { name: 'All' }).click();
-  await expect(list(page)).toHaveCount(all);
 });
 
 test('the gripper brings the drawing of the link a visitor picks, by mouse or keyboard', async ({

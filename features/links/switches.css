@@ -62,6 +62,16 @@
   cursor: pointer;
 }
 
+.switches svg {
+  display: block;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 @media (width < 60rem) {
   .switches:not([hidden]) {
     right: 1.25rem;
@@ -85,14 +95,6 @@
     color: var(--ink);
     background: var(--page);
     cursor: pointer;
-  }
-
-  .switches > button svg {
-    width: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.25;
-    stroke-linecap: round;
   }
 
   .switches > div {

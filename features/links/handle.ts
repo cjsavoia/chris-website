@@ -4,7 +4,7 @@ const margin = 12;
 
 export const enableHandle = (handle: HTMLElement): (() => Spot) => {
   const page = document.documentElement;
-  const track = () => innerHeight - handle.offsetHeight - margin * 2;
+  const track = () => innerHeight - handle.offsetTop - handle.offsetHeight - margin * 2;
   const hiddenHeight = () => Math.max(page.scrollHeight - innerHeight, 1);
 
   const follow = () => {

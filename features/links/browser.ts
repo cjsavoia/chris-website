@@ -4,12 +4,10 @@ import type { Tool } from './arm/tools.ts';
 import { type Etching, loadEtching } from './etching.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
+import { calm, mouse, small } from './media.ts';
 import { enableSwitches } from './switches.ts';
+import { sendTypingTo } from './typing.ts';
 
-const small = matchMedia('(width < 60rem)');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const mouse = matchMedia('(hover: hover)');
-const dark = matchMedia('(prefers-color-scheme: dark)');
 const readingLine = 0.5;
 const scrollPause = 260;
 
@@ -85,12 +83,18 @@ const loadEtchings = () =>
   );
 
 if (list && search) {
-  enableFinding(search, list, pickNearest);
+  const input = enableFinding(search, list, pickNearest);
+  if (input) {
+    sendTypingTo(input);
+  }
 }
 if (stage && picture && beam && switches && handle) {
   stage.hidden = false;
   arm = await createArm({ picture, beam, wish });
   stage.hidden = !arm;
+  if (!arm) {
+    switches.remove();
+  }
   if (arm) {
     await loadEtchings();
     handleSpot = enableHandle(handle);
@@ -104,7 +108,6 @@ if (stage && picture && beam && switches && handle) {
     });
     pickNearest();
     const { fit, wake } = arm;
-    dark.addEventListener('change', wake);
     document.addEventListener('visibilitychange', wake);
     new ResizeObserver(fit).observe(picture);
     addEventListener(
