@@ -1,4 +1,4 @@
-import { drawingWidth, type Etching } from '../etching.ts';
+import { drawingSize, type Etching } from '../etching.ts';
 import { load } from '../load.ts';
 import { showBeam } from './beam.ts';
 import { look, type Spot, type View } from './camera.ts';
@@ -30,6 +30,8 @@ const faintest = { small: 0.2, large: 0.45 } as const;
 const toolDetail = 5;
 const sweepSpeed = 1.1;
 const sweepEnd = 3;
+const slowestFrame = 0.1;
+const longEnoughToFinish = 9;
 
 const loadParts = async (density: number): Promise<Parts | undefined> => {
   const loadModel = async (name: keyof typeof models, detail: number) => {
@@ -90,7 +92,7 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
     const inPlace = basis([size, 0, 0], [0, size, 0], [0, 0, size], center);
     const holding = reach(edgeOf(view, etching), toolLength.gripper).at(-1) ?? spin(0);
     return {
-      weight: width / drawingWidth,
+      weight: width / drawingSize.width,
       edges,
       pose: multiply(multiply(flange, inverse(holding)), inPlace),
     };
@@ -98,7 +100,7 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
 
   const frame = (now: number): void => {
     const { calm, style, ...wanted } = wish();
-    const seconds = calm ? 9 : Math.min((now - last) / 1000, 0.1);
+    const seconds = calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
     last = now;
     sweep += seconds * sweepSpeed;
     const { hand, tool, carried, etched, resting } = routine({ view, calm, ...wanted }, seconds);

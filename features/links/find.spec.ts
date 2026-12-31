@@ -11,6 +11,7 @@ test('a visitor narrows the links by word and topic', async ({ page }) => {
   const search = page.getByRole('searchbox', { name: 'Search' });
   await search.fill('cube RUWIX');
   await expect(list(page)).toHaveText(/How to Solve a Rubik/);
+  await expect(page.getByRole('status')).toHaveText('1 link');
   await search.fill('no such thing');
   await expect(list(page)).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Nothing matches.');
@@ -83,10 +84,11 @@ test('on a phone, the topics are one pinned line that slides sideways', async ({
   await expect(before).toBeHidden();
   await expect(last).not.toBeInViewport();
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
-  while (await after.isVisible()) {
-    await after.click({ timeout: 1000 }).catch(() => undefined);
-  }
-  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await expect(async () => {
+    await after.click({ timeout: 500 });
+    await expect(last).toBeInViewport({ ratio: 0.99, timeout: 500 });
+  }).toPass();
+  await expect(after).toBeHidden();
   await expect(before).toBeVisible();
   await last.click();
   await expect(list(page).getByRole('link').first()).toBeInViewport({ ratio: 1 });

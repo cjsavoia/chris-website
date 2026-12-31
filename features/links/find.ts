@@ -1,110 +1,105 @@
+import { must } from '../../shared/must.ts';
 import { mouse } from './media.ts';
 import { enableSideways } from './sideways.ts';
 
 const everything = 'All';
 
-export const enableFinding = (search: HTMLElement, list: HTMLElement, changed: () => void) => {
+const topicOf = ({ dataset }: HTMLElement): string => dataset.topic ?? everything;
+
+const isMatch = (item: HTMLElement, words: readonly string[], topic: string): boolean => {
+  const content = item.textContent.toLowerCase();
+  const inTopic = topic === everything || topicOf(item) === topic;
+  return inTopic && words.every((word) => content.includes(word));
+};
+
+const describe = (count: number): string =>
+  count === 0 ? 'Nothing matches.' : `${count} ${count === 1 ? 'link' : 'links'}`;
+
+const scrollBackTo = (list: HTMLElement, pinned: HTMLElement) => {
+  const covered = pinned.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+  if (covered > 0) {
+    scrollBy({ top: -covered, behavior: 'instant' });
+  }
+};
+
+export const enableFinding = (
+  search: HTMLElement,
+  list: HTMLElement,
+  changed: () => void,
+): HTMLInputElement => {
   const items = [...list.querySelectorAll('li')];
-  const input = search.querySelector('input');
-  const clearer = search.querySelector<HTMLButtonElement>('.words button');
-  const topics = [...search.querySelectorAll<HTMLButtonElement>('button[data-topic]')];
-  const found = document.querySelector<HTMLElement>('.found');
-  const row = search.querySelector<HTMLElement>('.topics');
-  const bringIntoView = row && enableSideways(row);
+  const input = must(search, 'input', HTMLInputElement);
+  const clearer = must(search, '.words button', HTMLButtonElement);
+  const found = must(document, '.found', HTMLElement);
+  const topics = [...search.querySelectorAll<HTMLElement>('[data-topic]')];
+  const bringIntoView = enableSideways(must(search, '.topics', HTMLElement));
   let topic = everything;
 
-  const showFirst = () => {
-    const pinned = search.getBoundingClientRect().bottom;
-    const above = pinned - list.getBoundingClientRect().top;
-    if (above > 0) {
-      scrollBy({ top: -above, behavior: 'instant' });
-    }
-  };
-
   const update = () => {
-    const words = (input?.value ?? '').toLowerCase().split(/\s+/);
+    const words = input.value.toLowerCase().split(/\s+/);
     for (const item of items) {
-      const content = `${item.textContent} ${item.dataset.topic}`.toLowerCase();
-      const inTopic = topic === everything || item.dataset.topic === topic;
-      item.hidden = !(inTopic && words.every((word) => content.includes(word)));
-    }
-    if (clearer) {
-      clearer.hidden = !input?.value;
+      item.hidden = !isMatch(item, words, topic);
     }
     const count = items.filter((item) => !item.hidden).length;
-    if (found) {
-      found.toggleAttribute('data-none', count === 0);
-      found.textContent = count === 0 ? 'Nothing matches.' : `${count} links`;
-    }
-    showFirst();
+    clearer.hidden = !input.value;
+    found.toggleAttribute('data-none', count === 0);
+    found.textContent = describe(count);
+    scrollBackTo(list, search);
     changed();
   };
 
   const clear = () => {
-    if (input) {
-      input.value = '';
-    }
+    input.value = '';
     update();
   };
 
-  const hint = () => {
-    if (input) {
-      const all = mouse.matches ? 'Type to search' : 'Search';
-      input.placeholder = topic === everything ? all : `Search ${topic}`;
-    }
+  const showHint = () => {
+    const everywhere = mouse.matches ? 'Type to search' : 'Search';
+    input.placeholder = topic === everything ? everywhere : `Search ${topic}`;
   };
 
-  input?.addEventListener('input', update);
-  clearer?.addEventListener('click', () => {
-    clear();
-    input?.focus();
-  });
-  input?.addEventListener('keydown', (event) => {
-    if (event.isComposing) {
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      if (input.value) {
-        clear();
-      } else {
-        input.blur();
-      }
-    } else if (event.key === 'Enter') {
-      items
-        .find((item) => !item.hidden)
-        ?.querySelector('a')
-        ?.focus();
-    }
-  });
   const choose = (chosen: string) => {
     topic = chosen;
     for (const button of topics) {
-      const isChosen = button.dataset.topic === chosen;
+      const isChosen = topicOf(button) === chosen;
       button.setAttribute('aria-pressed', String(isChosen));
       if (isChosen) {
-        bringIntoView?.(button);
+        bringIntoView(button);
       }
     }
-    hint();
+    showHint();
     update();
   };
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', ({ key, isComposing }) => {
+    if (isComposing) {
+      return;
+    }
+    if (key === 'Enter') {
+      list.querySelector<HTMLElement>('li:not([hidden]) a')?.focus();
+    } else if (key === 'Escape' && input.value) {
+      clear();
+    } else if (key === 'Escape') {
+      input.blur();
+    }
+  });
+  clearer.addEventListener('click', () => {
+    clear();
+    input.focus();
+  });
   for (const button of topics) {
-    button.addEventListener('click', () => choose(button.dataset.topic ?? everything));
+    button.addEventListener('click', () => choose(topicOf(button)));
   }
   for (const item of items) {
-    const label = item.querySelector<HTMLButtonElement>('.topic');
-    if (label) {
-      label.disabled = false;
-      label.addEventListener('click', () => {
-        if (input) {
-          input.value = '';
-        }
-        choose(item.dataset.topic ?? everything);
-      });
-    }
+    const label = must(item, '.topic', HTMLButtonElement);
+    label.disabled = false;
+    label.addEventListener('click', () => {
+      input.value = '';
+      choose(topicOf(item));
+    });
   }
-  hint();
+  showHint();
   search.hidden = false;
   return input;
 };

@@ -1,13 +1,11 @@
+import { must } from '../../shared/must.ts';
 import { calm } from './media.ts';
 
 const almost = 2;
 const step = 0.7;
 
 export const enableSideways = (row: HTMLElement): ((item: HTMLElement) => void) => {
-  const line = row.querySelector<HTMLElement>('p');
-  if (!line) {
-    return () => undefined;
-  }
+  const line = must(row, 'p', HTMLElement);
   const slide = (left: number) =>
     line.scrollBy({ left, behavior: calm.matches ? 'instant' : 'smooth' });
 
@@ -16,14 +14,12 @@ export const enableSideways = (row: HTMLElement): ((item: HTMLElement) => void) 
     row.toggleAttribute('data-before', line.scrollLeft > almost);
     row.toggleAttribute('data-after', rest > almost);
   };
-  for (const [name, direction] of [
-    ['before', -1],
-    ['after', 1],
-  ] as const) {
-    row
-      .querySelector(`.${name}`)
-      ?.addEventListener('click', () => slide(direction * step * line.clientWidth));
-  }
+  const enableArrow = (selector: string, direction: 1 | -1) =>
+    must(row, selector, HTMLButtonElement).addEventListener('click', () =>
+      slide(direction * step * line.clientWidth),
+    );
+  enableArrow('.before', -1);
+  enableArrow('.after', 1);
   line.addEventListener('scroll', showArrows, { passive: true });
   new ResizeObserver(showArrows).observe(line);
   document.fonts.addEventListener('loadingdone', showArrows);

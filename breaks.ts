@@ -37,7 +37,7 @@ const makeMistake = (folder: string, { file, from, to }: Mistake): void => {
   const path = join(folder, file);
   const content = readFileSync(path, 'utf8');
   if (!content.includes(from)) {
-    throw new Error(`${file} no longer contains ${from}. Update this mistake in breaks.ts.`);
+    throw new Error(`${file} no longer contains ${from}. Update this mistake in mistakes.ts.`);
   }
   writeFileSync(path, content.replace(from, to));
 };

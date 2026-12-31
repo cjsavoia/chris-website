@@ -22,7 +22,7 @@ const listing = (address: string, { title, description }: Page): Html => html`
     <meta property="og:image" content="${home}/share-robot.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="A Universal Robots arm, scanned as points, reaching for a list of links.">
+    <meta property="og:image:alt" content="A Universal Robots arm with a laser, etching a drawing of a car engine beside a list of links.">
     <meta name="twitter:card" content="summary_large_image">`;
 
 const owner: Html = {

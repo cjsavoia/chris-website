@@ -68,8 +68,8 @@ if you forget. To move to a hosted Postgres, change the driver in `shared/databa
 ### Add a link
 
 Add a row to `features/links/content.sql`: its title, its topic, the name of its drawing, a one-sentence
-summary and its address. The page keeps the order of the rows, so put it near its neighbors. Postgres refuses an address that isn't `https`
-or that carries a tracking code, and a summary that runs long.
+summary and its address. The page keeps the order of the rows, so put it near its neighbors. Postgres
+refuses an address that isn't `https` or that carries a tracking code, and a summary that runs long.
 
 The drawing is `features/links/images/<name>.svg`: one path of straight lines, 400 by 300, with a title that
 says what it shows. The laser etches the lines in the order they come.
@@ -87,6 +87,9 @@ The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser
 | `tools.ts`      | Mounts the gripper or the laser, and closes the jaws                    |
 | `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
 
+Each load opens with a different tool and view, until the visitor picks one. `start.ts` asks the
+browser to wait for it before painting, so the page doesn't change color as it loads.
+
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 
 The models in `public/models/` come from
@@ -98,5 +101,5 @@ repository's license, and the legal page shows their copyright lines. The laser 
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved. The arm is Universal Robots' and the gripper Robotiq's, as described above, and the font has
-[its own license](public/fonts/LICENSE.txt).
+© 2026 Chris Savoia, all rights reserved. The arm is Universal Robots' and the gripper Robotiq's, as
+described above, and the font has [its own license](public/fonts/LICENSE.txt).

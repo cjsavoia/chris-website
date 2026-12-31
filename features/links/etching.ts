@@ -1,3 +1,4 @@
+import { must } from '../../shared/must.ts';
 import type { Spot } from './arm/camera.ts';
 import type { Vector } from './arm/matrix.ts';
 import { load } from './load.ts';
@@ -13,9 +14,8 @@ export type Etching = {
   readonly clear: () => void;
 };
 
-export const drawingWidth = 400;
-const width = drawingWidth;
-const height = 300;
+export const drawingSize = { width: 400, height: 300 } as const;
+const { width, height } = drawingSize;
 const vectorGraphics = 'http://www.w3.org/2000/svg';
 
 const linesIn = (shape: string): readonly Line[] =>
@@ -44,9 +44,8 @@ const strokesOf = (lines: readonly Line[]) => {
   return { strokes, length };
 };
 
-export const loadEtching = async (holder: Element): Promise<Etching | undefined> => {
-  const picture = holder.querySelector('img');
-  const file = picture && (await load(picture.src));
+export const loadEtching = async (holder: HTMLElement): Promise<Etching | undefined> => {
+  const file = await load(must(holder, 'img', HTMLImageElement).src);
   const shape = file && /(?<=\sd=")[^"]+/.exec(new TextDecoder().decode(file))?.[0];
   if (!shape) {
     return;

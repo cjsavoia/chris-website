@@ -1,5 +1,5 @@
 import type { View } from './camera.ts';
-import type { Matrix } from './matrix.ts';
+import type { Matrix, Vector } from './matrix.ts';
 import type { Part } from './mesh.ts';
 import {
   lineFragment,
@@ -11,7 +11,6 @@ import {
 } from './shaders.ts';
 
 export type Style = 'drawing' | 'scan';
-type Triple = readonly [number, number, number];
 export type Shape = { readonly part: Part; readonly pose: Matrix };
 export type Wire = { readonly weight: number; readonly edges: Float32Array; readonly pose: Matrix };
 type Picture = {
@@ -19,9 +18,9 @@ type Picture = {
   readonly shapes: readonly Shape[];
   readonly wire: Wire | undefined;
   readonly style: Style;
-  readonly ink: Triple;
+  readonly ink: Vector;
   readonly sweep: number;
-  readonly tip: Triple;
+  readonly tip: Vector;
   readonly faintest: number;
 };
 type Program = {

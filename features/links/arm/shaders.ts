@@ -1,3 +1,10 @@
+const nearness = `uniform vec3 tip;
+uniform float faintest;
+float nearness(vec3 world) {
+  return mix(1.0, faintest, smoothstep(0.3, 1.0, distance(world, tip)));
+}
+`;
+
 export const solidVertex = `#version 300 es
 layout(location = 0) in vec3 place;
 uniform mat4 pose;
@@ -23,12 +30,7 @@ uniform vec3 eye;
 uniform float size;
 uniform float sweep;
 uniform vec3 ink;
-uniform vec3 tip;
-uniform float faintest;
-out float strength;
-float nearness(vec3 world) {
-  return mix(1.0, faintest, smoothstep(0.3, 1.0, distance(world, tip)));
-}
+${nearness}out float strength;
 void main() {
   vec4 world = pose * vec4(place, 1.0);
   vec3 normal = mat3(pose) * facing;
@@ -63,12 +65,7 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform vec2 screen;
 uniform float size;
-uniform vec3 tip;
-uniform float faintest;
-out float strength;
-float nearness(vec3 world) {
-  return mix(1.0, faintest, smoothstep(0.3, 1.0, distance(world, tip)));
-}
+${nearness}out float strength;
 void main() {
   vec4 start = pose * vec4(from, 1.0);
   vec4 end = pose * vec4(to, 1.0);
