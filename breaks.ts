@@ -56,9 +56,27 @@ const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/links/browser.ts',
-    from: "link.addEventListener('pointerenter'",
-    to: "link.addEventListener('click'",
-    caughtBy: 'the arm moves to the link a visitor picks',
+    from: "item.addEventListener('pointerenter'",
+    to: "item.addEventListener('click'",
+    caughtBy: 'the gripper brings the drawing of the link a visitor picks',
+  },
+  {
+    file: 'features/links/find.ts',
+    from: 'words.every(',
+    to: 'words.some(',
+    caughtBy: 'a visitor narrows the links by word and topic',
+  },
+  {
+    file: 'features/links/arm/routine.ts',
+    from: 'seconds / etchSeconds',
+    to: '1',
+    caughtBy: 'the laser etches the drawing again',
+  },
+  {
+    file: 'features/links/handle.ts',
+    from: 'movementY / track()',
+    to: 'movementY / innerWidth / track()',
+    caughtBy: 'the handle that the gripper pulls scrolls the page',
   },
   {
     file: 'features/links/arm/kinematics.ts',

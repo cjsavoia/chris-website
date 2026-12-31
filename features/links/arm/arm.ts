@@ -1,30 +1,47 @@
-import { annotate, point } from './annotate.ts';
-import { look, outward, type Spot, type View } from './camera.ts';
-import { type Joints, poses, solve, withinReach } from './kinematics.ts';
-import type { Vector } from './matrix.ts';
-import { readParts } from './mesh.ts';
-import { createRenderer, type Style } from './renderer.ts';
+import { drawingWidth, type Etching } from '../etching.ts';
+import { drawBeam } from './beam.ts';
+import { look, type Spot, type View } from './camera.ts';
+import { basis, inverse, type Matrix, multiply, spin, type Vector } from './matrix.ts';
+import { readParts, wireOf } from './mesh.ts';
+import { reach, tipOf } from './motion.ts';
+import { createRenderer, type Style, type Wire } from './renderer.ts';
+import { createRoutine, edgeOf } from './routine.ts';
+import { mount, type Parts, type Tool, toolLength } from './tools.ts';
 
-type Layout = { readonly small: boolean; readonly calm: boolean; readonly textEnd: number };
-export type Arm = {
-  readonly follow: () => void;
-  readonly fit: () => void;
-  readonly show: (style: Style) => void;
+export type Wish = {
+  readonly tool: Tool;
+  readonly style: Style;
+  readonly picked: Etching | undefined;
+  readonly handle: Spot | undefined;
+  readonly calm: boolean;
+  readonly small: boolean;
 };
+export type Arm = { readonly wake: () => void; readonly fit: () => void };
 type Place = {
-  readonly stage: HTMLElement;
   readonly picture: HTMLCanvasElement;
-  readonly notes: HTMLCanvasElement;
-  readonly target: () => Spot;
-  readonly layout: () => Layout;
+  readonly beam: HTMLCanvasElement;
+  readonly wish: () => Wish;
 };
 
-const pointsPerSquareMeter = { small: 150_000, large: 360_000 } as const;
+const models = { arm: 'ur10g-1750', gripper: 'robotiq-2f-85', laser: 'laser' } as const;
+const pointsPerSquareMeter = { small: 200_000, large: 420_000 } as const;
+const faintest = { small: 0.2, large: 0.45 } as const;
+const toolDetail = 5;
 const sweepSpeed = 1.1;
 const sweepEnd = 3;
-const followSpeed = 5.5;
-const settled = 0.05;
-const down: Vector = [0, 0, -1];
+
+const loadParts = async (density: number): Promise<Parts> => {
+  const load = async (name: keyof typeof models, detail: number) => {
+    const file = await fetch(`/models/${models[name]}.bin`);
+    return readParts(await file.arrayBuffer(), density * detail);
+  };
+  const [arm, gripper, laser] = await Promise.all([
+    load('arm', 1),
+    load('gripper', toolDetail),
+    load('laser', toolDetail),
+  ]);
+  return { arm, gripper, laser };
+};
 
 const inkOf = (element: Element): Vector => {
   const [red = 0, green = 0, blue = 0] =
@@ -34,65 +51,80 @@ const inkOf = (element: Element): Vector => {
   return [red / 255, green / 255, blue / 255];
 };
 
-export const createArm = (
-  file: ArrayBuffer,
-  { stage, picture, notes, target, layout }: Place,
-): Arm | undefined => {
-  const density = layout().small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large;
-  const parts = readParts(file, density);
-  let render = createRenderer(picture, parts);
+const frameView = (canvas: HTMLCanvasElement, small: boolean): View => {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  return look({
+    width,
+    height,
+    sharpness: Math.min(devicePixelRatio, 3),
+    pixelsPerMeter: height * (small ? 0.8 : 0.88),
+    foot: { x: width * (small ? 0.96 : 0.86), y: height * 1.14 },
+  });
+};
+
+export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | undefined> => {
+  const { small } = wish();
+  const parts = await loadParts(small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large);
+  const everyPart = [...parts.arm, ...parts.gripper, ...parts.laser];
+  let render = createRenderer(picture, everyPart);
   if (!render) {
     return;
   }
-
-  const frameView = (): View => {
-    const { small, textEnd } = layout();
-    const { clientWidth: width, clientHeight: height } = stage;
-    const pixelsPerMeter = small ? Math.min(width * 0.6, height * 0.6) : height * 0.55;
-    const foot = small
-      ? { x: width * 0.82, y: height * 0.98 }
-      : { x: Math.min(width * 0.8, textEnd + pixelsPerMeter * 1.2), y: height * 0.95 };
-    const sharpness = Math.min(devicePixelRatio, 3);
-    return look({ width, height, sharpness, foot, pixelsPerMeter });
-  };
-
-  let view = frameView();
-  let style: Style = 'scan';
-  let spot: Spot = { x: target().x + 90, y: target().y - 160 };
+  let view = frameView(picture, small);
+  const routine = createRoutine(view, wish().tool);
+  const wires = new Map<Etching, Float32Array>();
   let sweep = 0;
   let awake = false;
   let last = 0;
 
-  const draw = (small: boolean) => {
-    const angles: Joints = solve({
-      place: withinReach(view.toWorld(spot)),
-      direction: small ? down : outward,
-    });
-    const chain = poses(angles);
-    render?.({ view, poses: chain, style, ink: inkOf(stage), sweep });
-    notes.getContext('2d')?.reset();
-    point(notes, view, chain, spot);
-    if (style === 'drawing') {
-      annotate(notes, view, chain, angles, !small);
-    }
+  const carry = (etching: Etching, flange: Matrix): Wire => {
+    const edges = wires.get(etching) ?? wireOf(etching.lines);
+    wires.set(etching, edges);
+    const { left, top, width, height } = etching.box();
+    const center = view.toWorld({ x: left + width / 2, y: top + height / 2 });
+    const size = width / view.pixelsPerMeter;
+    const inPlace = basis([size, 0, 0], [0, size, 0], [0, 0, size], center);
+    const holding = reach(edgeOf(view, etching), toolLength.gripper).at(-1) ?? spin(0);
+    return {
+      weight: width / drawingWidth,
+      edges,
+      pose: multiply(multiply(flange, inverse(holding)), inPlace),
+    };
   };
 
   const frame = (now: number): void => {
-    const { calm, small } = layout();
+    const { calm, style, ...wanted } = wish();
     const seconds = calm ? 9 : Math.min((now - last) / 1000, 0.1);
     last = now;
-    const to = target();
-    const share = 1 - Math.exp(-seconds * followSpeed);
-    spot = { x: spot.x + (to.x - spot.x) * share, y: spot.y + (to.y - spot.y) * share };
     sweep += seconds * sweepSpeed;
-    draw(small);
-    awake = Math.hypot(to.x - spot.x, to.y - spot.y) > settled || sweep < sweepEnd;
+    const { hand, tool, carried, etched, resting } = routine({ view, calm, ...wanted }, seconds);
+    const chain = reach(hand, toolLength[tool]);
+    const flange = chain.at(-1) ?? spin(0);
+    const tip = tipOf(chain, toolLength[tool]);
+    render?.({
+      view,
+      shapes: [
+        ...parts.arm.flatMap((part, index) => {
+          const pose = chain[index];
+          return pose ? [{ part, pose }] : [];
+        }),
+        ...mount(tool, parts[tool], flange, hand.grip),
+      ],
+      wire: carried && carry(carried, flange),
+      style,
+      ink: inkOf(picture),
+      sweep,
+      tip,
+      faintest: wanted.small ? faintest.small : faintest.large,
+    });
+    drawBeam(beam, view, tip, etched);
+    awake = !resting || sweep < sweepEnd;
     if (awake) {
       requestAnimationFrame(frame);
     }
   };
 
-  const follow = () => {
+  const wake = () => {
     if (!awake) {
       awake = true;
       last = performance.now();
@@ -101,23 +133,18 @@ export const createArm = (
   };
 
   const fit = () => {
-    view = frameView();
-    for (const canvas of [picture, notes]) {
-      canvas.width = stage.clientWidth * view.sharpness;
-      canvas.height = stage.clientHeight * view.sharpness;
+    view = frameView(picture, wish().small);
+    for (const canvas of [picture, beam]) {
+      canvas.width = canvas.clientWidth * view.sharpness;
+      canvas.height = canvas.clientHeight * view.sharpness;
     }
-    follow();
-  };
-
-  const show = (next: Style) => {
-    style = next;
-    follow();
+    wake();
   };
 
   picture.addEventListener('webglcontextlost', (event) => event.preventDefault());
   picture.addEventListener('webglcontextrestored', () => {
-    render = createRenderer(picture, parts);
-    follow();
+    render = createRenderer(picture, everyPart);
+    wake();
   });
-  return { fit, follow, show };
+  return { fit, wake };
 };

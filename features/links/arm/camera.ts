@@ -1,4 +1,4 @@
-import { dot, type Matrix, type Vector } from './matrix.ts';
+import type { Matrix, Vector } from './matrix.ts';
 
 export type Spot = { readonly x: number; readonly y: number };
 type Framing = {
@@ -9,54 +9,60 @@ type Framing = {
   readonly pixelsPerMeter: number;
 };
 
-const pitch = 0.2;
-const lean = 0.5;
-const depth = 4;
+const behindGlass = 0.75;
+const eyeDistance = 2.4;
+const nearest = 0.8;
+const farthest = 6;
 
-const right: Vector = [1, 0, 0];
-const eye: Vector = [0, -Math.cos(pitch), Math.sin(pitch)];
-const up: Vector = [0, Math.sin(pitch), Math.cos(pitch)];
-export const outward: Vector = [-Math.cos(lean), -Math.sin(lean), 0];
+const glass = -behindGlass;
 
-export type View = {
+export type View = Framing & {
   readonly matrix: Matrix;
   readonly eye: Vector;
-  readonly sharpness: number;
   readonly toScreen: (place: Vector) => Spot;
-  readonly toWorld: (spot: Spot) => Vector;
+  readonly toWorld: (spot: Spot, depth?: number) => Vector;
 };
 
-export const look = ({ width, height, sharpness, foot, pixelsPerMeter }: Framing): View => {
-  const [wide, tall] = [(2 * pixelsPerMeter) / width, (2 * pixelsPerMeter) / height];
+export const look = (framing: Framing): View => {
+  const { width, height, foot, pixelsPerMeter } = framing;
+  const eye: Vector = [
+    (width / 2 - foot.x) / pixelsPerMeter,
+    glass - eyeDistance,
+    (foot.y - height / 2) / pixelsPerMeter,
+  ];
+  const zoom = pixelsPerMeter * eyeDistance;
+  const [wide, tall] = [(2 * zoom) / width, (2 * zoom) / height];
+  const deep = (farthest + nearest) / (farthest - nearest);
+  const start = (-2 * farthest * nearest) / (farthest - nearest);
   return {
+    ...framing,
     eye,
-    sharpness,
     matrix: new Float32Array([
-      right[0] * wide,
-      up[0] * tall,
-      -eye[0] / depth,
+      wide,
       0,
-      right[1] * wide,
-      up[1] * tall,
-      -eye[1] / depth,
       0,
-      right[2] * wide,
-      up[2] * tall,
-      -eye[2] / depth,
       0,
-      (2 * foot.x) / width - 1,
-      1 - (2 * foot.y) / height,
       0,
+      0,
+      deep,
       1,
+      0,
+      tall,
+      0,
+      0,
+      -eye[0] * wide,
+      -eye[2] * tall,
+      -eye[1] * deep + start,
+      -eye[1],
     ]),
-    toScreen: (place) => ({
-      x: foot.x + dot(place, right) * pixelsPerMeter,
-      y: foot.y - dot(place, up) * pixelsPerMeter,
-    }),
-    toWorld: ({ x, y }) => {
-      const along = (x - foot.x) / pixelsPerMeter / outward[0];
-      const above = ((foot.y - y) / pixelsPerMeter - along * outward[1] * up[1]) / up[2];
-      return [along * outward[0], along * outward[1], above];
+    toScreen: ([x, y, z]) => {
+      const scale = zoom / (y - eye[1]);
+      return { x: width / 2 + (x - eye[0]) * scale, y: height / 2 - (z - eye[2]) * scale };
     },
+    toWorld: ({ x, y }, depth = 0) => [
+      (x - foot.x) / pixelsPerMeter,
+      glass + depth,
+      (foot.y - y) / pixelsPerMeter,
+    ],
   };
 };

@@ -1,5 +1,5 @@
 {
-  "id": "4be07415-f226-4ff6-8ef0-9200b5f20c03",
+  "id": "a945f8d5-244a-4db3-a615-603bd75de9cd",
   "prevId": "b973db93-b6cb-43d7-8cdb-d03bd9e9d382",
   "version": "7",
   "dialect": "postgresql",
@@ -216,6 +216,25 @@
           "primaryKey": false,
           "notNull": true
         },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "topic": {
+          "name": "topic",
+          "type": "link_topic",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "drawing": {
+          "name": "drawing",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "added": {
           "name": "added",
           "type": "timestamp with time zone",
@@ -226,12 +245,28 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "link_drawing_unique": {
+          "name": "link_drawing_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "drawing"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {
         "link_title_must_not_be_empty": {
           "name": "link_title_must_not_be_empty",
           "value": "\"link\".\"title\" ~ '\\S'"
+        },
+        "link_summary_must_be_one_short_sentence": {
+          "name": "link_summary_must_be_one_short_sentence",
+          "value": "\"link\".\"summary\" ~ '^.{10,90}\\.$'"
+        },
+        "link_drawing_must_be_a_file_name": {
+          "name": "link_drawing_must_be_a_file_name",
+          "value": "\"link\".\"drawing\" ~ '^[a-z-]+$'"
         },
         "link_url_must_start_with_https": {
           "name": "link_url_must_start_with_https",
@@ -245,7 +280,19 @@
       "isRLSEnabled": false
     }
   },
-  "enums": {},
+  "enums": {
+    "public.link_topic": {
+      "name": "link_topic",
+      "schema": "public",
+      "values": [
+        "Engineering",
+        "Space",
+        "Software",
+        "Learning",
+        "Tools"
+      ]
+    }
+  },
   "schemas": {},
   "sequences": {},
   "roles": {},

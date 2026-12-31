@@ -11,13 +11,18 @@ import {
 } from './shaders.ts';
 
 export type Style = 'drawing' | 'scan';
-type Color = readonly [number, number, number];
+type Triple = readonly [number, number, number];
+export type Shape = { readonly part: Part; readonly pose: Matrix };
+export type Wire = { readonly weight: number; readonly edges: Float32Array; readonly pose: Matrix };
 type Picture = {
   readonly view: View;
-  readonly poses: readonly Matrix[];
+  readonly shapes: readonly Shape[];
+  readonly wire: Wire | undefined;
   readonly style: Style;
-  readonly ink: Color;
+  readonly ink: Triple;
   readonly sweep: number;
+  readonly tip: Triple;
+  readonly faintest: number;
 };
 type Program = {
   readonly use: () => void;
@@ -83,60 +88,83 @@ export const createRenderer = (
     scan: programFrom(gl, [pointVertex, pointFragment]),
     drawing: programFrom(gl, [lineVertex, lineFragment]),
   };
-  const batches = parts.map(({ places, faces, points, edges }) => ({
-    solid: batchFrom(gl, places, [3], { faces }),
-    scan: batchFrom(gl, points, [3, 3, 1]),
-    drawing: batchFrom(gl, edges, [3, 3, 3, 3, 1], { perLine: true }),
-  }));
+  const lines = (edges: Float32Array) => batchFrom(gl, edges, [3, 3, 3, 3, 1], { perLine: true });
+  const batches = new Map(
+    parts.map((part) => [
+      part,
+      {
+        solid: batchFrom(gl, part.places, [3], { faces: part.faces }),
+        scan: batchFrom(gl, part.points, [3, 3, 1]),
+        drawing: lines(part.edges),
+      },
+    ]),
+  );
+  const wires = new Map<Float32Array, Batch>();
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.POLYGON_OFFSET_FILL);
   gl.polygonOffset(1.5, 4);
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const drawParts = (kind: 'solid' | Style, { poses }: Picture) => {
-    const pose = programs[kind].at('pose');
-    for (const [index, batch] of batches.entries()) {
-      const { array, count } = batch[kind];
-      gl.uniformMatrix4fv(pose, false, poses[index] ?? []);
-      gl.bindVertexArray(array);
-      if (kind === 'solid') {
-        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-      } else if (kind === 'scan') {
-        gl.drawArrays(gl.POINTS, 0, count);
-      } else {
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+  const drawBatch = (kind: 'solid' | Style, { array, count }: Batch, pose: Matrix) => {
+    gl.uniformMatrix4fv(programs[kind].at('pose'), false, pose);
+    gl.bindVertexArray(array);
+    if (kind === 'solid') {
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    } else if (kind === 'scan') {
+      gl.drawArrays(gl.POINTS, 0, count);
+    } else {
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    }
+  };
+
+  const drawShapes = (kind: 'solid' | Style, shapes: readonly Shape[]) => {
+    for (const { part, pose } of shapes) {
+      const batch = batches.get(part);
+      if (batch) {
+        drawBatch(kind, batch[kind], pose);
       }
     }
   };
 
-  return (picture) => {
-    const { view, style, ink, sweep } = picture;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    programs.solid.use();
-    gl.uniformMatrix4fv(programs.solid.at('view'), false, view.matrix);
-    gl.colorMask(false, false, false, false);
-    drawParts('solid', picture);
-    gl.colorMask(true, true, true, true);
-    gl.depthMask(false);
-    const program = programs[style];
+  const prepare = (kind: Style, { view, ink, sweep, tip, faintest }: Picture) => {
+    const program = programs[kind];
     program.use();
     gl.uniformMatrix4fv(program.at('view'), false, view.matrix);
     gl.uniform3fv(program.at('eye'), view.eye);
     gl.uniform3fv(program.at('ink'), ink);
     gl.uniform2f(program.at('screen'), canvas.width, canvas.height);
-    gl.uniform1f(program.at('size'), view.sharpness * (style === 'scan' ? 1 : 1.3));
+    gl.uniform1f(program.at('size'), view.sharpness * (kind === 'scan' ? 1 : 1.2));
     gl.uniform1f(program.at('sweep'), sweep);
-    for (const [compare, fade] of [
-      [gl.GREATER, 0.1],
-      [gl.LEQUAL, 0.95],
-    ] as const) {
-      gl.depthFunc(compare);
-      gl.uniform1f(program.at('fade'), fade);
-      drawParts(style, picture);
+    gl.uniform3fv(program.at('tip'), tip);
+    gl.uniform1f(program.at('faintest'), faintest);
+    return program;
+  };
+
+  const drawWire = (picture: Picture, { weight, edges, pose }: Wire) => {
+    const batch = wires.get(edges) ?? lines(edges);
+    wires.set(edges, batch);
+    const program = prepare('drawing', picture);
+    gl.uniform1f(program.at('fade'), 1);
+    gl.uniform1f(program.at('size'), weight * picture.view.sharpness);
+    drawBatch('drawing', batch, pose);
+  };
+
+  return (picture) => {
+    const { view, shapes, wire, style } = picture;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    programs.solid.use();
+    gl.uniformMatrix4fv(programs.solid.at('view'), false, view.matrix);
+    gl.colorMask(false, false, false, false);
+    drawShapes('solid', shapes);
+    gl.colorMask(true, true, true, true);
+    gl.depthMask(false);
+    gl.uniform1f(prepare(style, picture).at('fade'), 0.95);
+    drawShapes(style, shapes);
+    if (wire) {
+      drawWire(picture, wire);
     }
-    gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
   };
 };

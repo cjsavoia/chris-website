@@ -16,7 +16,7 @@ export type Goal = { readonly place: Vector; readonly direction: Vector };
 const quarter = Math.PI / 2;
 const wholeTurn = Math.PI * 2;
 
-export const lengths = {
+const lengths = {
   base: 0.2186,
   upperArm: 0.8989,
   forearm: 0.7149,

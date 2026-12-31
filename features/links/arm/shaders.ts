@@ -22,14 +22,20 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform float size;
 uniform float sweep;
+uniform vec3 tip;
+uniform float faintest;
 out float strength;
+float nearness(vec3 world) {
+  return mix(1.0, faintest, smoothstep(0.3, 1.0, distance(world, tip)));
+}
 void main() {
   vec4 world = pose * vec4(place, 1.0);
   vec3 normal = mat3(pose) * facing;
-  float rim = pow(1.0 - abs(dot(normal, eye)), 1.7);
+  float rim = pow(1.0 - abs(dot(normal, normalize(eye - world.xyz))), 1.7);
   float lit = max(dot(normal, normalize(vec3(-0.5, -0.45, 0.74))), 0.0);
   float edge = sweep - world.z - chance * 0.05;
   strength = (0.2 + 0.5 * lit + 0.85 * rim) * step(0.0, edge) + 0.9 * exp(-abs(edge) * 34.0) * step(0.0, edge);
+  strength *= nearness(world.xyz);
   gl_Position = view * world;
   gl_PointSize = size * (0.75 + 0.5 * chance);
 }`;
@@ -55,26 +61,37 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform vec2 screen;
 uniform float size;
+uniform vec3 tip;
+uniform float faintest;
+out float strength;
+float nearness(vec3 world) {
+  return mix(1.0, faintest, smoothstep(0.3, 1.0, distance(world, tip)));
+}
 void main() {
-  float seenOne = dot(mat3(pose) * one, eye);
-  float seenTwo = dot(mat3(pose) * two, eye);
-  vec4 a = view * pose * vec4(from, 1.0);
-  vec4 b = view * pose * vec4(to, 1.0);
-  vec2 along = normalize((b.xy - a.xy) * screen + vec2(1e-6, 0.0));
+  vec4 start = pose * vec4(from, 1.0);
+  vec4 end = pose * vec4(to, 1.0);
+  vec3 sight = eye - start.xyz;
+  float seenOne = dot(mat3(pose) * one, sight);
+  float seenTwo = dot(mat3(pose) * two, sight);
+  vec4 a = view * start;
+  vec4 b = view * end;
+  vec2 along = normalize((b.xy / b.w - a.xy / a.w) * screen + vec2(1e-6, 0.0));
   float side = gl_VertexID % 2 == 0 ? -1.0 : 1.0;
   bool atEnd = gl_VertexID > 1;
   vec4 place = atEnd ? b : a;
   vec2 shift = vec2(-along.y, along.x) * side + along * (atEnd ? 0.5 : -0.5);
-  place.xy += shift * size / screen;
+  place.xy += shift * size / screen * place.w;
+  strength = nearness(atEnd ? end.xyz : start.xyz);
   bool shown = always > 0.5 || seenOne * seenTwo <= 0.0;
   gl_Position = shown ? place : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
 export const lineFragment = `#version 300 es
 precision highp float;
+in float strength;
 uniform vec3 ink;
 uniform float fade;
 out vec4 result;
 void main() {
-  result = vec4(ink, fade);
+  result = vec4(ink, fade * strength);
 }`;

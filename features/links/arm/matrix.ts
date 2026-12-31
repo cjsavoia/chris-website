@@ -25,12 +25,13 @@ export const spin = (angle: number): Matrix => {
   return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 };
 
-export const axisOf = (matrix: Matrix): Vector => [at(matrix, 8), at(matrix, 9), at(matrix, 10)];
-export const originOf = (matrix: Matrix): Vector => [
-  at(matrix, 12),
-  at(matrix, 13),
-  at(matrix, 14),
+export const columnOf = (matrix: Matrix, column: 0 | 1 | 2 | 3): Vector => [
+  at(matrix, column * 4),
+  at(matrix, column * 4 + 1),
+  at(matrix, column * 4 + 2),
 ];
+export const axisOf = (matrix: Matrix): Vector => columnOf(matrix, 2);
+export const originOf = (matrix: Matrix): Vector => columnOf(matrix, 3);
 
 export const add = (a: Vector, b: Vector, amount = 1): Vector => [
   a[0] + b[0] * amount,
@@ -49,4 +50,23 @@ export const cross = (a: Vector, b: Vector): Vector => [
 export const unit = (vector: Vector): Vector => {
   const length = Math.hypot(...vector) || 1;
   return [vector[0] / length, vector[1] / length, vector[2] / length];
+};
+
+export const minus = (a: Vector, b: Vector): Vector => add(a, b, -1);
+
+export const mix = (from: Vector, to: Vector, share: number): Vector =>
+  add(from, minus(to, from), share);
+
+export const basis = (x: Vector, y: Vector, z: Vector, origin: Vector): Matrix =>
+  new Float32Array([...x, 0, ...y, 0, ...z, 0, ...origin, 1]);
+
+export const inverse = (matrix: Matrix): Matrix => {
+  const [x, y, z] = [columnOf(matrix, 0), columnOf(matrix, 1), columnOf(matrix, 2)];
+  const origin = originOf(matrix);
+  return basis(
+    [x[0], y[0], z[0]],
+    [x[1], y[1], z[1]],
+    [x[2], y[2], z[2]],
+    [-dot(x, origin), -dot(y, origin), -dot(z, origin)],
+  );
 };

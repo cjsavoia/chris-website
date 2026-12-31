@@ -67,21 +67,36 @@ if you forget. To move to a hosted Postgres, change the driver in `shared/databa
 
 ### Add a link
 
-Add a row to `features/links/content.sql`: when it was added, its title and its address. The newest comes
-first. Postgres refuses an address that isn't `https` or that carries a tracking code.
+Add a row to `features/links/content.sql`: when it was added, its title, its topic, the name of its drawing, a
+one-sentence summary and its address. The newest comes first. Postgres refuses an address that isn't `https`
+or that carries a tracking code, and a summary that runs long.
+
+The drawing is `features/links/images/<name>.svg`: one path of straight lines, 400 by 300, with a title that
+says what it shows. The laser etches the lines in the order they come.
 
 ### The robot
 
-The arm is a Universal Robots UR10g-1750. `features/links/arm/kinematics.ts` works out the six joint angles
-that point its tool at a link, and `mesh.ts` turns its shape into points for the scan and edges for the drawing.
+The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser. Everything it does is in
+`features/links/arm/`:
 
-`public/models/ur10g-1750.bin` holds the seven parts, converted from the meshes in
-[Universal Robots' ROS 2 description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description).
-Their [terms](public/models/LICENSE.txt) cover it, not this repository's license, and ask for the copyright
-line at the bottom of the page.
+| File            | What it does                                                            |
+| --------------- | ----------------------------------------------------------------------- |
+| `routine.ts`    | Decides the next move: fetch a drawing, etch it, or pull the page along |
+| `motion.ts`     | Eases the hand towards it, pulling back from the page on the way        |
+| `kinematics.ts` | Works out the six joint angles that put the hand there                  |
+| `tools.ts`      | Mounts the gripper or the laser, and closes the jaws                    |
+| `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
+
+The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
+
+The models in `public/models/` come from
+[Universal Robots' ROS 2 description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description) and
+[PickNik's Robotiq description](https://github.com/PickNikRobotics/ros2_robotiq_gripper). Their
+[terms](public/models/LICENSE.txt) and [license](public/models/robotiq-2f-85-license.txt) cover them, not this
+repository's license, and the legal page shows their copyright lines. The laser was made for this site.
 
 ## License
 
 The code is [MIT](LICENSE), so take what is useful. My name, words and pictures are not part of that:
-© 2026 Chris Savoia, all rights reserved. The robot is Universal Robots', as described above, and the font has
+© 2026 Chris Savoia, all rights reserved. The arm is Universal Robots' and the gripper Robotiq's, as described above, and the font has
 [its own license](public/fonts/LICENSE.txt).

@@ -1,0 +1,99 @@
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: baseline;
+}
+
+.top h1 {
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.top p {
+  margin: 0;
+}
+
+.top button,
+.top input {
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--quiet);
+  background: none;
+  font: inherit;
+  letter-spacing: -0.01em;
+}
+
+.top button {
+  margin-right: 1rem;
+  cursor: pointer;
+}
+
+.top button:is(:hover, [aria-pressed="true"]),
+.top input {
+  color: var(--ink);
+}
+
+.top .switches {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1rem;
+  z-index: 2;
+  padding: 0 0.25rem 0 1rem;
+  border-radius: 1rem;
+  background: var(--page);
+}
+
+.find:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 2rem;
+}
+
+.find input {
+  width: 14rem;
+  border-bottom: 1px solid var(--quiet);
+  outline: none;
+}
+
+.find input:focus {
+  border-color: var(--ink);
+}
+
+.find input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+@media (width < 60rem) {
+  .top {
+    gap: 1rem;
+  }
+
+  .top h1 {
+    font-size: 2.75rem;
+  }
+
+  .find input {
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .top .switches {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 3rem 1.5rem 0.75rem;
+    border-radius: 0;
+    background: linear-gradient(transparent, var(--page) 70%);
+    text-align: right;
+    pointer-events: none;
+  }
+
+  .switches button {
+    pointer-events: auto;
+  }
+}

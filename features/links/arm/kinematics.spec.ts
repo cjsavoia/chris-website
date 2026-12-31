@@ -8,6 +8,7 @@ const directions: readonly Vector[] = [
   [-1, 0, 0],
   [-0.8, -0.6, 0],
   [0, 0, -1],
+  [0, -1, 0],
 ];
 const goals = directions.flatMap((direction) =>
   steps.flatMap((x) =>

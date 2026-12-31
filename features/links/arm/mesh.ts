@@ -1,7 +1,6 @@
-import { cross, dot, unit, type Vector } from './matrix.ts';
+import { cross, dot, minus, unit, type Vector } from './matrix.ts';
 
 const unitsPerMeter = 16_384;
-const partCount = 7;
 const creaseLimit = Math.cos(0.5);
 
 type Edge = { readonly from: number; readonly to: number; readonly normals: Vector[] };
@@ -18,8 +17,6 @@ const placeOf = (places: Float32Array, index: number): Vector => [
   places[index * 3 + 1] ?? 0,
   places[index * 3 + 2] ?? 0,
 ];
-
-const minus = (a: Vector, b: Vector): Vector => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 const seeded = (): (() => number) => {
   let seed = 7;
@@ -64,6 +61,9 @@ const trace = (places: Float32Array, faces: Uint16Array, density: number) => {
     const corners = [placeOf(places, i), placeOf(places, j), placeOf(places, k)] as const;
     const across = cross(minus(corners[1], corners[0]), minus(corners[2], corners[0]));
     const normal = unit(across);
+    if (Math.hypot(...across) === 0) {
+      continue;
+    }
     owed += (Math.hypot(...across) / 2) * density;
     for (; owed > 1; owed -= 1) {
       points.set(scatter(corners, normal, random), filled);
@@ -90,19 +90,27 @@ const outlineOf = (places: Float32Array, edges: Iterable<Edge>): readonly number
   });
 
 export const readParts = (file: ArrayBuffer, density: number): readonly Part[] => {
-  let start = 0;
-  return Array.from({ length: partCount }, () => {
+  const parts: Part[] = [];
+  for (let start = 0; start < file.byteLength; ) {
     const [placeCount = 0, faceCount = 0] = new Uint16Array(file, start, 2);
     const whole = new Int16Array(file, start + 4, placeCount * 3);
     const places = Float32Array.from(whole, (value) => value / unitsPerMeter);
     const faces = new Uint16Array(file, start + 4 + placeCount * 6, faceCount * 3);
     start += 4 + placeCount * 6 + faceCount * 6;
     const { edges, points } = trace(places, faces, density);
-    return {
+    parts.push({
       places,
       faces,
       points,
       edges: new Float32Array(outlineOf(places, edges.values())),
-    };
-  });
+    });
+  }
+  return parts;
 };
+
+export const wireOf = (corners: readonly (readonly Vector[])[]): Float32Array =>
+  new Float32Array(
+    corners.flatMap((line) =>
+      line.slice(1).flatMap((to, index) => [...(line[index] ?? to), ...to, 0, 0, 1, 0, 0, 1, 1]),
+    ),
+  );
