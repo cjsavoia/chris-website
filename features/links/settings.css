@@ -27,24 +27,29 @@
   display: none;
 }
 
-.find[data-folded] .topics {
+.find[data-folded] .settings .topics {
   height: auto;
   padding: 0;
   border: 0;
   border-radius: 0;
 }
 
-.find[data-folded] .topics p {
+.find[data-folded] .settings .topics p {
   flex-wrap: wrap;
   border-radius: 0;
 }
 
-.find[data-folded] .topics .pill {
+.find[data-folded] .settings .topics .pill {
   height: calc(var(--bar) - 2 * (var(--bar-line) + var(--bar-gap)));
 }
 
-.find[data-folded] .topics :is(.before, .after) {
+.find[data-folded] .settings .topics :is(.before, .after) {
   display: none;
+}
+
+.topics.zapping {
+  position: absolute;
+  box-sizing: border-box;
 }
 
 @media (width < 60rem) {

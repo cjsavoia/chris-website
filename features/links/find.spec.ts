@@ -123,6 +123,30 @@ for (const [device, width, height] of [
   });
 }
 
+test('the topics fly into the settings button as the page scrolls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => {
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (...how) {
+      const flight = animate.apply(this, how);
+      if (this.matches('.zapping')) {
+        flight.pause();
+        flight.currentTime = Number(flight.effect?.getComputedTiming().endTime) - 1;
+      }
+      return flight;
+    };
+    scrollTo(0, document.body.scrollHeight / 2);
+  });
+  const middle = async (selector: string) => {
+    const box = await page.locator(selector).boundingBox();
+    return box && { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  await expect(page.locator('.zapping')).toBeAttached();
+  const [topics, button] = [await middle('.zapping'), await middle('.opener')];
+  expect(Math.abs((topics?.x ?? 0) - (button?.x ?? 999))).toBeLessThan(12);
+  expect(Math.abs((topics?.y ?? 0) - (button?.y ?? 999))).toBeLessThan(12);
+});
+
 test('the topic under a link shows the rest of its group', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.getByRole('searchbox', { name: 'Search' }).fill('coding machines');

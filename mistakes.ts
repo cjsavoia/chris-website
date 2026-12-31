@@ -91,10 +91,10 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the topics never slide past either end',
   },
   {
-    file: 'features/links/opening.ts',
-    from: 'nameOf(one) !== last',
-    to: 'one',
-    caughtBy: 'each load opens differently, until the visitor chooses',
+    file: 'features/links/start.ts',
+    from: 'option.value === readAddress(option.name)',
+    to: 'option.defaultChecked',
+    caughtBy: 'the address keeps the settings that were changed',
   },
   {
     file: 'features/links/bar.css',
@@ -139,8 +139,14 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: '/ is sent with security headers',
   },
   {
+    file: 'features/links/settings.css',
+    from: '.topics.zapping {',
+    to: '.zapping {',
+    caughtBy: 'the topics fly into the settings button as the page scrolls',
+  },
+  {
     file: 'shared/page.ts',
-    from: '/share-name.png',
+    from: '/share-robot.png',
     to: '/missing.png',
     caughtBy: '/ can be shared and found',
   },

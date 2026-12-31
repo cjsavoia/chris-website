@@ -1,8 +1,8 @@
-:root:has([value="scan"]:checked) {
+:root:has([value="dark"]:checked) {
   color-scheme: only dark;
 }
 
-:root:has([value="drawing"]:checked) {
+:root:has([value="light"]:checked) {
   color-scheme: only light;
 }
 

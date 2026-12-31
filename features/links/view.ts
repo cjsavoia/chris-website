@@ -21,8 +21,8 @@ const tools: readonly Option[] = [
   { value: 'laser', name: 'Laser', face: 'Laser' },
 ];
 const views: readonly Option[] = [
-  { value: 'scan', name: 'Scan, dark', face: moon },
-  { value: 'drawing', name: 'Drawing, light', face: sun },
+  { value: 'dark', name: 'Scan, dark', face: moon },
+  { value: 'light', name: 'Drawing, light', face: sun },
 ];
 
 const listed = icon('<path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/>');

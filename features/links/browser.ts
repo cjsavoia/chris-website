@@ -4,10 +4,9 @@ import { type Etching, loadEtching } from './etching.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
 import { calm, mouse, small } from './media.ts';
-import { type Choice, usual } from './opening.ts';
 import { enableSettings } from './settings.ts';
 import { createSweep } from './sweep.ts';
-import { enableSwitches, removeRobotSwitches } from './switches.ts';
+import { type Choice, enableSwitches, removeRobotSwitches, usual } from './switches.ts';
 import { sendTypingTo } from './typing.ts';
 
 const readingLine = 0.5;

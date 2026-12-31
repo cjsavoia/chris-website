@@ -1,4 +1,5 @@
 import { must } from '../../shared/must.ts';
+import { zapInto, zapOut } from './zap.ts';
 
 const roomToUnfold = 64;
 
@@ -6,6 +7,7 @@ export const enableSettings = (search: HTMLElement) => {
   const opener = must(search, '.opener', HTMLButtonElement);
   const settings = must(search, '.settings', HTMLElement);
   const title = must(document, '.top h1', HTMLElement);
+  const topics = must(search, '.topics', HTMLElement);
   const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
   const open = (wanted: boolean) => opener.setAttribute('aria-expanded', String(wanted));
 
@@ -26,8 +28,19 @@ export const enableSettings = (search: HTMLElement) => {
       opener.focus();
     }
   });
-  new IntersectionObserver(
-    (entries) => search.toggleAttribute('data-folded', !entries.at(-1)?.isIntersecting),
-    { rootMargin: `${roomToUnfold}px 0px 0px` },
-  ).observe(title);
+  const fold = (wanted: boolean) => {
+    if (wanted === search.hasAttribute('data-folded')) {
+      return;
+    }
+    if (wanted && !isOpen()) {
+      zapInto(opener, topics, search);
+    }
+    search.toggleAttribute('data-folded', wanted);
+    if (!(wanted || isOpen())) {
+      zapOut(opener, topics);
+    }
+  };
+  new IntersectionObserver((entries) => fold(!entries.at(-1)?.isIntersecting), {
+    rootMargin: `${roomToUnfold}px 0px 0px`,
+  }).observe(title);
 };

@@ -91,8 +91,9 @@ The settings, in the search bar, can show the links as a grid instead of a list.
 by `grid.css`. The gripper points at the tile a visitor is on, and the laser etches every tile as it comes into
 view, which is `sweep.ts`. The topics fold into the settings once the page scrolls.
 
-Each load opens with a different tool and view, until the visitor picks one. `start.ts` asks the
-browser to wait for it before painting, so the page doesn't change color as it loads.
+The address keeps the settings that were changed, such as `/?layout=grid&view=light&topic=space`, so a refresh or a
+shared link shows the same page. `start.ts` asks the browser to wait for it before painting, so the page doesn't
+change color as it loads.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 

@@ -1,4 +1,5 @@
 import { must } from '../../shared/must.ts';
+import { readAddress, writeAddress } from './address.ts';
 import { mouse } from './media.ts';
 import { enableSideways } from './sideways.ts';
 
@@ -61,6 +62,7 @@ export const enableFinding = (
 
   const choose = (chosen: string) => {
     topic = chosen;
+    writeAddress('topic', chosen === everything ? undefined : chosen);
     for (const button of topics) {
       const isChosen = topicOf(button) === chosen;
       button.setAttribute('aria-pressed', String(isChosen));
@@ -100,7 +102,12 @@ export const enableFinding = (
       choose(topicOf(item));
     });
   }
-  showHint();
   search.hidden = false;
+  const asked = topics.map(topicOf).find((name) => name.toLowerCase() === readAddress('topic'));
+  if (asked) {
+    choose(asked);
+  } else {
+    showHint();
+  }
   return input;
 };
