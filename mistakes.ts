@@ -56,9 +56,9 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/links/arm/singularities.ts',
-    from: 'wrist: 20 }',
-    to: 'wrist: 1 }',
-    caughtBy: 'the laser stays under 5 m/s and clear of singularities, 390 wide',
+    from: 'elbow: 20,',
+    to: 'elbow: 1,',
+    caughtBy: 'a place that is too far, too close or in line with the wrist is moved clear',
   },
   {
     file: 'features/links/arm/routine.ts',

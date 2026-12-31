@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import type { Etching } from '../etching.ts';
 import { look, type View } from './camera.ts';
 import { lengths } from './kinematics.ts';
-import { add, axisOf, hypotenuseOf, minus, originOf } from './matrix.ts';
-import { jointsOf, reach, tipOf } from './motion.ts';
+import { add, hypotenuseOf, minus, type Vector } from './matrix.ts';
+import { type Goal, jointsOf, reach, safely, tipOf } from './motion.ts';
 import { createRoutine, type Moment, type Scene } from './routine.ts';
 import { type Tool, toolLength } from './tools.ts';
 
@@ -60,10 +60,9 @@ const cardsOn = ({ width, height, small, across }: Screen): readonly Etching[] =
 const degrees = (angle: number): number =>
   (Math.asin(Math.min(1, Math.abs(Math.sin(angle)))) * 180) / Math.PI;
 
-const degreesToSingular = ({ hand, tool }: Moment) => {
-  const flange = reach(hand, toolLength[tool]).at(-1) ?? new Float32Array(16);
-  const [x, y] = add(originOf(flange), axisOf(flange), -lengths.wrist3);
-  const [, , elbow, , wrist2] = jointsOf(hand, toolLength[tool]);
+const degreesToSingular = (hand: Goal, length: number) => {
+  const [x, y] = add(hand.tip, hand.direction, -length - lengths.wrist3);
+  const [, , elbow, , wrist2] = jointsOf(hand, length);
   const shoulder = 90 - degrees(Math.asin(Math.min(1, lengths.wrist1 / Math.hypot(x, y))));
   return { shoulder, elbow: degrees(elbow), wrist: degrees(wrist2) };
 };
@@ -102,7 +101,7 @@ for (const screen of screens) {
           fastest = Math.max(fastest, hypotenuseOf(minus(tip, before.tip)) / frame);
         }
         before = { tool: moment.tool, tip };
-        const now = degreesToSingular(moment);
+        const now = degreesToSingular(moment.hand, length);
         closest.shoulder = Math.min(closest.shoulder, now.shoulder);
         closest.elbow = Math.min(closest.elbow, now.elbow);
         closest.wrist = Math.min(closest.wrist, now.wrist);
@@ -115,6 +114,31 @@ for (const screen of screens) {
     });
   }
 }
+
+test('a place that is too far, too close or in line with the wrist is moved clear', () => {
+  const places = [-3, -1, -0.3, 0.05, 0.4, 2];
+  const directions: readonly Vector[] = [
+    [-1, 0, 0],
+    [0, -1, 0],
+    [0, 0, -1],
+    [0.6, -0.8, 0],
+  ];
+  for (const x of places) {
+    for (const y of places) {
+      for (const direction of directions) {
+        const wanted: Goal = { tip: [x, y, 1], direction, jaws: [0, 0, 1], grip: 0 };
+        const { shoulder, elbow, wrist } = degreesToSingular(
+          safely(wanted, toolLength.gripper),
+          toolLength.gripper,
+        );
+        const asked = `${x}, ${y} towards ${direction}`;
+        expect(shoulder, `shoulder at ${asked}`).toBeGreaterThan(clearBy);
+        expect(elbow, `elbow at ${asked}`).toBeGreaterThan(clearBy);
+        expect(wrist, `wrist at ${asked}`).toBeGreaterThan(clearBy);
+      }
+    }
+  }
+});
 
 test('the gripper still brings every drawing on every screen', () => {
   for (const screen of screens) {
