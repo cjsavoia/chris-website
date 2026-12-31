@@ -11,13 +11,18 @@ const placesOf = (items: Locator) =>
     }),
   );
 
-test('the grid shows every drawing finished, two across on a phone', async ({ page }) => {
+test('the grid shows every link with its drawing and text, two across on a phone', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
   const all = await list(page).count();
   await choose(page, 'Grid');
   await expect(list(page).locator('.drawing path')).toHaveCount(all);
-  await expect(list(page).getByRole('paragraph')).toHaveCount(0);
+  for (const tile of await list(page).all()) {
+    await expect(tile.getByRole('paragraph')).toBeVisible();
+    await expect(tile.locator('.site')).toBeVisible();
+  }
   const tiles = await placesOf(list(page));
   expect(tiles).toHaveLength(all);
   expect(new Set(tiles.map(({ left }) => left)).size, 'columns').toBe(2);
@@ -46,6 +51,20 @@ test('search and topics narrow the grid without changing its tiles', async ({ pa
   expect(await placesOf(list(page))).toEqual([first]);
 });
 
+test('in the grid, the laser etches what is on the screen as the page scrolls', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await choose(page, 'Laser');
+  await choose(page, 'Grid');
+  await expect(drawingIn(page, 'pstack')).toHaveCount(1);
+  await expect(drawingIn(page, 'Coding Machines')).toHaveCount(0);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(drawingIn(page, 'Coding Machines')).toHaveCount(1);
+  await choose(page, 'Gripper');
+  await expect(list(page).locator('.drawing path')).toHaveCount(await list(page).count());
+});
+
 test('a tile opens its link wherever it is tapped', async ({ page }) => {
   await page.goto('/');
   await choose(page, 'Grid');
@@ -60,10 +79,10 @@ test('a tile opens its link wherever it is tapped', async ({ page }) => {
 
 test('the grid lasts for the visit, and the list lets the robot draw again', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('radio', { name: 'List' })).toBeChecked();
+  await expect(page.locator('[value="list"]')).toBeChecked();
   await choose(page, 'Grid');
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'Grid' })).toBeChecked();
+  await expect(page.locator('[value="grid"]')).toBeChecked();
   await expect(drawingIn(page, 'Coding Machines')).toHaveCount(1);
   await choose(page, 'List');
   await expect(drawingIn(page, 'Coding Machines')).toHaveCount(0);
@@ -73,9 +92,12 @@ test('the grid lasts for the visit, and the list lets the robot draw again', asy
 test('without 3D graphics, the grid still works', async ({ page }) => {
   await turnOffGraphics(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('radiogroup')).toHaveCount(1);
+  await page.keyboard.press('Escape');
   await choose(page, 'Grid');
-  await expect(list(page).getByRole('paragraph')).toHaveCount(0);
+  await expect(list(page).getByRole('paragraph').first()).toBeVisible();
+  expect(new Set((await placesOf(list(page))).map(({ left }) => left)).size).toBeGreaterThan(2);
 });
 
 test('the grid is accessible in both views', async ({ page }) => {

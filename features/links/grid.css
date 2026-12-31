@@ -25,7 +25,8 @@ main:has([value="grid"]:checked) {
   .picks li > div {
     display: grid;
     gap: 0.25rem;
-    align-content: space-between;
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+    align-content: start;
     height: 100%;
     padding: 0;
   }
@@ -35,7 +36,25 @@ main:has([value="grid"]:checked) {
     letter-spacing: -0.01em;
   }
 
-  .picks :is(p, .site) {
+  .picks p {
+    max-width: none;
+    margin: 0;
+    font-size: var(--small);
+    line-height: 1.35;
+  }
+
+  .picks small {
+    align-self: end;
+  }
+
+  .picks .site {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .picks .site span {
     display: none;
   }
 

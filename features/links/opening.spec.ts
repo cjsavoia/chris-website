@@ -19,7 +19,7 @@ for (const [chance, choice] of [
     }, chance);
     await page.goto('/');
     expect(await shown(page)).toBe(choice);
-    await expect(page.locator('.switches')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
     expect(await shown(page)).toBe(choice);
   });
 }

@@ -5,6 +5,8 @@ import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
 import { calm, mouse, small } from './media.ts';
 import { type Choice, usual } from './opening.ts';
+import { enableSettings } from './settings.ts';
+import { createSweep } from './sweep.ts';
 import { enableSwitches, removeRobotSwitches } from './switches.ts';
 import { sendTypingTo } from './typing.ts';
 
@@ -43,7 +45,7 @@ const drawAgain = (item: HTMLElement | undefined) => {
 
 const distanceFromEye = (item: HTMLElement): number => {
   const { top, height } = item.getBoundingClientRect();
-  return Math.abs(top + height / 2 - innerHeight * readingLine);
+  return Math.round(Math.abs(top + height / 2 - innerHeight * readingLine));
 };
 
 const nearestOf = (shown: readonly HTMLElement[]): HTMLElement | undefined => {
@@ -51,16 +53,25 @@ const nearestOf = (shown: readonly HTMLElement[]): HTMLElement | undefined => {
   return shown[distances.indexOf(Math.min(...distances))];
 };
 
+const hovered = () => (mouse.matches ? items.find((item) => item.matches(':hover')) : undefined);
+
 const pickNearest = () => {
-  const hovered = mouse.matches && items.find((item) => item.matches(':hover'));
-  pick(hovered || nearestOf(items.filter((item) => !item.hidden)));
+  pick(hovered() ?? nearestOf(items.filter((item) => !item.hidden)));
 };
+
+const etchingOf = (item: HTMLElement | undefined) => item && etchings.get(item);
+const sweep = createSweep(
+  () => items.flatMap((item) => (item.hidden ? [] : (etchingOf(item) ?? []))),
+  () => etchingOf(picked),
+);
+const isSweeping = () =>
+  choice.layout === 'grid' && choice.tool === 'laser' && !(sweep.isDone() && hovered());
 
 const wish = (): Wish => ({
   ...choice,
   calm: calm.matches,
   small: small.matches,
-  picked: picked && etchings.get(picked),
+  picked: isSweeping() ? sweep : etchingOf(picked),
   handle: performance.now() - scrolledAt < scrollPause ? handleSpot() : undefined,
 });
 
@@ -74,21 +85,25 @@ const enableDrawing = async (item: HTMLElement) => {
   }
 };
 
-const layOut = (isGrid: boolean) => {
+const layOut = () => {
+  const isGrid = choice.layout === 'grid';
+  const isFinished = isGrid && choice.tool === 'gripper';
   for (const [item, { finish, clear }] of etchings) {
     must(item, '.drawing', HTMLButtonElement).inert = isGrid;
-    (isGrid ? finish : clear)();
+    (isFinished ? finish : clear)();
   }
-  picked?.scrollIntoView({ block: 'center', behavior: 'instant' });
-  pickNearest();
 };
 
 const switchTo = (chosen: Choice) => {
   const before = choice;
   choice = chosen;
   if (before.layout !== chosen.layout) {
-    layOut(chosen.layout === 'grid');
-  } else if (before.tool !== chosen.tool && chosen.layout === 'list') {
+    layOut();
+    picked?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    pickNearest();
+  } else if (before.tool !== chosen.tool && chosen.layout === 'grid') {
+    layOut();
+  } else if (before.tool !== chosen.tool) {
     drawAgain(picked);
   }
   arm?.wake();
@@ -115,6 +130,7 @@ const followVisitor = ({ fit, wake }: Arm) => {
   }
 };
 
+enableSettings(search);
 sendTypingTo(enableFinding(search, list, pickNearest));
 stage.hidden = false;
 arm = await createArm({ picture, beam, wish });

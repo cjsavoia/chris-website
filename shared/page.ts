@@ -19,10 +19,10 @@ const listing = (address: string, { title, description }: Page): Html => html`
     <meta property="og:url" content="${address}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
-    <meta property="og:image" content="${home}/share-robot.png">
+    <meta property="og:image" content="${home}/share-name.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="A Universal Robots arm with a laser, etching a drawing of a car engine beside a list of links.">
+    <meta property="og:image:alt" content="A Universal Robots arm with a laser, etching the name Chris Savoia.">
     <meta name="twitter:card" content="summary_large_image">`;
 
 const owner: Html = {
@@ -50,9 +50,9 @@ export const renderPage = (path: string, page: Page): string =>
     <meta name="robots" content="noindex">`
         : listing(home + path, page)
     }${path === '/' ? owner : ''}
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon-180.png">
     <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/site.css">${(page.startScripts ?? []).map(
       (name) => html`

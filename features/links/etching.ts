@@ -5,6 +5,7 @@ import { load } from './load.ts';
 
 type Line = readonly Spot[];
 export type Etching = {
+  readonly isBroad?: true;
   readonly lines: readonly (readonly Vector[])[];
   readonly box: () => DOMRect;
   readonly corner: () => Spot;

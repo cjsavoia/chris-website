@@ -102,6 +102,8 @@ test('without 3D graphics, the links can still be searched and the robot is gone
   await page.getByRole('searchbox', { name: 'Search' }).fill('rockets');
   await expect(list(page)).toHaveText(/NASASpaceflight/);
   await expect(page.locator('.arm')).toBeHidden();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('radio', { name: 'Grid' })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Gripper' })).toHaveCount(0);
 });
 

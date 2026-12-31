@@ -16,7 +16,8 @@ const describe = (count: number): string =>
   count === 0 ? 'Nothing matches.' : `${count} ${count === 1 ? 'link' : 'links'}`;
 
 const scrollBackTo = (list: HTMLElement, pinned: HTMLElement) => {
-  const covered = pinned.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+  const room = Number.parseFloat(getComputedStyle(pinned).marginBottom);
+  const covered = pinned.getBoundingClientRect().bottom + room - list.getBoundingClientRect().top;
   if (covered > 0) {
     scrollBy({ top: -covered, behavior: 'instant' });
   }

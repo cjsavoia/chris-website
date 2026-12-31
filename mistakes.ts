@@ -103,6 +103,18 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'every bar curves around its chosen pill with the same gap on each side',
   },
   {
+    file: 'features/links/settings.css',
+    from: 'margin-bottom: calc(1.25rem + var(--bar));',
+    to: 'margin-bottom: 0;',
+    caughtBy: 'on a phone, the topics fold into the settings while the page scrolls',
+  },
+  {
+    file: 'features/links/sweep.ts',
+    from: 'top < innerHeight',
+    to: 'top < 0',
+    caughtBy: 'in the grid, the laser etches what is on the screen as the page scrolls',
+  },
+  {
     file: 'features/links/browser.ts',
     from: '.inert = isGrid',
     to: '.inert = false',
@@ -128,7 +140,7 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/page.ts',
-    from: '/share-robot.png',
+    from: '/share-name.png',
     to: '/missing.png',
     caughtBy: '/ can be shared and found',
   },

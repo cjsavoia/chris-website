@@ -76,14 +76,13 @@ test('on a phone, the search stays at the top and shows its first result below i
   expect(size, 'Safari zooms into a field with smaller text.').toBeGreaterThanOrEqual(16);
 });
 
-test('on a phone, the topics are one pinned line that slides sideways', async ({ page }) => {
+test('on a phone, the topics are one line that slides sideways', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   const topics = page.getByRole('group', { name: 'Topics' });
   const [before, after] = [topics.locator('.before'), topics.locator('.after')];
   const last = topics.getByRole('button', { name: 'Stories' });
   await expect(before).toBeHidden();
   await expect(last).not.toBeInViewport();
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
   await expect(async () => {
     await after.click({ timeout: 500 });
     await expect(last).toBeInViewport({ ratio: 0.99, timeout: 500 });
@@ -96,6 +95,33 @@ test('on a phone, the topics are one pinned line that slides sideways', async ({
   await expect(topics.getByRole('button', { name: 'Learning' })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => scrollX)).toBe(0);
 });
+
+for (const [device, width, height] of [
+  ['phone', 390, 664],
+  ['computer', 1280, 720],
+] as const) {
+  test(`on a ${device}, the topics fold into the settings while the page scrolls`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const topics = page.getByRole('group', { name: 'Topics' });
+    const first = list(page).getByRole('link').first();
+    const settings = page.getByRole('button', { name: 'Settings' });
+    const placeOnPage = () =>
+      first.evaluate((link) => Math.round(link.getBoundingClientRect().top + scrollY));
+    await expect(topics).toBeVisible();
+    const before = await placeOnPage();
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight / 2));
+    await expect(topics).toBeHidden();
+    expect(await placeOnPage(), 'Folding moves nothing on the page.').toBe(before);
+    await settings.click();
+    await topics.getByRole('button', { name: 'Stories' }).click();
+    await expect(settings).toHaveAttribute('aria-expanded', 'false');
+    await expect(list(page).getByRole('link')).toHaveText([/Last Question/, /Coding Machines/]);
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await expect(topics).toBeInViewport();
+  });
+}
 
 test('the topic under a link shows the rest of its group', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });

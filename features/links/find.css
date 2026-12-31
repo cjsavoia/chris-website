@@ -1,4 +1,6 @@
 .find:not([hidden]) {
+  --search: 19rem;
+
   position: sticky;
   top: 0;
   z-index: 2;
@@ -10,10 +12,10 @@
   background: var(--page);
 }
 
-.find input {
-  width: 14rem;
+.words input {
+  width: var(--search);
   margin: 0;
-  padding: 0 2.75rem 0 1rem;
+  padding: 0 5rem 0 1rem;
   color: var(--ink);
   font: inherit;
   letter-spacing: -0.01em;
@@ -21,7 +23,7 @@
   appearance: none;
 }
 
-.find input::-webkit-search-cancel-button {
+.words input::-webkit-search-cancel-button {
   display: none;
 }
 
@@ -31,20 +33,44 @@
 
 .words button {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 2.75rem;
-  padding: 0 1rem;
+  inset: 0 2.5rem 0 auto;
+  width: 2.5rem;
+  padding: 0 0.875rem;
   border: 0;
   color: var(--ink);
   background: none;
   cursor: pointer;
 }
 
-.find input:focus {
+.words .opener {
+  right: 0;
+  width: 2.875rem;
+  padding: 0 0.875rem 0 0.75rem;
+}
+
+.find:has(.switches[hidden]) .opener {
+  display: none;
+}
+
+.words .opener::after {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.625rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--beam);
+}
+
+.find[data-folded]:has([aria-pressed="true"]:not([data-topic="All"])) .opener::after {
+  content: "";
+}
+
+.words input:focus {
   border-color: var(--ink);
 }
 
-.find input::placeholder {
+.words input::placeholder {
   color: var(--quiet);
   opacity: 1;
 }
@@ -118,7 +144,7 @@
   align-items: center;
 }
 
-.find svg {
+:is(.words, .topics) svg {
   display: block;
   width: 0.75rem;
   fill: none;
@@ -126,6 +152,11 @@
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.opener svg {
+  width: 1.25rem;
+  stroke-width: 1.25;
 }
 
 .topics svg {
@@ -141,7 +172,7 @@
     padding: 0.5rem 1.25rem;
   }
 
-  .find input {
+  .words input {
     width: 100%;
   }
 }
