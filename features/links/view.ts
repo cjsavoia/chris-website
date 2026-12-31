@@ -23,12 +23,12 @@ const views: readonly Option[] = [
 ];
 
 const choice = (name: string, options: readonly Option[]): Html => html`
-        <div class="bar" role="radiogroup" aria-labelledby="${name.toLowerCase()}">
-          <span id="${name.toLowerCase()}">${name}</span>${options.map(
+          <span id="${name.toLowerCase()}">${name}</span>
+          <div class="bar" role="radiogroup" aria-labelledby="${name.toLowerCase()}">${options.map(
             (option, index) => html`
           <label class="pill" title="${option.name}"><input type="radio" name="${name.toLowerCase()}" value="${option.value}" aria-label="${option.name}"${index === 0 ? { markup: ' checked' } : ''}>${option.face}</label>`,
           )}
-        </div>`;
+          </div>`;
 
 const siteName = (url: string): string => new URL(url).hostname.replace(/^www\./, '');
 

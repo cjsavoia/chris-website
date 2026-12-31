@@ -14,8 +14,22 @@
 }
 
 .switches > div {
-  display: flex;
-  gap: 1.5rem;
+  --inset: 0.5rem;
+
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--inset);
+  align-items: center;
+  padding: var(--inset);
+  border: var(--bar-line) solid var(--line);
+  border-radius: calc(var(--bar) / 2 + var(--inset) + var(--bar-line));
+  background: var(--page);
+  font-size: var(--small);
+}
+
+.switches > div > span {
+  padding: 0 0.5rem 0 0.75rem;
+  color: var(--quiet);
 }
 
 .switches > button {
@@ -23,22 +37,16 @@
 }
 
 .switches [role="radiogroup"] {
-  display: flex;
-  align-items: center;
-  font-size: var(--small);
-}
-
-.switches [role="radiogroup"] > span {
-  padding: 0 0.625rem 0 0.75rem;
-  color: var(--quiet);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 9.5rem;
 }
 
 .switches label {
   position: relative;
   display: grid;
-  align-items: center;
+  place-items: center;
   height: 100%;
-  padding: 0 0.875rem;
   cursor: pointer;
 }
 
@@ -85,9 +93,7 @@
   }
 
   .switches > div {
-    flex-direction: column;
-    gap: 0.5rem;
-    align-items: end;
+    grid-template-columns: repeat(2, auto);
   }
 
   .switches > button[aria-expanded="false"] + div {

@@ -73,16 +73,43 @@ test('every bar curves around its chosen pill with the same gap on each side', a
   }
 });
 
-test('on a phone, every bar is as tall as a fingertip and ends at the same edge', async ({
-  page,
-}) => {
+test('each switch is a pair of equal halves, with its label outside', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Tool and view' }).click();
-  const boxes = await page
-    .locator('.bar')
-    .evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().toJSON()));
-  expect(boxes).toHaveLength(5);
-  expect(new Set(boxes.map(({ right }) => right)), 'right edges').toEqual(new Set([370]));
-  expect(new Set(boxes.map(({ height }) => height)), 'heights').toEqual(new Set([44]));
+  const panel = await measure(page.locator('#choices'));
+  for (const [name, options] of [
+    ['Tool', ['Gripper', 'Laser']],
+    ['View', ['Scan, dark', 'Drawing, light']],
+  ] as const) {
+    const group = page.getByRole('radiogroup', { name });
+    await expect(group.locator('> *')).toHaveCount(2);
+    for (const option of options) {
+      await expect(group.getByRole('radio', { name: option })).toHaveCount(1);
+    }
+    const bar = await measure(group);
+    const [one, two] = [
+      await measure(group.locator('.pill').first()),
+      await measure(group.locator('.pill').last()),
+    ];
+    expect(one.right - one.left, `${name}, halves`).toBeCloseTo(two.right - two.left, 1);
+    const label = await measure(page.getByText(name, { exact: true }));
+    expect(label.right, `${name}, label`).toBeLessThanOrEqual(bar.left);
+    expect(panel.radius - bar.radius, `${name}, curve`).toBeCloseTo(panel.right - bar.right, 1);
+  }
+});
+
+test('on a phone, the bars, the panel and its button end at the same edge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const opener = page.getByRole('button', { name: 'Tool and view' });
+  await opener.click();
+  for (const part of [
+    page.getByRole('searchbox'),
+    page.getByRole('group', { name: 'Topics' }),
+    page.locator('#choices'),
+    opener,
+  ]) {
+    expect((await measure(part)).right).toBeCloseTo(370, 1);
+  }
 });
