@@ -1,3 +1,7 @@
+.top {
+  display: contents;
+}
+
 .find:not([hidden]) {
   --search: 19rem;
 
@@ -158,6 +162,21 @@
 
 .topics svg {
   width: 0.5rem;
+}
+
+.found {
+  min-height: 50svh;
+  margin: 3rem 0;
+  color: var(--quiet);
+}
+
+.found:not([data-none]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 @media (width < 60rem) {

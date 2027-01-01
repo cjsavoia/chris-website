@@ -95,6 +95,37 @@ says what it shows. The laser etches the lines in the order they come.
 Edit `features/contact/details.ts`, which the page and the card share. The picture is `features/contact/headshot.jpg`:
 keep it small and square, without location or camera details.
 
+### Add a place
+
+Add a row to `features/map/content.sql`: its area, its name, its kind and where it is, then its town, its kind of
+food and a note if it has them. An area is a city, or a wider region where places are spread out, and has a row
+of its own. The page puts the areas with the most places first. A test fails when a place is far from the rest of
+its area, because a mistyped position is easy to miss.
+
+A company, a military base or a town visited for work has the kind `Work`. The rows are public, so a place never
+says what the work was or where anyone lives.
+
+### The globe
+
+The map needs no map service, no key and no library. `features/map/globe/` draws it on a canvas:
+
+| File          | What it does                                                               |
+| ------------- | -------------------------------------------------------------------------- |
+| `world.ts`    | Reads the coasts and borders from `images/world.svg`                       |
+| `sphere.ts`   | Turns a longitude and latitude into a spot on the screen                   |
+| `pen.ts`      | Draws it, as dots in the scan and lines in the drawing                     |
+| `names.ts`    | Writes the names that have room, the most important ones first             |
+| `flight.ts`   | Plans the turn from one area to the next, rising over the way between them |
+| `touch.ts`    | Tells a drag, a pinch and a press apart                                    |
+| `traveler.ts` | Keeps where the visitor is                                                 |
+
+The robot turns the globe by its rim with the gripper, or burns in the places with the laser.
+
+`world.svg` holds one path of straight lines in thousandths of a degree, with more detail near the places. It is
+made from [world-atlas](https://github.com/topojson/world-atlas) and
+[us-atlas](https://github.com/topojson/us-atlas), which repackage public domain maps from Natural Earth and the
+US Census Bureau.
+
 ### The robot
 
 The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper, a laser or a pen. It brings, etches or
@@ -217,7 +248,7 @@ slides through the clamp on the forearm, so the loop at the wrist grows when the
 
 ### The settings
 
-Every page has them at the top right, and Bookmarks has them in its search bar. `shared/settings/settings.ts` describes
+Every page has them at the top right, and Bookmarks and the map have them in their search bars. `shared/settings/settings.ts` describes
 each one, in the order they appear. The first option is the usual one:
 
 ```ts

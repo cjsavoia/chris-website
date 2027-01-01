@@ -62,6 +62,36 @@ const refused = [
     insert: sql`insert into role (organization, position, title, started) values ('A', 1, 'B', 2020)`,
     because: 'role_organization_organization_name_fk',
   },
+  {
+    row: 'an area without a name',
+    insert: sql`insert into area (name, within) values (' ', 'A')`,
+    because: 'area_must_have_a_name',
+  },
+  {
+    row: 'an area that says nothing about where it is',
+    insert: sql`insert into area (name, within) values ('A', '')`,
+    because: 'area_must_be_within_something',
+  },
+  {
+    row: 'a place without a name',
+    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', '', 'Food', 48.9, 2.3)`,
+    because: 'place_must_have_a_name',
+  },
+  {
+    row: 'a place that is not on Earth',
+    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', 'A', 'Food', 148.9, 2.3)`,
+    because: 'place_must_be_on_earth',
+  },
+  {
+    row: 'a place in an area that is not listed',
+    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('A', 'B', 'Food', 48.9, 2.3)`,
+    because: 'place_area_area_name_fk',
+  },
+  {
+    row: 'the same place twice',
+    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', 'Eiffel Tower', 'Sights', 48.9, 2.3)`,
+    because: 'place_area_name_pk',
+  },
 ];
 
 test('the database refuses rows the site could not show', async () => {

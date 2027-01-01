@@ -21,7 +21,7 @@ export const enableHandle = (handle: HTMLElement): (() => Spot) => {
     }
   });
   addEventListener('scroll', follow, { passive: true });
-  new ResizeObserver(follow).observe(page);
+  new ResizeObserver(() => requestAnimationFrame(follow)).observe(page);
   handle.hidden = false;
   follow();
   return () => {

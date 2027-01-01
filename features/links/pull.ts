@@ -1,6 +1,6 @@
+import { pullOut } from '../../shared/find/zap.ts';
 import { calm } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
-import { pullOut } from './zap.ts';
 
 const inView = 0.9;
 

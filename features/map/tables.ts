@@ -1,0 +1,56 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  doublePrecision,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+} from 'drizzle-orm/pg-core';
+
+export const kinds = [
+  'Food',
+  'Drinks',
+  'Sights',
+  'Towns',
+  'Stays',
+  'Shops',
+  'Travel',
+  'Work',
+] as const;
+export const kindName = pgEnum('place_kind', kinds);
+
+export const area = pgTable(
+  'area',
+  { name: text().primaryKey(), within: text().notNull() },
+  ({ name, within }) => [
+    check('area_must_have_a_name', sql`${name} ~ '\\S'`),
+    check('area_must_be_within_something', sql`${within} ~ '\\S'`),
+  ],
+);
+
+export const place = pgTable(
+  'place',
+  {
+    name: text().notNull(),
+    area: text()
+      .notNull()
+      .references(() => area.name),
+    kind: kindName().notNull(),
+    latitude: doublePrecision().notNull(),
+    longitude: doublePrecision().notNull(),
+    town: text(),
+    cuisine: text(),
+    note: text(),
+    closed: boolean().notNull().default(false),
+  },
+  ({ name, area: within, latitude, longitude }) => [
+    primaryKey({ columns: [within, name] }),
+    check('place_must_have_a_name', sql`${name} ~ '\\S'`),
+    check(
+      'place_must_be_on_earth',
+      sql`${latitude} between -90 and 90 and ${longitude} between -180 and 180`,
+    ),
+  ],
+);

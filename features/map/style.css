@@ -1,0 +1,166 @@
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  gap: 4rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.globe:not([hidden]) {
+  position: sticky;
+  top: 5.5rem;
+  grid-row: 1;
+  grid-column: 2;
+  width: min(100%, 37rem, 100svh - 8rem);
+}
+
+.globe canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--page);
+  outline: 0 solid var(--beam);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.globe canvas:active {
+  cursor: grabbing;
+}
+
+.globe .bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+}
+
+.globe button {
+  display: grid;
+  place-items: center;
+  width: var(--bar);
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.globe svg {
+  width: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.areas {
+  grid-row: 1;
+  grid-column: 1;
+  overflow-anchor: none;
+}
+
+.areas,
+.areas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.areas > li {
+  scroll-margin: 6rem 0 1rem;
+}
+
+.areas > li:first-child {
+  scroll-margin-top: 200vh;
+}
+
+.areas summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.areas summary::-webkit-details-marker {
+  display: none;
+}
+
+.areas h2 {
+  margin: 0;
+  font-size: var(--link);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.areas :is(small, p),
+.credit {
+  color: var(--quiet);
+}
+
+.areas ul {
+  padding: 0.25rem 0 1.5rem;
+}
+
+.areas ul li:not([hidden]) {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.4375rem 0;
+  scroll-margin: 6rem 0 1rem;
+}
+
+.areas ul a {
+  text-decoration: none;
+}
+
+.areas ul a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.areas ul small {
+  text-align: right;
+}
+
+.areas ul p {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.areas [data-picked] a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.credit {
+  max-width: 26rem;
+  margin: 2rem 0 0;
+}
+
+@media (width < 60rem) {
+  .map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .globe:not([hidden]) {
+    position: relative;
+    top: 0;
+    grid-column: 1;
+    width: min(100%, 50svh);
+  }
+
+  .areas {
+    grid-row: 2;
+  }
+}

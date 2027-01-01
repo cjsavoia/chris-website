@@ -1,17 +1,19 @@
 import { mistakes as links } from './features/links/mistakes.ts';
+import { mistakes as map } from './features/map/mistakes.ts';
 import type { Mistake } from './shared/mistake.ts';
 import { mistakes as robot } from './shared/robot/mistakes.ts';
 import { mistakes as program } from './shared/robot/program-mistakes.ts';
 
 export const mistakes: readonly Mistake[] = [
   ...links,
+  ...map,
   ...robot,
   ...program,
   {
-    file: 'features/links/heading.css',
+    file: 'shared/find/heading.css',
     from: 'font-size: 10vw;',
     to: '',
-    caughtBy: 'the name of the page stays on one line and leaves the top right corner free',
+    caughtBy: '/bookmarks keeps its name on one line and leaves the top right corner free',
   },
   {
     file: 'shared/base.css',

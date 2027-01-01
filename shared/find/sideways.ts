@@ -1,5 +1,5 @@
-import { calm } from '../../shared/media.ts';
-import { must } from '../../shared/must.ts';
+import { calm } from '../media.ts';
+import { must } from '../must.ts';
 
 const almost = 2;
 
@@ -45,7 +45,7 @@ export const enableSideways = (row: HTMLElement): ((item: HTMLElement) => void) 
     slideTo(cutOff ? cutOff.start - covered : furthest());
   });
   line.addEventListener('scroll', showArrows, { passive: true });
-  new ResizeObserver(showArrows).observe(line);
+  new ResizeObserver(() => requestAnimationFrame(showArrows)).observe(line);
   document.fonts.addEventListener('loadingdone', showArrows);
   return (item) => {
     const { start, end } = spanOf(item);

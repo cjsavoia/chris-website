@@ -1,15 +1,9 @@
-import { readAddress, writeAddress } from '../../settings/address.ts';
-import { mouse } from '../../shared/media.ts';
+import { enableFinder, plain, type Wanted } from '../../shared/find/finder.ts';
 import { must } from '../../shared/must.ts';
-import { enableSideways } from './sideways.ts';
 
-const everything = 'All';
-
-const topicOf = ({ dataset }: HTMLElement): string => dataset.topic ?? everything;
-
-const isMatch = (item: HTMLElement, words: readonly string[], topic: string): boolean => {
-  const content = item.textContent.toLowerCase();
-  const inTopic = topic === everything || topicOf(item) === topic;
+const isMatch = (item: HTMLElement, { words, topic }: Wanted): boolean => {
+  const content = plain(item.textContent);
+  const inTopic = !topic || item.dataset.topic === topic;
   return inTopic && words.every((word) => content.includes(word));
 };
 
@@ -30,84 +24,26 @@ export const enableFinding = (
   changed: () => void,
 ): HTMLInputElement => {
   const items = [...list.querySelectorAll('li')];
-  const input = must(search, 'input', HTMLInputElement);
-  const clearer = must(search, '.words button', HTMLButtonElement);
   const found = must(document, '.found', HTMLElement);
-  const topics = [...search.querySelectorAll<HTMLElement>('[data-topic]')];
-  const bringIntoView = enableSideways(must(search, '.topics', HTMLElement));
-  let topic = everything;
 
-  const update = () => {
-    const words = input.value.toLowerCase().split(/\s+/);
-    for (const item of items) {
-      item.hidden = !isMatch(item, words, topic);
-    }
-    const count = items.filter((item) => !item.hidden).length;
-    clearer.hidden = !input.value;
-    found.toggleAttribute('data-none', count === 0);
-    found.textContent = describe(count);
-    scrollBackTo(list, search);
-    changed();
-  };
-
-  const clear = () => {
-    input.value = '';
-    update();
-  };
-
-  const showHint = () => {
-    const everywhere = mouse.matches ? 'Type to search' : 'Search';
-    input.placeholder = topic === everything ? everywhere : `Search ${topic}`;
-  };
-
-  const choose = (chosen: string) => {
-    topic = chosen;
-    writeAddress('topic', chosen === everything ? undefined : chosen);
-    for (const button of topics) {
-      const isChosen = topicOf(button) === chosen;
-      button.setAttribute('aria-pressed', String(isChosen));
-      if (isChosen) {
-        bringIntoView(button);
+  const { input, showOnly } = enableFinder(search, 'topic', {
+    change: (wanted) => {
+      for (const item of items) {
+        item.hidden = !isMatch(item, wanted);
       }
-    }
-    showHint();
-    update();
-  };
+      const count = items.filter((item) => !item.hidden).length;
+      found.toggleAttribute('data-none', count === 0);
+      found.textContent = describe(count);
+      scrollBackTo(list, search);
+      changed();
+    },
+    enter: () => list.querySelector<HTMLElement>('li:not([hidden]) a')?.focus(),
+  });
 
-  input.addEventListener('input', update);
-  input.addEventListener('keydown', ({ key, isComposing }) => {
-    if (isComposing) {
-      return;
-    }
-    if (key === 'Enter') {
-      list.querySelector<HTMLElement>('li:not([hidden]) a')?.focus();
-    } else if (key === 'Escape' && input.value) {
-      clear();
-    } else if (key === 'Escape') {
-      input.blur();
-    }
-  });
-  clearer.addEventListener('click', () => {
-    clear();
-    input.focus();
-  });
-  for (const button of topics) {
-    button.addEventListener('click', () => choose(topicOf(button)));
-  }
   for (const item of items) {
     const label = must(item, '.topic', HTMLButtonElement);
     label.disabled = false;
-    label.addEventListener('click', () => {
-      input.value = '';
-      choose(topicOf(item));
-    });
-  }
-  search.hidden = false;
-  const asked = topics.map(topicOf).find((name) => name.toLowerCase() === readAddress('topic'));
-  if (asked) {
-    choose(asked);
-  } else {
-    showHint();
+    label.addEventListener('click', () => showOnly(item.dataset.topic ?? ''));
   }
   return input;
 };

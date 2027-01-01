@@ -1,6 +1,6 @@
 import { enablePanel } from '../../settings/panel.ts';
-import { calm, small } from '../../shared/media.ts';
-import { must } from '../../shared/must.ts';
+import { calm, small } from '../media.ts';
+import { must } from '../must.ts';
 import { zapInto, zapOut } from './zap.ts';
 
 const roomToUnfold = 64;

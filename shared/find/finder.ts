@@ -1,0 +1,104 @@
+import { readAddress, writeAddress } from '../../settings/address.ts';
+import { mouse } from '../media.ts';
+import { must } from '../must.ts';
+import { foldTopics } from './fold.ts';
+import { enableSideways } from './sideways.ts';
+
+export type Wanted = { readonly words: readonly string[]; readonly topic: string | undefined };
+export type Finder = {
+  readonly input: HTMLInputElement;
+  readonly showOnly: (topic: string) => void;
+};
+type Reactions = {
+  readonly change: (wanted: Wanted) => void;
+  readonly enter: () => void;
+};
+
+const everything = 'All';
+
+export const plain = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+export const enableFinder = (
+  search: HTMLElement,
+  group: string,
+  { change, enter }: Reactions,
+): Finder => {
+  const input = must(search, 'input', HTMLInputElement);
+  const clearer = must(search, '.words button', HTMLButtonElement);
+  const topics = [...search.querySelectorAll<HTMLElement>('[data-topic]')];
+  const bringIntoView = enableSideways(must(search, '.topics', HTMLElement));
+  let topic = everything;
+
+  const update = () => {
+    clearer.hidden = !input.value;
+    change({
+      words: plain(input.value).split(/\s+/).filter(Boolean),
+      topic: topic === everything ? undefined : topic,
+    });
+  };
+
+  const clear = () => {
+    input.value = '';
+    update();
+  };
+
+  const showHint = () => {
+    const everywhere = mouse.matches ? 'Type to search' : 'Search';
+    input.placeholder = topic === everything ? everywhere : `Search ${topic}`;
+  };
+
+  const choose = (chosen: string) => {
+    topic = chosen;
+    writeAddress(group, chosen === everything ? undefined : chosen);
+    for (const button of topics) {
+      const isChosen = button.dataset.topic === chosen;
+      button.setAttribute('aria-pressed', String(isChosen));
+      if (isChosen) {
+        bringIntoView(button);
+      }
+    }
+    showHint();
+    update();
+  };
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', ({ key, isComposing }) => {
+    if (isComposing) {
+      return;
+    }
+    if (key === 'Enter') {
+      enter();
+    } else if (key === 'Escape' && input.value) {
+      clear();
+    } else if (key === 'Escape') {
+      input.blur();
+    }
+  });
+  clearer.addEventListener('click', () => {
+    clear();
+    input.focus();
+  });
+  for (const button of topics) {
+    button.addEventListener('click', () => choose(button.dataset.topic ?? everything));
+  }
+  foldTopics(search);
+  search.hidden = false;
+  const asked = readAddress(group);
+  const first = topics.find(({ dataset }) => dataset.topic?.toLowerCase() === asked)?.dataset.topic;
+  if (first) {
+    choose(first);
+  } else {
+    showHint();
+  }
+  return {
+    input,
+    showOnly: (wanted) => {
+      input.value = '';
+      choose(wanted);
+    },
+  };
+};

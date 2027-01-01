@@ -1,3 +1,4 @@
+import { sendTypingTo } from '../../shared/find/typing.ts';
 import { calm, mouse } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
 import type { Arm, Wish } from '../../shared/robot/arm.ts';
@@ -6,12 +7,10 @@ import { startRobot } from '../../shared/robot/robot.ts';
 import { type Choice, chosen, usual } from '../../shared/settings/switches.ts';
 import { createDelivery } from './delivery.ts';
 import { enableFinding } from './find.ts';
-import { foldTopics } from './fold.ts';
 import { enableHandle } from './handle.ts';
 import { createNext } from './next.ts';
 import { pullExport } from './pull.ts';
 import { createSweep } from './sweep.ts';
-import { sendTypingTo } from './typing.ts';
 
 const readingLine = 0.5;
 const scrollPause = 260;
@@ -136,7 +135,6 @@ const followVisitor = () => {
   }
 };
 
-foldTopics(search);
 pullExport(search);
 sendTypingTo(enableFinding(search, list, pickNearest));
 arm = await startRobot(interest, switchTo);

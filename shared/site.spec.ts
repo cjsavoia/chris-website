@@ -20,7 +20,8 @@ const phones = [
 const screenWidths = [768, 1024, 1440, 1920];
 const edge = 40;
 const smallestTap = 36;
-const kilobyteLimit = 30;
+const usualLimit = 30;
+const kilobyteLimits: Partial<Record<string, number>> = { '/map': 70 };
 
 const kilobytesOf = (path: string): number => {
   const file = (address: string) => readFileSync(`dist/${address}`);
@@ -135,7 +136,7 @@ for (const path of pages) {
 
   test(`${path} is a small download`, () => {
     expect(kilobytesOf(path), 'Load less, or raise the limit on purpose.').toBeLessThan(
-      kilobyteLimit,
+      kilobyteLimits[path] ?? usualLimit,
     );
   });
 }
