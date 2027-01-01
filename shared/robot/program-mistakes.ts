@@ -93,8 +93,8 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/pace.ts',
-    from: 'speed: 0.55, blend: 0.1, acceleration: 5',
-    to: 'speed: 1, blend: 0.1',
+    from: 'overDrawing = { speed: 0.55, blend: 0.1, acceleration: 5 }',
+    to: 'overDrawing = { speed: 1, blend: 0.1 }',
     caughtBy: "the laser's head calmly turns towards what it draws, 390 wide",
   },
 ];
