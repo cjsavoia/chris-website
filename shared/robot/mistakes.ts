@@ -2,6 +2,12 @@ import type { Mistake } from '../mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
+    file: 'shared/robot/mesh.ts',
+    from: 'sides.length === 1 || new Set(sides).size > 1',
+    to: 'new Set(sides).size > 1',
+    caughtBy: 'a line is drawn all around every seal',
+  },
+  {
     file: 'shared/robot/browser.ts',
     from: "holder.matches('h1') ? holder : undefined",
     to: 'undefined',

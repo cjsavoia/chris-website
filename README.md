@@ -160,6 +160,9 @@ painting, so the page doesn't change color as it loads.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 
+Each model lists its parts. A part starts with five counts: its corners, then its rubber, dark, metal and blue faces.
+`mesh.ts` draws a thin line around the rubber seals and the blue caps.
+
 The models in `public/models/` come from
 [Universal Robots' ROS 2 description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description) and
 [PickNik's Robotiq description](https://github.com/PickNikRobotics/ros2_robotiq_gripper). Their

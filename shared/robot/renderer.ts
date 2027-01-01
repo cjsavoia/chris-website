@@ -27,7 +27,13 @@ type Program = {
   readonly use: () => void;
   readonly at: (name: string) => WebGLUniformLocation | null;
 };
+type Layer = 'seams' | Style;
 type Batch = { readonly array: WebGLVertexArrayObject; readonly count: number };
+
+const everywhere = 10;
+const seamLift = 0.0004;
+const widths: Readonly<Record<Layer, number>> = { scan: 1, drawing: 1.2, seams: 1 };
+const seamStrength: Readonly<Record<Style, number>> = { scan: 1.5, drawing: 0.75 };
 
 const programFrom = (gl: WebGL2RenderingContext, sources: readonly [string, string]): Program => {
   const program = gl.createProgram();
@@ -82,10 +88,12 @@ export const createRenderer = (
   if (!gl) {
     return;
   }
+  const line = programFrom(gl, [lineVertex, lineFragment]);
   const programs = {
     solid: programFrom(gl, [solidVertex, solidFragment]),
     scan: programFrom(gl, [pointVertex, pointFragment]),
-    drawing: programFrom(gl, [lineVertex, lineFragment]),
+    drawing: line,
+    seams: line,
   };
   const lines = (edges: Float32Array) => batchFrom(gl, edges, [3, 3, 3, 3, 1], { perLine: true });
   const batches = new Map(
@@ -95,6 +103,7 @@ export const createRenderer = (
         solid: batchFrom(gl, part.places, [3], { faces: part.faces }),
         scan: batchFrom(gl, part.points, [3, 3, 1]),
         drawing: lines(part.edges),
+        seams: lines(part.seams),
       },
     ]),
   );
@@ -105,7 +114,7 @@ export const createRenderer = (
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const drawBatch = (kind: 'solid' | Style, { array, count }: Batch, pose: Matrix) => {
+  const drawBatch = (kind: 'solid' | Layer, { array, count }: Batch, pose: Matrix) => {
     gl.uniformMatrix4fv(programs[kind].at('pose'), false, pose);
     gl.bindVertexArray(array);
     if (kind === 'solid') {
@@ -117,24 +126,25 @@ export const createRenderer = (
     }
   };
 
-  const drawShapes = (kind: 'solid' | Style, shapes: readonly Shape[]) => {
+  const drawShapes = (kind: 'solid' | Layer, shapes: readonly Shape[]) => {
     for (const { part, pose } of shapes) {
       const batch = batches.get(part);
-      if (batch) {
+      if (batch && batch[kind].count > 0) {
         drawBatch(kind, batch[kind], pose);
       }
     }
   };
 
-  const prepare = (kind: Style, { view, ink, sweep, tip, faintest }: Picture) => {
+  const prepare = (kind: Layer, { view, ink, style, sweep, tip, faintest }: Picture) => {
     const program = programs[kind];
     program.use();
     gl.uniformMatrix4fv(program.at('view'), false, view.matrix);
     gl.uniform3fv(program.at('eye'), view.eye);
     gl.uniform3fv(program.at('ink'), ink);
     gl.uniform2f(program.at('screen'), canvas.width, canvas.height);
-    gl.uniform1f(program.at('size'), view.sharpness * (kind === 'scan' ? 1 : 1.2));
-    gl.uniform1f(program.at('sweep'), sweep);
+    gl.uniform1f(program.at('size'), view.sharpness * widths[kind]);
+    gl.uniform1f(program.at('sweep'), style === 'scan' ? sweep : everywhere);
+    gl.uniform1f(program.at('lift'), kind === 'seams' ? seamLift : 0);
     gl.uniform3fv(program.at('tip'), tip);
     gl.uniform1f(program.at('faintest'), faintest);
     return program;
@@ -143,7 +153,7 @@ export const createRenderer = (
   const drawWire = (picture: Picture, { weight, edges, pose }: Wire) => {
     const batch = wires.get(edges) ?? lines(edges);
     wires.set(edges, batch);
-    const program = prepare('drawing', picture);
+    const program = prepare('drawing', { ...picture, sweep: everywhere });
     gl.uniform1f(program.at('fade'), 1);
     gl.uniform1f(program.at('size'), weight * picture.view.sharpness);
     drawBatch('drawing', batch, pose);
@@ -161,6 +171,8 @@ export const createRenderer = (
     gl.depthMask(false);
     gl.uniform1f(prepare(style, picture).at('fade'), 0.95);
     drawShapes(style, shapes);
+    gl.uniform1f(prepare('seams', picture).at('fade'), seamStrength[style]);
+    drawShapes('seams', shapes);
     if (wire) {
       drawWire(picture, wire);
     }
