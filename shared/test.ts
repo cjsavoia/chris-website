@@ -2,13 +2,26 @@ import { test as base, expect, type Page } from '@playwright/test';
 
 export { expect };
 
+const countVisit =
+  "fetch('https://cloudflareinsights.com/cdn-cgi/rum', { method: 'POST', mode: 'no-cors' });";
+
 export const test = base.extend<{ problems: string[] }>({
   problems: [
-    async ({ page }, use) => {
+    async ({ context, page }, use) => {
       const problems: string[] = [];
       await page.addInitScript(() => {
         Math.random = () => 0;
       });
+      await context.route('https://static.cloudflareinsights.com/**', (route) =>
+        route.fulfill({
+          contentType: 'text/javascript',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+          body: countVisit,
+        }),
+      );
+      await context.route('https://cloudflareinsights.com/**', (route) =>
+        route.fulfill({ status: 204 }),
+      );
       page.on('pageerror', (error) => problems.push(String(error)));
       page.on('console', (message) => {
         if (message.text().includes('Content Security Policy')) {

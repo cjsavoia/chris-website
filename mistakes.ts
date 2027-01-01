@@ -30,6 +30,18 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'www.chrissavoia.com leads to the same page',
   },
   {
+    file: 'public/_headers',
+    from: ' https://cloudflareinsights.com;',
+    to: ';',
+    caughtBy: '/ counts each visit once',
+  },
+  {
+    file: 'public/_headers',
+    from: ' https://static.cloudflareinsights.com;',
+    to: ';',
+    caughtBy: '/no-such-page counts each visit once',
+  },
+  {
     file: 'shared/base.css',
     from: 'margin: 0;',
     to: 'margin: 0;\n  min-width: 25rem;',

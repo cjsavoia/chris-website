@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { home, otherHosts } from './addresses.ts';
-import { expect, test } from './test.ts';
+import { expect, test, turnOffGraphics } from './test.ts';
 
 const missingPage = '/no-such-page';
 const pages = globSync('pages/*.ts')
@@ -69,9 +69,10 @@ for (const path of [...pages, missingPage]) {
   test(`${path} ends with the copyright and a small legal link in the bottom corners`, async ({
     page,
   }) => {
+    await turnOffGraphics(page);
+    await page.goto(path);
     for (const width of [320, 390, 1440, 1920]) {
       await page.setViewportSize({ width, height: 700 });
-      await page.goto(path);
       const footer = page.getByRole('contentinfo');
       await footer.scrollIntoViewIfNeeded();
       await expect(footer).toHaveText(/^\s*© Chris Savoia\s*Legal\s*$/);
@@ -84,6 +85,19 @@ for (const path of [...pages, missingPage]) {
       expect(box.height, 'easy to tap').toBeGreaterThan(smallestTap);
       await expect(legal).toHaveCSS('font-size', '11px');
     }
+  });
+
+  test(`${path} counts each visit once`, async ({ page }) => {
+    const visits: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().startsWith('https://cloudflareinsights.com/')) {
+        visits.push(request.url());
+      }
+    });
+    await turnOffGraphics(page);
+    await page.goto(path);
+    await expect.poll(() => visits.length).toBe(1);
+    await expect(page.locator('[data-cf-beacon]')).toHaveCount(1);
   });
 
   test(`${path} is accessible in light and dark mode`, async ({ page }) => {
