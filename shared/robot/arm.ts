@@ -1,5 +1,6 @@
 import { basis, inverse, type Matrix, multiply, spin, type Vector } from '../../robot/matrix.ts';
-import { showBeam } from './beam.ts';
+import { raysFrom, showBeam } from './beam.ts';
+import { createCable } from './cable.ts';
 import { look, type View } from './camera.ts';
 import { drawingSize, type Etching } from './etching.ts';
 import { load } from './load.ts';
@@ -27,7 +28,7 @@ type Place = {
 const models = { arm: 'ur10g-1750', gripper: 'robotiq-2f-85', laser: 'laser' } as const;
 const pointsPerSquareMeter = { small: 200_000, large: 420_000 } as const;
 const faintest = { small: 0.2, large: 0.45 } as const;
-const toolDetail = 5;
+const toolDetail = { gripper: 5, laser: 1.5 } as const;
 const sweepSpeed = 1.1;
 const sweepEnd = 3;
 const slowestFrame = 0.1;
@@ -40,8 +41,8 @@ const loadParts = async (density: number): Promise<Parts | undefined> => {
   };
   const [arm, gripper, laser] = await Promise.all([
     loadModel('arm', 1),
-    loadModel('gripper', toolDetail),
-    loadModel('laser', toolDetail),
+    loadModel('gripper', toolDetail.gripper),
+    loadModel('laser', toolDetail.laser),
   ]);
   return arm && gripper && laser && { arm, gripper, laser };
 };
@@ -88,6 +89,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const robot = standRobot(first, start);
   const routine = createRoutine(robot, first);
   const wires = new Map<Etching, Float32Array>();
+  const cable = createCable(parts.laser);
   let sweep = 0;
   let awake = false;
   let last = 0;
@@ -121,6 +123,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     const flange = links.at(-1) ?? spin(0);
     const isPen = tool === 'pen';
     const held = isPen ? 'gripper' : tool;
+    const fiber = held === 'laser' ? cable.pull(links, seconds) : undefined;
     render?.({
       view,
       shapes: [
@@ -128,7 +131,8 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
           const pose = links[index];
           return pose ? [{ part, pose }] : [];
         }),
-        ...mount(held, parts[held], flange, grip),
+        ...mount(held, parts[held], links, grip),
+        ...(fiber?.shapes ?? []),
       ],
       wire: wireFor(isPen, carried, flange),
       style,
@@ -137,8 +141,8 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
       tip,
       faintest: wanted.small ? faintest.small : faintest.large,
     });
-    showBeam(beam, view.toScreen(tip), isPen ? [] : etched);
-    awake = !resting || sweep < sweepEnd;
+    showBeam(beam, isPen ? [] : raysFrom(view, robot.hand(), etched));
+    awake = !resting || sweep < sweepEnd || fiber?.isStill === false;
     if (awake) {
       requestAnimationFrame(frame);
     }

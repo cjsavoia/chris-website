@@ -2,6 +2,12 @@ import type { Mistake } from '../mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
+    file: 'shared/robot/mesh.ts',
+    from: 'sides.length === 1 || new Set(sides).size > 1',
+    to: 'new Set(sides).size > 1',
+    caughtBy: 'a line is drawn all around every seal',
+  },
+  {
     file: 'shared/robot/browser.ts',
     from: "holder.matches('h1') ? holder : undefined",
     to: 'undefined',
@@ -69,6 +75,25 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/beam.ts',
+    from: 'Math.min(hypotenuseOf(inLens), lensRadius)',
+    to: 'hypotenuseOf(inLens) * 4',
+    caughtBy: 'the laser steers its beam through the lens, and never from beside it',
+  },
+  {
+    file: 'robot/rope.ts',
+    from: 'clear(obstacles);',
+    to: '',
+    caughtBy:
+      "the laser's cable keeps its length, bends gently and stays off the arm, on a desktop",
+  },
+  {
+    file: 'robot/rope.ts',
+    from: 'const sticking = 0.1;',
+    to: 'const sticking = 0;',
+    caughtBy: "the laser's cable comes to rest after the arm does, on a phone",
+  },
+  {
+    file: 'shared/robot/beam.ts',
     from: "beam.toggleAttribute('hidden', !last);",
     to: "beam.removeAttribute('hidden');",
     caughtBy: 'the laser beam goes out when a drawing is done',
@@ -120,5 +145,11 @@ export const mistakes: readonly Mistake[] = [
     from: 'drawing?.clear();',
     to: '',
     caughtBy: 'the robot draws the name, and draws it again with another tool',
+  },
+  {
+    file: 'robot/rope.ts',
+    from: 'isNew || seconds > longestSwing',
+    to: 'isNew',
+    caughtBy: "the laser's cable hangs still at once when motion is reduced",
   },
 ];

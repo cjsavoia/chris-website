@@ -120,6 +120,8 @@ robot.changeTool(laser);
 | `rules.ts`      | Keeps it above the floor, and clear of its shoulder, elbow and wrist singularities |
 | `motion.ts`     | Eases the hand towards the target                                                  |
 | `kinematics.ts` | Works out the six joint angles that put the hand there                             |
+| `rope.ts`       | Hangs a cable between two places, so that it swings, bends and stays off the arm   |
+| `knot.ts`       | How one knot of that cable pulls on the next                                       |
 
 The joints never turn faster than on
 [Universal Robots' data sheet](https://www.universal-robots.com/manuals/latest/en/datasheets/ur10g-1750/). The speed, from
@@ -137,6 +139,8 @@ The joints never turn faster than on
 | `places.ts`   | Turns places on the page into targets for the robot                 |
 | `writing.ts`  | Writes the name on the front page                                   |
 | `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws      |
+| `cable.ts`    | Runs the laser's fiber cable down the arm                           |
+| `beam.ts`     | Steers the beam through the lens                                    |
 | `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges   |
 
 In the list, the robot draws every link on the screen from top to bottom, except one that only peeks in at the bottom.
@@ -156,11 +160,16 @@ painting, so the page doesn't change color as it loads.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 
+Each model lists its parts. A part starts with five counts: its corners, then its rubber, dark, metal and blue faces.
+`mesh.ts` draws a thin line around the rubber seals and the blue caps.
+
 The models in `public/models/` come from
 [Universal Robots' ROS 2 description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description) and
 [PickNik's Robotiq description](https://github.com/PickNikRobotics/ros2_robotiq_gripper). Their
 [terms](public/models/LICENSE.txt) and [license](public/models/robotiq-2f-85-license.txt) cover them, not this
-repository's license, and the legal page shows their copyright lines. The laser was made for this site.
+repository's license, and the legal page shows their copyright lines. The laser was made for this site. It is a
+scanning head: mirrors inside steer the beam, so it can etch a drawing while the arm barely moves. The fiber cable
+slides through the clamp on the forearm, so the loop at the wrist grows when the arm stretches.
 
 ## License
 

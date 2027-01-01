@@ -65,6 +65,8 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform vec2 screen;
 uniform float size;
+uniform float sweep;
+uniform float lift;
 ${nearness}out float strength;
 void main() {
   vec4 start = pose * vec4(from, 1.0);
@@ -80,7 +82,9 @@ void main() {
   vec4 place = atEnd ? b : a;
   vec2 shift = vec2(-along.y, along.x) * side + along * (atEnd ? 0.5 : -0.5);
   place.xy += shift * size / screen * place.w;
-  strength = nearness(atEnd ? end.xyz : start.xyz);
+  place.z -= lift * place.w;
+  vec3 world = atEnd ? end.xyz : start.xyz;
+  strength = nearness(world) * step(world.z, sweep);
   bool shown = always > 0.5 || seenOne * seenTwo <= 0.0;
   gl_Position = shown ? place : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
