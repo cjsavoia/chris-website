@@ -82,7 +82,9 @@
   }
 
   .globe .bar {
-    bottom: 4%;
-    left: 1.25rem;
+    top: 0.75rem;
+    right: 1.25rem;
+    bottom: auto;
+    left: auto;
   }
 }

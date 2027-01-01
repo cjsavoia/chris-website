@@ -3,6 +3,7 @@ import type { Building } from './building.ts';
 import { createGlobe, type Globe } from './globe/globe.ts';
 import { loadRelief } from './globe/relief.ts';
 import { createRidges } from './globe/ridges.ts';
+import { createStreets } from './globe/streets.ts';
 import type { Tower } from './globe/towers.ts';
 import { loadWorld } from './globe/world.ts';
 
@@ -10,6 +11,7 @@ type Earth<Target> = {
   readonly towers: () => readonly Tower<Target>[];
   readonly building: Building;
   readonly isPhone: () => boolean;
+  readonly covered: () => number;
   readonly choose: (target: Target | undefined) => void;
   readonly moved: () => void;
 };
@@ -18,7 +20,7 @@ const zoomStep = 2;
 
 export const startEarth = async <Target>(
   stage: HTMLElement,
-  { towers, building, isPhone, choose, moved }: Earth<Target>,
+  { towers, building, isPhone, covered, choose, moved }: Earth<Target>,
 ): Promise<Globe | undefined> => {
   const canvas = must(stage, 'canvas', HTMLCanvasElement);
   const picture = document.createElement('canvas');
@@ -34,11 +36,14 @@ export const startEarth = async <Target>(
     stage.hidden = true;
     return;
   }
-  const globe = createGlobe({
+  let globe: Globe | undefined;
+  globe = createGlobe({
     canvas,
     pen,
     world,
     ridges: createRidges(picture, gl, relief),
+    streets: createStreets(() => globe?.repaint()),
+    covered,
     isPhone,
     towers,
     built: building.built,

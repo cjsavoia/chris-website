@@ -70,6 +70,10 @@ a {
   color: inherit;
 }
 
+:is(a, button, summary, input, label) {
+  touch-action: manipulation;
+}
+
 body > footer {
   display: flex;
   justify-content: space-between;

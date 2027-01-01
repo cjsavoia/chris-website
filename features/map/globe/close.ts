@@ -9,11 +9,10 @@ type Row = { readonly y: number; readonly from: number; readonly to: number };
 type Field = { readonly beside: number; readonly south: number; readonly north: number };
 
 export const closeUpFrom = 14;
-const coastsEndAt = 120;
 const steps = [5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001] as const;
 const rowsPerView = 26;
 const fade = { from: 1.5, over: 7 } as const;
-const strengths = { city: 0.42, sea: 0.14, land: 0.36, coast: 0.95 } as const;
+const strengths = { sea: 0.4, coast: 0.9 } as const;
 const almost = 1e-9;
 
 const fieldOf = ({ away }: Camera): Field => ({
@@ -107,24 +106,26 @@ const tracesOf = (camera: Camera, coasts: readonly (readonly Flat[])[], field: F
   return { land, coast };
 };
 
-export const drawCloseUp = (pen: Pen, camera: Camera, world: World, ink: string): void => {
+export const drawCloseUp = (
+  pen: Pen,
+  camera: Camera,
+  world: World,
+  ink: string,
+  clear: number,
+): void => {
   const field = fieldOf(camera);
   const rows = rowsIn(camera, field);
   pen.strokeStyle = ink;
   pen.lineWidth = 0.9;
-  if (camera.zoom > coastsEndAt) {
-    drawRows(pen, rows, strengths.city);
-  } else {
-    const { land, coast } = tracesOf(camera, coastsIn(camera, world, field), field);
-    drawRows(pen, rows, strengths.sea);
-    pen.save();
-    pen.clip(land, 'evenodd');
-    drawRows(pen, rows, strengths.land);
-    pen.restore();
-    pen.globalAlpha = strengths.coast;
-    pen.lineWidth = 1.2;
-    pen.lineJoin = 'round';
-    pen.stroke(coast);
-  }
+  const { land, coast } = tracesOf(camera, coastsIn(camera, world, field), field);
+  land.rect(-camera.width, -camera.height, camera.width * 3, camera.height * 3);
+  pen.save();
+  pen.clip(land, 'evenodd');
+  drawRows(pen, rows, strengths.sea * clear);
+  pen.restore();
+  pen.globalAlpha = strengths.coast * clear;
+  pen.lineWidth = 1.2;
+  pen.lineJoin = 'round';
+  pen.stroke(coast);
   pen.globalAlpha = 1;
 };

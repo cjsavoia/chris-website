@@ -13,7 +13,7 @@ export type Traveler = {
 };
 
 const farthest = 1;
-const closest = 2500;
+const closest = 24_000;
 const settleTime = 350;
 
 export const createTraveler = (home: Stop, { moved, landed }: Reactions): Traveler => {

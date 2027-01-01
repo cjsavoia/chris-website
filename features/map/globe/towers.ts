@@ -19,11 +19,17 @@ export type Standing<Target> = {
 };
 
 const onlyChosenFrom = 120;
-const picked = 40;
+const picked = 14;
+const pickedDot = 4;
 const base = 0.018;
 const perRoot = 0.017;
 const halo = 4;
 const thickness = 1.5;
+const flattened = 0.87;
+const rings = [
+  [7, 1],
+  [14, 0.5],
+] as const;
 
 const heightOf = ({ count, isPicked }: Tower<unknown>, zoom: number): number => {
   const height = base + Math.sqrt(isPicked ? Math.max(count, picked) : count) * perRoot;
@@ -38,6 +44,17 @@ const line = (pen: Pen, foot: Spot, tip: Spot): void => {
   pen.moveTo(foot.x, foot.y);
   pen.lineTo(tip.x, tip.y);
   pen.stroke();
+};
+
+const drawRing = (pen: Pen, { x, y }: Spot, color: string): void => {
+  pen.strokeStyle = color;
+  pen.lineWidth = thickness;
+  for (const [radius, strength] of rings) {
+    pen.globalAlpha = strength;
+    pen.beginPath();
+    pen.ellipse(x, y, radius, radius * flattened, 0, 0, 2 * Math.PI);
+    pen.stroke();
+  }
 };
 
 export const drawTowers = <Target>(
@@ -55,6 +72,9 @@ export const drawTowers = <Target>(
     return foot && tip && grown > 0 && isTold ? [{ tower, foot, tip }] : [];
   });
   for (const { tower, foot, tip } of standing.toReversed()) {
+    if (tower.isPicked) {
+      drawRing(pen, foot, beam);
+    }
     pen.strokeStyle = page;
     pen.lineWidth = halo;
     pen.globalAlpha = 0.9;
@@ -65,7 +85,13 @@ export const drawTowers = <Target>(
     pen.lineWidth = thickness;
     line(pen, foot, tip);
     pen.beginPath();
-    pen.arc(tip.x, tip.y, 1.4 + Math.sqrt(tower.count) * 0.16, 0, 2 * Math.PI);
+    pen.arc(
+      tip.x,
+      tip.y,
+      tower.isPicked ? pickedDot : 1.4 + Math.sqrt(tower.count) * 0.16,
+      0,
+      2 * Math.PI,
+    );
     pen.fill();
   }
   return standing;

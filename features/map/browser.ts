@@ -56,9 +56,21 @@ const card = createCard(must(document, '.map', HTMLElement), () => {
   globe?.repaint();
 });
 
+const covered = () => {
+  if (!(picked && small.matches)) {
+    return 0;
+  }
+  const { bottom } = must(stage, 'canvas', HTMLCanvasElement).getBoundingClientRect();
+  return Math.max(bottom + scrollY - picked.item.getBoundingClientRect().top, 0);
+};
+
 const pick = (place: Place) => {
   card.open(place);
   picked = place;
+  if (small.matches) {
+    scrollTo({ top: 0 });
+  }
+  globe?.focus(place.at);
   if (isCity()) {
     setHash(`#${slugOf(place.name)}`);
   }
@@ -174,6 +186,7 @@ globe = await startEarth(stage, {
   towers,
   building,
   isPhone: () => small.matches,
+  covered,
   choose: openOnGlobe,
   moved: () => arm?.wake(),
 });

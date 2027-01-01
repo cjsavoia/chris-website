@@ -1,4 +1,5 @@
 import type { Camera } from './camera.ts';
+import { partsOf } from './program.ts';
 import type { Relief } from './relief.ts';
 import { ridgeFragment, ridgeVertex } from './shaders.ts';
 import { spanSeenFrom } from './span.ts';
@@ -27,11 +28,6 @@ const linesFor = ({ isPhone, zoom }: Camera) => {
 };
 const moreLines = { from: 1.3, over: 0.9 } as const;
 const sharpest = 3;
-
-const partsOf = (color: string): readonly [number, number, number] => {
-  const [red = 0, green = 0, blue = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
-  return [red / 255, green / 255, blue / 255];
-};
 
 const prepare = (gl: WebGL2RenderingContext, { width, height, pixels }: Relief) => {
   const program = gl.createProgram();

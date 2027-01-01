@@ -8,7 +8,9 @@ import { type Inks, type Pen, type Written, writeNames } from './names.ts';
 import type { Ridges } from './ridges.ts';
 import { rimOf } from './rim.ts';
 import { crowdOf, middleOf, positionOf, reachOf } from './sphere.ts';
+import { clearnessOf, type Streets } from './streets.ts';
 import { type Labeled, targetAt } from './targets.ts';
+import { layers } from './tiles.ts';
 import { enableTouch } from './touch.ts';
 import { drawTowers, type Standing, type Tower, tipOf } from './towers.ts';
 import { createTraveler } from './traveler.ts';
@@ -19,6 +21,8 @@ type Subject<Target> = {
   readonly pen: Pen;
   readonly world: World;
   readonly ridges: Ridges;
+  readonly streets: Streets | undefined;
+  readonly covered: () => number;
   readonly isPhone: () => boolean;
   readonly towers: () => readonly Tower<Target>[];
   readonly built: () => number;
@@ -29,6 +33,7 @@ export type Globe = {
   readonly repaint: () => void;
   readonly fit: () => void;
   readonly show: (places: readonly Vector[], isWide?: boolean) => void;
+  readonly focus: (place: Vector) => void;
   readonly zoom: (scale: number) => void;
   readonly isMoving: () => boolean;
   readonly rim: () => Spot;
@@ -36,10 +41,12 @@ export type Globe = {
 };
 
 const home: Stop = { center: { longitude: -60, latitude: 45 }, radius: 1 };
-const closest = { alone: 40, crowd: 900 } as const;
-const room = { city: 0.74, wide: 0.55, onPhone: 0.66 } as const;
+const closest = { alone: 3000, crowd: 6000, picked: 9000 } as const;
+const room = { city: 0.74, wide: 0.55, onPhone: 0.52 } as const;
 const sharpest = 3;
-const pixelsPerName = { close: 40, far: 62 } as const;
+const nearest = 24_000;
+const doubleTapZoom = 2.5;
+const pixelsPerName = { close: 28, far: 62 } as const;
 
 const inksOf = (canvas: HTMLElement): Inks => {
   const { color, outlineColor } = getComputedStyle(canvas);
@@ -48,7 +55,8 @@ const inksOf = (canvas: HTMLElement): Inks => {
 };
 
 export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
-  const { canvas, pen, world, ridges, isPhone, towers, built, choose, moved } = subject;
+  const { canvas, pen, world, ridges, streets, covered, isPhone, towers, built, choose, moved } =
+    subject;
   const traveler = createTraveler(home, { moved, landed: moved });
   let [width, height] = [0, 0];
   let isWaiting = false;
@@ -57,7 +65,10 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
 
   const camera = (): Camera => {
     const { center, radius } = traveler.stop();
-    return aimCamera({ center, zoom: radius }, { width, height, isPhone: isPhone() });
+    return aimCamera(
+      { center, zoom: radius },
+      { width, height, isPhone: isPhone(), covered: covered() },
+    );
   };
 
   const paint = () => {
@@ -68,7 +79,14 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
     pen.clearRect(0, 0, width, height);
     if (isClose) {
-      drawCloseUp(pen, now, world, inks.ink);
+      const clear = streets ? clearnessOf(now, layers.main) : 0;
+      if (clear < 1) {
+        drawCloseUp(pen, now, world, inks.ink, 1 - clear);
+      }
+      if (streets && clear > 0) {
+        streets.draw(now, inks.ink);
+        pen.drawImage(streets.picture, 0, 0, width, height);
+      }
     } else {
       ridges.draw(now, { ...inks, isDark: chosen().view !== 'light' });
       pen.drawImage(ridges.picture, 0, 0, width, height);
@@ -103,6 +121,14 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     traveler.flyTo(next);
     repaint();
   };
+  const zoomAt = (spot: Spot, scale: number, go: (next: Stop) => void) => {
+    const { center, radius } = traveler.stop();
+    const ground = camera().toGround(spot);
+    const next = Math.min(Math.max(radius * scale, home.radius), nearest);
+    const frame = { width, height, isPhone: isPhone(), covered: covered() };
+    const after = aimCamera({ center, zoom: next }, frame);
+    go({ center: ground && next > closeUpFrom ? after.hold(ground, spot) : center, radius: next });
+  };
   const moveTo = (next: Stop) => {
     traveler.moveTo(next);
     repaint();
@@ -110,13 +136,13 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
 
   enableTouch(canvas, {
     drag: (x, y) => moveTo({ ...traveler.stop(), center: camera().drag(x, y) }),
-    pinch: (scale) => {
-      const { center, radius } = traveler.stop();
-      moveTo({ center, radius: radius * scale });
-    },
+    pinch: (scale, spot) => zoomAt(spot, scale, moveTo),
+    doubleTap: (spot) => zoomAt(spot, doubleTapZoom, flyTo),
     tap: (spot) => {
       paint();
-      choose(targetAt(standing, written, spot));
+      const target = targetAt(standing, written, spot);
+      choose(target);
+      return Boolean(target);
     },
     hover: (spot) => {
       canvas.style.cursor = targetAt(standing, written, spot) ? 'pointer' : '';
@@ -147,6 +173,10 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
       const most = crowd.length > 1 ? closest.crowd : closest.alone;
       const radius = Math.min(space / reachOf(crowd, middle), most);
       flyTo({ center: positionOf(middle), radius });
+    },
+    focus: (place) => {
+      const radius = Math.max(traveler.stop().radius, closest.picked);
+      flyTo({ center: positionOf(place), radius });
     },
     zoom: (scale) => {
       const { center, radius } = traveler.stop();
