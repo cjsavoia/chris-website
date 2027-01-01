@@ -3,8 +3,8 @@ import type { Mistake } from '../mistake.ts';
 export const mistakes: readonly Mistake[] = [
   {
     file: 'shared/robot/mesh.ts',
-    from: 'sides.size > 1 || normals.length !== 2',
-    to: 'normals.length > 2',
+    from: 'sides.length === 1 || new Set(sides).size > 1',
+    to: 'new Set(sides).size > 1',
     caughtBy: 'a line is drawn all around every seal',
   },
   {

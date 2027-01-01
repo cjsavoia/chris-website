@@ -15,7 +15,7 @@ const linesOf = (edges: Float32Array) =>
   );
 
 test('every joint of the arm keeps its rubber seal', () => {
-  const seals = armParts().map(({ patches }) => patches.rubber.length / 3);
+  const seals = armParts().map(({ seal }) => seal.length / 3);
   expect(seals).toHaveLength(7);
   expect(
     Math.min(...seals),
@@ -24,12 +24,12 @@ test('every joint of the arm keeps its rubber seal', () => {
 });
 
 test('a line is drawn all around every seal', () => {
-  for (const { patches, places, seams } of armParts()) {
+  for (const { seal, places, seams } of armParts()) {
     const drawn = new Set(
       linesOf(seams).flatMap((line) => [line.subarray(0, 3).join(), line.subarray(3, 6).join()]),
     );
     const corners = new Set(
-      Array.from(patches.rubber, (index) => places.subarray(index * 3, index * 3 + 3).join()),
+      Array.from(seal, (index) => places.subarray(index * 3, index * 3 + 3).join()),
     );
     expect([...corners].filter((corner) => !drawn.has(corner))).toEqual([]);
   }
