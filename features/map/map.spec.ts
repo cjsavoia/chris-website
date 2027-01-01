@@ -1,129 +1,139 @@
 import type { Page } from '@playwright/test';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
-import { lensAt, onSphere, type Position, project, turn, type View } from './globe/sphere.ts';
 
-const home: Position = { longitude: -42, latitude: 32 };
-const puntaCana: Position = { longitude: -68.372, latitude: 18.555 };
+const item = (page: Page, name: string) =>
+  page
+    .locator('.areas > li')
+    .filter({ has: page.getByRole('heading', { name, exact: true, includeHidden: true }) });
+const placesIn = (page: Page, name: string) => item(page, name).locator('ul').getByRole('link');
+const chosen = (page: Page) => page.locator('.chosen');
+const search = (page: Page) => page.getByRole('searchbox', { name: 'Search' });
+const kinds = (page: Page) => page.getByRole('group', { name: 'Kinds' }).locator('p > *');
 
-const area = (page: Page, name: string) =>
-  page.locator('.areas > li').filter({ has: page.getByRole('heading', { name, exact: true }) });
-const placesIn = (page: Page, name: string) => area(page, name).getByRole('link');
-const globe = (page: Page) => page.locator('.globe canvas');
-
-const measure = async (
-  page: Page,
-  center: Position,
-): Promise<View & { readonly corner: View['middle'] }> => {
-  const box = await globe(page).boundingBox();
-  const { x = 0, y = 0, width = 0 } = box ?? {};
-  const porthole = width / 2 - 1;
-  const middle = { x: width / 2, y: width / 2 };
-  return { center, porthole, radius: porthole, middle, corner: { x, y } };
-};
-
-const press = async (page: Page, view: Awaited<ReturnType<typeof measure>>, at: Position) => {
-  const spot = project(view, lensAt(view.center), onSphere(at));
-  expect(spot, 'This place is on the far side of the globe.').toBeDefined();
-  await page.mouse.click(view.corner.x + (spot?.x ?? 0), view.corner.y + (spot?.y ?? 0));
-};
-
-test('a visitor narrows the places by word and kind', async ({ page }) => {
+test('a visitor finds a place by its words, and the city it is in', async ({ page }) => {
   await page.goto('/map');
   const status = page.getByRole('status');
-  const search = page.getByRole('searchbox', { name: 'Search' });
-  await search.fill('quebec chateau');
+  await search(page).fill('quebec chateau');
   await expect(placesIn(page, 'Québec City')).toHaveText(['Hôtel Château Laurier']);
   await expect(status).toHaveText('1 place');
-  await page.getByRole('button', { name: 'Food', exact: true }).click();
+  await search(page).fill('nowhere at all');
   await expect(status).toHaveText('Nothing matches.');
   await page.getByRole('button', { name: 'Clear search' }).click();
-  await expect(area(page, 'Québec City')).toContainText('Canada · 4');
-  await expect(area(page, 'Venice')).toBeHidden();
+  await expect(item(page, 'Québec City')).toContainText('Canada · 7');
   await expect(placesIn(page, 'Québec City').first()).toBeHidden();
 });
 
-test('an area opens, closes the one before it, and can be shared', async ({ page }) => {
-  await page.goto('/map');
-  await expect(globe(page)).toBeVisible();
-  await area(page, 'Venice').getByRole('heading').click();
-  await expect(placesIn(page, 'Venice')).toBeInViewport();
-  await area(page, 'Ottawa').getByRole('heading').click();
-  await expect(placesIn(page, 'Venice')).toBeHidden();
-  await expect(page).toHaveURL('/map#ottawa');
-  await page.reload();
-  await expect(placesIn(page, 'Ottawa')).toBeInViewport();
-  await area(page, 'Ottawa').getByRole('heading').click();
-  await expect(placesIn(page, 'Ottawa')).toBeHidden();
-  await expect(page).toHaveURL('/map');
-});
-
-test('an area stays under the pointer when the one above it closes', async ({ page }) => {
-  await page.goto('/map');
-  await area(page, 'Boston').getByRole('heading').click();
-  const heading = area(page, 'Sicily').getByRole('heading');
-  await heading.scrollIntoViewIfNeeded();
-  const before = await heading.boundingBox();
-  await heading.click();
-  await expect(placesIn(page, 'Boston').first()).toBeHidden();
-  await expect(placesIn(page, 'Sicily').first()).toBeVisible();
-  const moved = Math.abs(((await heading.boundingBox())?.y ?? 99) - (before?.y ?? 0));
-  expect(moved).toBeLessThanOrEqual(1);
-});
-
-test('a press on the globe opens the area there, also after a turn and a zoom', async ({
+test('a city comes first, then only the kinds it has, and back leads out again', async ({
   page,
 }) => {
   await page.goto('/map');
-  await expect(globe(page)).toBeVisible();
-  const view = await measure(page, home);
-  await press(page, view, puntaCana);
-  await expect(placesIn(page, 'Dominican Republic').first()).toBeInViewport();
-  await page.goto('/bookmarks');
-  await page.goto('/map');
-  await expect(globe(page)).toBeVisible();
-  const [x, y] = [view.corner.x + view.middle.x, view.corner.y + view.middle.y];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 90, y + 40);
-  await page.mouse.up();
-  await expect(placesIn(page, 'Dominican Republic').first()).toBeHidden();
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  const { corner } = await measure(page, home);
-  const closer = { ...view, corner, center: turn(view, 90, 40), radius: view.radius * 2 };
-  await press(page, closer, puntaCana);
-  await expect(placesIn(page, 'Dominican Republic').first()).toBeInViewport();
+  await item(page, 'Paris').getByRole('heading').click();
+  await expect(page).toHaveURL('/map/paris');
+  await expect(page).toHaveTitle('Paris · Map by Chris Savoia');
+  await expect(chosen(page)).toContainText('France · 66 places');
+  await expect(search(page)).toHaveValue('Paris');
+  await expect(kinds(page).first()).toHaveText('All 66');
+  await page.getByRole('button', { name: /^Stays/ }).click();
+  await expect(page).toHaveURL('/map/paris?kind=stays');
+  const shown = placesIn(page, 'Paris').filter({ visible: true });
+  const count = await shown.count();
+  await expect(page.getByRole('button', { name: /^Stays/ })).toHaveText(`Stays ${count}`);
+  await page.reload();
+  await expect(shown).toHaveCount(count);
+  await page.goBack();
+  await expect(page).toHaveURL('/map');
+  await expect(chosen(page)).toBeHidden();
+  await expect(item(page, 'Boston')).toBeVisible();
 });
 
-test('on a phone, the globe and the first area share the screen', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
+test('a country is found by name, lists its cities, and passes the kind on', async ({ page }) => {
   await page.goto('/map');
-  await expect(globe(page)).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.areas').getByRole('heading').first()).toBeInViewport({ ratio: 1 });
+  await search(page).fill('italy');
+  await search(page).press('Enter');
+  await expect(page).toHaveURL('/map/italy');
+  await expect(chosen(page)).toContainText('51 places');
+  const cities = page.locator('.areas > li').filter({ visible: true });
+  await expect(cities).toHaveCount(8);
+  await page.getByRole('button', { name: /^Food/ }).click();
+  await expect(placesIn(page, 'Sicily').first()).toBeVisible();
+  await item(page, 'Sicily').getByRole('heading').click();
+  await expect(page).toHaveURL('/map/sicily?kind=food');
+  await chosen(page).getByRole('link', { name: 'Italy' }).click();
+  await expect(page).toHaveURL(/\/map\/italy/);
 });
 
-test('on a phone, a link to an area shows the globe and the area together', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const time of ['first', 'second']) {
-    await page.goto('/map#ottawa');
-    await expect(placesIn(page, 'Ottawa').first(), time).toBeInViewport();
-    await expect(globe(page), time).toBeInViewport({ ratio: 1 });
-  }
+test('typing over a city searches everywhere', async ({ page }) => {
+  await page.goto('/map/providence');
+  await expect(search(page)).toHaveValue('Providence');
+  await page.keyboard.type('venice');
+  await expect(search(page)).toHaveValue('venice');
+  await expect(page).toHaveURL('/map');
+  await expect(item(page, 'Venice')).toBeVisible();
+});
+
+test('a place shows its note, opens in both maps and has its own link', async ({ page }) => {
+  await page.goto('/map/providence');
+  const place = page.locator('[data-picked]');
+  await page.getByRole('link', { name: 'The Hot Club' }).click();
+  await expect(place).toContainText('Best summer views');
+  await expect(page).toHaveURL('/map/providence#the-hot-club');
+  const apple = new URL(
+    (await place.getByRole('link', { name: 'Apple Maps' }).getAttribute('href')) ?? '',
+  );
+  expect(apple.searchParams.get('query')).toBe('The Hot Club');
+  expect(apple.searchParams.get('center')).toBe('41.817,-71.402');
+  const google = place.getByRole('link', { name: 'Google Maps' });
+  await expect(google).toHaveAttribute('href', /query=The%20Hot%20Club%2C%20Providence$/);
+  await page.reload();
+  await expect(place).toContainText('The Hot Club');
+  await page.keyboard.press('Escape');
+  await expect(place).toHaveCount(0);
+  await expect(page).toHaveURL('/map/providence');
+});
+
+test('a city and a place can be shared, and a city exported', async ({ page, request }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (text: string) => Promise.resolve(Object.assign(window, { text })) },
+    });
+  });
+  const copied = () => page.evaluate(() => (window as unknown as { text: string }).text);
+  await page.goto('/map/providence?kind=food');
+  await chosen(page).getByText('Share', { exact: true }).click();
+  await chosen(page)
+    .getByRole('button', { name: /^Share this page/ })
+    .click();
+  await expect(chosen(page).getByRole('button')).toContainText('Link copied');
+  expect(new URL(await copied()).pathname).toBe('/map/providence');
+  const file = await chosen(page)
+    .getByRole('link', { name: 'Google My Maps' })
+    .getAttribute('href');
+  const places = await (await request.get(file ?? '')).text();
+  expect(places.match(/<Placemark>/g)).toHaveLength(25);
+  expect(places).toContain('<coordinates>-71.402,41.817</coordinates>');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'The Hot Club' }).click();
+  await page.locator('[data-picked]').getByRole('button', { name: 'Share' }).click();
+  await expect.poll(copied).toMatch(/\/map\/providence#the-hot-club$/);
 });
 
 test('without graphics, the list still opens and searches', async ({ page }) => {
   await turnOffGraphics(page);
   await page.goto('/map');
-  await page.getByRole('searchbox', { name: 'Search' }).fill('taormina cocktail');
+  await search(page).fill('taormina cocktail');
   await expect(placesIn(page, 'Sicily')).toHaveText(['Daiquiri', 'Morgana Lounge Bar']);
-  await expect(globe(page)).toBeHidden();
+  await expect(page.locator('.globe')).toBeHidden();
 });
 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('every area still opens', async ({ page }) => {
+  test('a city still has its page, with its places and its file', async ({ page }) => {
     await page.goto('/map');
-    await area(page, 'Venice').getByRole('heading').click();
+    await item(page, 'Venice').getByRole('heading').click();
+    await expect(page).toHaveURL('/map/venice');
     await expect(placesIn(page, 'Venice')).toHaveText('Venice');
+    await chosen(page).getByText('Share', { exact: true }).click();
+    await expect(chosen(page).getByRole('link', { name: 'Google My Maps' })).toBeVisible();
   });
 });

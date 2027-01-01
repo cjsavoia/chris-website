@@ -1,0 +1,123 @@
+import type { Camera } from './camera.ts';
+import type { Relief } from './relief.ts';
+import { ridgeFragment, ridgeVertex } from './shaders.ts';
+import { spanSeenFrom } from './span.ts';
+
+type Shades = {
+  readonly ink: string;
+  readonly page: string;
+  readonly isDark: boolean;
+};
+export type Ridges = {
+  readonly picture: HTMLCanvasElement;
+  readonly draw: (camera: Camera, shades: Shades) => void;
+};
+
+const ground = { columns: 720, rows: 360 } as const;
+const lines = { columns: 1440, rows: 400, onPhone: 300 } as const;
+const moreLines = { from: 1.3, over: 0.9 } as const;
+const sharpest = 3;
+
+const partsOf = (color: string): readonly [number, number, number] => {
+  const [red = 0, green = 0, blue = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
+  return [red / 255, green / 255, blue / 255];
+};
+
+const prepare = (gl: WebGL2RenderingContext, { width, height, pixels }: Relief) => {
+  const program = gl.createProgram();
+  for (const [kind, source] of [
+    [gl.VERTEX_SHADER, ridgeVertex],
+    [gl.FRAGMENT_SHADER, ridgeFragment],
+  ] as const) {
+    const shader = gl.createShader(kind);
+    if (shader) {
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+  }
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.enable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const names = new Map<string, WebGLUniformLocation | null>();
+  return (name: string) => {
+    if (!names.has(name)) {
+      names.set(name, gl.getUniformLocation(program, name));
+    }
+    return names.get(name) ?? null;
+  };
+};
+
+export const createRidges = (
+  picture: HTMLCanvasElement,
+  gl: WebGL2RenderingContext,
+  relief: Relief,
+): Ridges => {
+  let at = prepare(gl, relief);
+  let last = '';
+  picture.addEventListener('webglcontextlost', (event) => event.preventDefault());
+  picture.addEventListener('webglcontextrestored', () => {
+    at = prepare(gl, relief);
+    last = '';
+  });
+
+  const drawRows = ({ eye }: Camera, columns: number, rows: number) => {
+    const span = spanSeenFrom(eye, columns, rows);
+    gl.uniform2i(at('first'), span.column, span.row);
+    gl.uniform2f(at('cells'), columns, rows);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (span.columns + 1), span.rows);
+  };
+
+  const draw = (camera: Camera, { ink, page, isDark }: Shades) => {
+    const { width, height, isPhone, zoom } = camera;
+    gl.viewport(0, 0, picture.width, picture.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(at('camera'), false, camera.matrix);
+    gl.uniform3fv(at('eye'), camera.eye);
+    gl.uniform2f(at('halfSize'), width / 2, height / 2);
+    gl.uniform3fv(at('ink'), partsOf(ink));
+    gl.uniform3fv(at('page'), partsOf(page));
+    gl.uniform1f(at('isDark'), Number(isDark));
+    gl.uniform1i(at('isGround'), 1);
+    drawRows(camera, ground.columns, ground.rows);
+    gl.uniform1i(at('isGround'), 0);
+    gl.depthMask(false);
+    const rows = isPhone ? lines.onPhone : lines.rows;
+    const more = Math.min(Math.max((zoom - moreLines.from) / moreLines.over, 0), 1);
+    for (const [between, strongest] of [
+      [0, 1],
+      [0.5, more],
+    ] as const) {
+      if (strongest > 0) {
+        gl.uniform1f(at('between'), between);
+        gl.uniform1f(at('strongest'), strongest);
+        drawRows(camera, lines.columns, rows);
+      }
+    }
+    gl.depthMask(true);
+  };
+
+  return {
+    picture,
+    draw: (camera, shades) => {
+      const sharpness = Math.min(devicePixelRatio, sharpest);
+      const wanted = JSON.stringify([camera, shades, sharpness]);
+      if (wanted === last || gl.isContextLost()) {
+        return;
+      }
+      last = wanted;
+      const [width, height] = [camera.width * sharpness, camera.height * sharpness].map(Math.round);
+      if (width && height && (picture.width !== width || picture.height !== height)) {
+        Object.assign(picture, { width, height });
+      }
+      draw(camera, shades);
+    },
+  };
+};

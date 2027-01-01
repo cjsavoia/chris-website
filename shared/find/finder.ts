@@ -8,10 +8,12 @@ export type Wanted = { readonly words: readonly string[]; readonly topic: string
 export type Finder = {
   readonly input: HTMLInputElement;
   readonly showOnly: (topic: string) => void;
+  readonly name: (text: string, topic?: string) => void;
 };
 type Reactions = {
   readonly change: (wanted: Wanted) => void;
   readonly enter: () => void;
+  readonly hint?: string;
 };
 
 const everything = 'All';
@@ -25,29 +27,39 @@ export const plain = (text: string): string =>
 export const enableFinder = (
   search: HTMLElement,
   group: string,
-  { change, enter }: Reactions,
+  { change, enter, hint }: Reactions,
 ): Finder => {
   const input = must(search, 'input', HTMLInputElement);
   const clearer = must(search, '.words button', HTMLButtonElement);
   const topics = [...search.querySelectorAll<HTMLElement>('[data-topic]')];
   const bringIntoView = enableSideways(must(search, '.topics', HTMLElement));
   let topic = everything;
+  let named = '';
 
   const update = () => {
     clearer.hidden = !input.value;
     change({
-      words: plain(input.value).split(/\s+/).filter(Boolean),
+      words: (named ? '' : plain(input.value)).split(/\s+/).filter(Boolean),
       topic: topic === everything ? undefined : topic,
     });
   };
 
+  const edit = () => {
+    if (named) {
+      named = '';
+      choose(everything);
+    } else {
+      update();
+    }
+  };
+
   const clear = () => {
     input.value = '';
-    update();
+    edit();
   };
 
   const showHint = () => {
-    const everywhere = mouse.matches ? 'Type to search' : 'Search';
+    const everywhere = hint ?? (mouse.matches ? 'Type to search' : 'Search');
     input.placeholder = topic === everything ? everywhere : `Search ${topic}`;
   };
 
@@ -65,7 +77,12 @@ export const enableFinder = (
     update();
   };
 
-  input.addEventListener('input', update);
+  input.addEventListener('input', edit);
+  input.addEventListener('focus', () => {
+    if (named) {
+      input.select();
+    }
+  });
   input.addEventListener('keydown', ({ key, isComposing }) => {
     if (isComposing) {
       return;
@@ -98,6 +115,11 @@ export const enableFinder = (
     input,
     showOnly: (wanted) => {
       input.value = '';
+      choose(wanted);
+    },
+    name: (text, wanted = everything) => {
+      named = text;
+      input.value = text;
       choose(wanted);
     },
   };

@@ -14,6 +14,8 @@ export const sendTypingTo = (input: HTMLInputElement): void => {
       event.preventDefault();
     }
     input.focus({ preventScroll: true });
-    input.setSelectionRange(input.value.length, input.value.length);
+    if (input.selectionStart === input.selectionEnd) {
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
   });
 };

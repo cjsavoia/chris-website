@@ -1,0 +1,99 @@
+.places {
+  grid-row: 1;
+  grid-column: 1;
+  min-height: 60svh;
+}
+
+.places h2 {
+  margin: 0;
+  font-size: var(--link);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.chosen:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.5rem 0 1rem;
+}
+
+.chosen > div {
+  display: contents;
+}
+
+.chosen p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.places :is(small, p),
+.credit {
+  color: var(--quiet);
+}
+
+.share {
+  position: relative;
+  flex: none;
+}
+
+.share summary,
+.card .action {
+  gap: 0.5rem;
+  justify-content: center;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.share summary {
+  list-style: none;
+}
+
+.share summary::-webkit-details-marker {
+  display: none;
+}
+
+.sheet {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 4;
+  width: 17rem;
+  box-sizing: border-box;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--page);
+}
+
+.sheet > :not([hidden]) {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sheet > :not([hidden]) ~ a {
+  border-top: 1px solid var(--line);
+}
+
+.sheet small {
+  display: block;
+}
+
+@media (width < 60rem) {
+  .places {
+    grid-row: 2;
+  }
+}

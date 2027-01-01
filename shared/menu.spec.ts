@@ -1,6 +1,7 @@
 import { expect, test, turnOffGraphics } from './test.ts';
 
 const isOutside: ReadonlySet<string> = new Set(['/', '/legal']);
+const isInside = (path: string) => path.lastIndexOf('/') > 0;
 
 test.beforeEach(({ page }) => turnOffGraphics(page));
 
@@ -10,7 +11,9 @@ test('the menu leads to every page and marks the one a visitor is on', async ({
 }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(([, found = '']) => new URL(found));
-  const wanted = listed.map(({ pathname }) => pathname).filter((path) => !isOutside.has(path));
+  const wanted = listed
+    .map(({ pathname }) => pathname)
+    .filter((path) => !isOutside.has(path) && !isInside(path));
   await page.goto('/');
   const links = page.getByRole('navigation', { name: 'Pages' }).getByRole('link');
   const names = await links.allTextContents();
@@ -31,8 +34,9 @@ test('on a phone, every page has the menu in the same place', async ({ page, req
   const paths = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(
     ([, found = '']) => new URL(found).pathname,
   );
+  const inside = paths.filter(isInside).slice(0, 1);
   const opener = page.getByRole('button', { name: 'Menu' });
-  for (const path of [...paths, '/no-such-page']) {
+  for (const path of [...paths.filter((one) => !isInside(one)), ...inside, '/no-such-page']) {
     await page.goto(path);
     expect(await opener.boundingBox(), path).toEqual({ x: 256, y: 20, width: 44, height: 44 });
     await page.getByRole('button', { name: 'Settings' }).click();

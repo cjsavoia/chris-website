@@ -1,0 +1,79 @@
+.topics {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.topics p {
+  display: flex;
+  height: 100%;
+  margin: 0;
+  border-radius: calc(var(--bar) / 2 - var(--bar-line) - var(--bar-gap));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.topics a.pill {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.topics .pill small {
+  margin-left: 0.25rem;
+  opacity: 0.75;
+}
+
+.topics :is(button, .pill) {
+  flex: none;
+  padding: 0 0.875rem;
+  border: 0;
+  color: var(--quiet);
+  background: none;
+  font: inherit;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .topics .pill:not([aria-pressed="true"]):hover {
+    color: var(--ink);
+  }
+}
+
+.topics .pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.topics .pill[aria-pressed="true"]:focus-visible {
+  outline-color: var(--page);
+}
+
+.topics :is(.before, .after) {
+  position: absolute;
+  inset-block: 0;
+  display: none;
+  width: 3.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.topics .before {
+  left: 0;
+  background: linear-gradient(to left, transparent, var(--page) 55%);
+}
+
+.topics .after {
+  right: 0;
+  justify-content: end;
+  background: linear-gradient(to right, transparent, var(--page) 55%);
+}
+
+.topics[data-before] .before,
+.topics[data-after] .after {
+  display: flex;
+  align-items: center;
+}

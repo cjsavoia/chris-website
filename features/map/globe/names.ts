@@ -1,6 +1,7 @@
 import type { Spot } from '../../../shared/robot/camera.ts';
-import type { Inks, Pen } from './pen.ts';
 
+export type Pen = CanvasRenderingContext2D;
+export type Inks = { readonly ink: string; readonly page: string; readonly beam: string };
 export type Name = { readonly text: string; readonly at: Spot; readonly strong: boolean };
 type Box = {
   readonly left: number;
@@ -8,13 +9,13 @@ type Box = {
   readonly right: number;
   readonly bottom: number;
 };
+type Room = { readonly width: number; readonly height: number; readonly most: number };
 export type Written<Kind extends Name> = { readonly name: Kind; readonly box: Box };
 
 const size = 12;
 const gap = 7;
 const halo = 4;
 const air = 3;
-const mostNames = 60;
 
 const touch = (one: Box, other: Box): boolean =>
   one.left < other.right &&
@@ -22,10 +23,8 @@ const touch = (one: Box, other: Box): boolean =>
   one.top < other.bottom &&
   other.top < one.bottom;
 
-const isInside = ({ left, right, top, bottom }: Box, middle: Spot, porthole: number): boolean =>
-  [left, right].every((x) =>
-    [top, bottom].every((y) => Math.hypot(x - middle.x, y - middle.y) < porthole),
-  );
+const isInside = ({ left, right, top, bottom }: Box, { width, height }: Room): boolean =>
+  left >= 0 && right <= width && top >= 0 && bottom <= height;
 
 const boxesFor = ({ at }: Name, width: number): readonly Box[] => {
   const [top, bottom] = [at.y - size / 2 - air, at.y + size / 2 + air];
@@ -43,7 +42,7 @@ export const writeNames = <Kind extends Name>(
   pen: Pen,
   { ink, page }: Inks,
   names: readonly Kind[],
-  { middle, porthole }: { readonly middle: Spot; readonly porthole: number },
+  room: Room,
 ): readonly Written<Kind>[] => {
   const written: Written<Kind>[] = [];
   pen.font = `500 ${size}px ${getComputedStyle(pen.canvas).fontFamily}`;
@@ -54,8 +53,7 @@ export const writeNames = <Kind extends Name>(
     const width = pen.measureText(name.text).width;
     const box = boxesFor(name, width).find(
       (candidate) =>
-        isInside(candidate, middle, porthole) &&
-        !written.some((other) => touch(candidate, other.box)),
+        isInside(candidate, room) && !written.some((other) => touch(candidate, other.box)),
     );
     if (box) {
       written.push({ name, box });
@@ -68,7 +66,7 @@ export const writeNames = <Kind extends Name>(
       pen.fillText(name.text, box.left, y);
       pen.globalAlpha = 1;
     }
-    if (written.length === mostNames) {
+    if (written.length === room.most) {
       break;
     }
   }

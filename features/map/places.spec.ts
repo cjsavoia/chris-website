@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { database } from '../../shared/database/database.ts';
 import { dot, middleOf, onSphere } from './globe/sphere.ts';
+import { groups } from './groups.ts';
+import { pictureOf } from './picture.ts';
 import { area, place } from './tables.ts';
+import { slugOf } from './words.ts';
 
 const kilometersAcrossEarth = 6371;
 const farthestFromItsArea = 350;
@@ -19,4 +23,24 @@ test('every place is close to the rest of its area, and every area has a place',
       );
     }
   }
+});
+
+test('every city, country and place has an address of its own', () => {
+  const pages = groups.map(({ name }) => slugOf(name));
+  expect(pages.filter((slug, index) => !slug || pages.indexOf(slug) !== index)).toEqual([]);
+  for (const { name, places } of groups.filter(({ areas }) => areas.length === 1)) {
+    const slugs = places.map((one) => slugOf(one.name));
+    expect(
+      slugs.filter((slug, index) => !slug || slugs.indexOf(slug) !== index),
+      name,
+    ).toEqual([]);
+  }
+});
+
+test('every city and country has a picture for when it is shared', () => {
+  const missing = groups.filter(({ name }) => !existsSync(`features/map${pictureOf(name).path}`));
+  expect(
+    missing.map(({ name }) => name),
+    'Run `npm run pictures`.',
+  ).toEqual([]);
 });

@@ -1,5 +1,5 @@
 {
-  "id": "b8fabe74-7021-4a55-80c6-ca54732085e5",
+  "id": "914fb211-9508-4867-8b90-2d57a51ff852",
   "prevId": "63348292-a6f2-4fe4-ba5e-7c0a8396ab6a",
   "version": "7",
   "dialect": "postgresql",
@@ -305,6 +305,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "country": {
+          "name": "country",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},

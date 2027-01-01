@@ -6,10 +6,16 @@ import { home, otherHosts } from './addresses.ts';
 import { expect, test, turnOffGraphics } from './test.ts';
 
 const missingPage = '/no-such-page';
+const everyPage = globSync('dist/**/*.html')
+  .map((file) => file.replace(/^dist|\.html$/g, ''))
+  .filter((path) => path !== '/404' && !path.startsWith('/downloads/'))
+  .map((path) => path.replace(/^\/index$/, '/'));
+const samples = ['/map/providence', '/map/italy'];
 const pages = globSync('pages/*.ts')
   .map((file) => `/${basename(file, '.ts')}`)
   .filter((path) => path !== '/404')
-  .map((path) => path.replace(/^\/index$/, '/'));
+  .map((path) => path.replace(/^\/index$/, '/'))
+  .concat(samples);
 const phones = [
   [320, 426],
   [360, 555],
@@ -146,7 +152,7 @@ test('search engines find every page', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const listed = [...sitemap.matchAll(/<loc>(?<address>.+?)<\/loc>/g)];
   expect(listed.map(({ groups }) => groups?.address).sort()).toEqual(
-    pages.map((path) => home + path).sort(),
+    everyPage.map((path) => home + path).sort(),
   );
   expect(await (await request.get(missingPage)).text()).toContain('content="noindex"');
 });

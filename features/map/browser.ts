@@ -1,3 +1,4 @@
+import { readAddress } from '../../settings/address.ts';
 import { enableFinder, type Wanted } from '../../shared/find/finder.ts';
 import { sendTypingTo } from '../../shared/find/typing.ts';
 import { small } from '../../shared/media.ts';
@@ -5,193 +6,182 @@ import { must } from '../../shared/must.ts';
 import type { Arm } from '../../shared/robot/arm.ts';
 import { startRobot } from '../../shared/robot/robot.ts';
 import { chosen } from '../../shared/settings/switches.ts';
-import { burnOnto } from './burning.ts';
-import { createGlobe, type Globe, type Label } from './globe/globe.ts';
-import { loadWorld } from './globe/world.ts';
-import { type Area, countOf, isShown, type Place, readAreas, showMatches } from './listing.ts';
-
-const zoomStep = 2;
-const spreadOut = 45;
+import { buildOnto } from './building.ts';
+import { createCard } from './card.ts';
+import { type Choice, choiceAt } from './choice.ts';
+import { startEarth } from './earth.ts';
+import type { Globe } from './globe/globe.ts';
+import { fillHeader } from './header.ts';
+import { createPills, kindIn } from './kinds.ts';
+import { isShown, type Place, showMatches } from './listing.ts';
+import { loadListing } from './load-listing.ts';
+import { enableShareMenu } from './share.ts';
+import { type Target, towersFor } from './towers.ts';
+import { everywhere, followLinks, openOnClick, setHash, visit } from './visits.ts';
+import { countOf, slugOf } from './words.ts';
 
 const list = must(document, '.areas', HTMLElement);
+const search = must(document, '.find', HTMLElement);
 const stage = must(document, '.globe', HTMLElement);
-const canvas = must(stage, 'canvas', HTMLCanvasElement);
+const header = must(document, '.chosen', HTMLElement);
 const found = must(document, '.found', HTMLElement);
-const areas = readAreas(list);
+const input = must(search, 'input', HTMLInputElement);
 
+const listing = await loadListing(list, everywhere);
+const showPills = createPills(must(search, '.topics', HTMLElement), listing.areas);
+
+let wanted: Wanted = { words: [], topic: undefined };
+let choice: Choice | undefined;
+let picked: Place | undefined;
+let pointed: Place | undefined;
 let globe: Globe | undefined;
 let arm: Arm | undefined;
-let area: Area | undefined;
-let picked: Place | undefined;
-let isSearching = false;
 
-const placesIn = (one: Area): readonly Place[] => one.places.filter(isShown);
-const areaFirst = (): readonly Area[] =>
-  [...(area ? [area] : []), ...areas.filter((one) => one !== area)].filter(isShown);
-const places = (): readonly Place[] => areaFirst().flatMap(placesIn);
-
-const labels = (radius: number): readonly Label<Area | Place>[] => {
-  const named = (place: Place): Label<Area | Place> => ({
-    text: place.name,
-    at: place.at,
-    strong: place === picked || place.area === area,
-    target: place,
-  });
-  return [
-    ...(picked ? [named(picked)] : []),
-    ...areaFirst().flatMap((one): readonly Label<Area | Place>[] =>
-      one.reach * radius > spreadOut
-        ? placesIn(one)
-            .filter((place) => place !== picked)
-            .map(named)
-        : [{ text: one.name, at: one.at, strong: true, target: one }],
-    ),
-  ];
-};
-
-const burning = burnOnto(
-  canvas,
-  () => globe,
-  () => places().map(({ at }) => at),
-);
+const isCity = () => choice?.areas.length === 1;
+const towers = () => towersFor(listing, choice, pointed ?? picked);
+const building = buildOnto(must(stage, 'canvas', HTMLCanvasElement), () => globe, towers);
 
 const redraw = () => {
   if (arm && chosen().tool === 'laser') {
-    burning.clear();
+    building.clear();
   } else {
-    burning.finish();
+    building.finish();
   }
   arm?.wake();
 };
 
-const pick = (place: Place | undefined) => {
-  picked?.item.removeAttribute('data-picked');
-  place?.item.setAttribute('data-picked', '');
+const card = createCard(must(document, '.map', HTMLElement), () => {
+  picked = undefined;
+  setHash('');
+  globe?.repaint();
+});
+
+const pick = (place: Place) => {
+  card.open(place);
   picked = place;
+  if (isCity()) {
+    setHash(`#${slugOf(place.name)}`);
+  }
   globe?.repaint();
 };
 
-const openOnly = (wanted: Area | undefined) => {
-  for (const { details } of areas) {
-    details.open = details === wanted?.details;
-  }
+const point = (place: Place | undefined) => {
+  pointed = place;
+  globe?.repaint();
 };
 
-const choose = (wanted: Area | undefined) => {
-  area = wanted;
-  pick(undefined);
-  if (!isSearching) {
-    openOnly(wanted);
-  }
-  history.replaceState(
-    null,
-    '',
-    wanted ? `#${wanted.item.id}` : location.pathname + location.search,
+const showOnGlobe = () => {
+  const isSearch = wanted.words.length > 0;
+  const areas = choice?.areas ?? (isSearch ? listing.areas : []);
+  const shown = areas.flatMap(({ places }) => places.filter(isShown));
+  globe?.show(
+    shown.map(({ at }) => at),
+    !isCity(),
   );
-  globe?.show(wanted ? placesIn(wanted).map(({ at }) => at) : []);
+};
+
+const refresh = () => {
+  const matches = showMatches(listing, choice?.areas, wanted);
+  found.toggleAttribute('data-none', matches.length === 0);
+  found.textContent = matches.length === 0 ? 'Nothing matches.' : countOf(matches.length);
+  fillHeader(header, choice);
+  list.dataset.shows = choice ? (isCity() ? 'city' : 'country') : 'everywhere';
+  showOnGlobe();
   redraw();
 };
 
-const chooseOnGlobe = (target: Area | Place | undefined) => {
+const choose = (next: Choice | undefined) => {
+  card.close();
+  pointed = undefined;
+  choice = next;
+  document.title = next ? `${next.name} · Map by Chris Savoia` : 'Map · Chris Savoia';
+  showPills(next);
+};
+
+const find = (next: Wanted) => {
+  wanted = next;
+  card.close();
+  if (choice && input.value !== choice.name) {
+    choose(undefined);
+    visit(everywhere);
+  }
+  refresh();
+};
+
+choice = choiceAt(location.pathname, listing);
+input.value = choice?.name ?? '';
+const finder = enableFinder(search, 'kind', {
+  change: find,
+  enter: () => {
+    input.blur();
+    list.querySelector<HTMLElement>('li:not([hidden]) > a')?.click();
+  },
+  hint: 'Where are you going?',
+});
+sendTypingTo(input);
+
+const go = (path: string) => {
+  const next = choiceAt(path, listing);
+  choose(next);
+  finder.name(next?.name ?? '', kindIn(next, readAddress('kind')));
+  scrollTo({ top: 0, behavior: 'instant' });
+};
+
+const openLinked = () => {
+  const place = choice?.areas
+    .flatMap(({ places }) => places)
+    .find(({ name }) => `#${slugOf(name)}` === decodeURIComponent(location.hash));
+  if (place && isCity()) {
+    place.item.parentElement?.prepend(place.item);
+    pick(place);
+  }
+};
+
+const openOnGlobe = (target: Target | undefined) => {
   if (!target) {
-    pick(undefined);
+    card.close();
   } else if ('area' in target) {
     pick(target);
     if (!small.matches) {
       target.item.scrollIntoView({ block: 'nearest' });
     }
   } else {
-    list.prepend(target.item);
-    choose(target);
-    target.details.open = true;
-    if (!small.matches) {
-      target.item.scrollIntoView({ block: 'nearest' });
+    visit(target.path);
+    go(target.path);
+  }
+};
+
+const linked = location.hash;
+choose(choice);
+finder.name(choice?.name ?? '', kindIn(choice, readAddress('kind')));
+setHash(linked);
+openLinked();
+addEventListener('hashchange', openLinked);
+followLinks(go);
+enableShareMenu(must(header, 'details', HTMLDetailsElement));
+for (const place of listing.areas.flatMap(({ places }) => places)) {
+  const { item } = place;
+  openOnClick(item, () => (place === picked ? card.close() : pick(place)));
+  item.addEventListener('pointerenter', ({ pointerType }) => {
+    if (pointerType === 'mouse') {
+      point(place);
     }
-  }
-};
-
-const find = (wanted: Wanted) => {
-  const matches = showMatches(areas, wanted);
-  const wasSearching = isSearching;
-  isSearching = wanted.words.length > 0;
-  found.toggleAttribute('data-none', matches.length === 0);
-  found.textContent = countOf(matches.length);
-  pick(undefined);
-  if (isSearching) {
-    area = undefined;
-    globe?.show(matches.map(({ at }) => at));
-  } else if (wasSearching) {
-    choose(undefined);
-  }
-  redraw();
-};
-
-for (const one of areas) {
-  must(one.item, 'summary', HTMLElement).addEventListener('click', (event) => {
-    event.preventDefault();
-    const isOpen = one.details.open;
-    const { top } = one.item.getBoundingClientRect();
-    choose(isOpen ? undefined : one);
-    one.details.open = !isOpen;
-    scrollBy({ top: one.item.getBoundingClientRect().top - top, behavior: 'instant' });
   });
-  for (const place of one.places) {
-    place.item.addEventListener('focusin', () => pick(place));
-    place.item.addEventListener('pointerenter', ({ pointerType }) => {
-      if (pointerType === 'mouse') {
-        pick(place);
-      }
-    });
-  }
+  item.addEventListener('pointerleave', () => point(undefined));
 }
 
-const { input } = enableFinder(must(document, '.find', HTMLElement), 'kind', {
-  change: find,
-  enter: () => list.querySelector<HTMLElement>('li:not([hidden]) summary')?.focus(),
+globe = await startEarth(stage, {
+  towers,
+  building,
+  isPhone: () => small.matches,
+  choose: openOnGlobe,
+  moved: () => arm?.wake(),
 });
-sendTypingTo(input);
-
-const openLinkedArea = () => {
-  const linked = areas.find(({ item }) => `#${item.id}` === location.hash);
-  if (linked) {
-    list.prepend(linked.item);
-    choose(linked);
-    scrollTo({ top: 0, behavior: 'instant' });
-  }
-};
-
-const world = await loadWorld('/images/world.svg');
-const pen = canvas.getContext('2d');
-if (world && pen) {
-  stage.hidden = false;
-  globe = createGlobe({
-    canvas,
-    pen,
-    world,
-    labels,
-    pins: () =>
-      places().map((place) => ({
-        at: place.at,
-        isLit: place.area === area,
-        isPicked: place === picked,
-      })),
-    burnt: burning.burnt,
-    choose: chooseOnGlobe,
-    moved: () => arm?.wake(),
-  });
-  const [out, closer] = stage.querySelectorAll('button');
-  out?.addEventListener('click', () => globe?.zoom(1 / zoomStep));
-  closer?.addEventListener('click', () => globe?.zoom(zoomStep));
-  const { fit } = globe;
-  new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
-}
-openLinkedArea();
-addEventListener('hashchange', openLinkedArea);
-
 if (globe) {
-  const turning = globe;
+  const earth = globe;
+  showOnGlobe();
   arm = await startRobot(
-    () => ({ picked: burning, handle: turning.isMoving() ? turning.rim() : undefined, hurry: 1 }),
+    () => ({ picked: building, handle: earth.isMoving() ? earth.rim() : undefined, hurry: 1 }),
     redraw,
   );
   redraw();

@@ -26,12 +26,13 @@ npx playwright install chromium webkit
 npm run dev
 ```
 
-| Command         | What it does                                     |
-| --------------- | ------------------------------------------------ |
-| `npm run fix`   | Fixes what the linters can, and removes comments |
-| `npm run lint`  | Lint, formatting, HTML, types and unused code    |
-| `npm test`      | The browser tests                                |
-| `npm run check` | Both, exactly as GitHub runs them                |
+| Command            | What it does                                                    |
+| ------------------ | --------------------------------------------------------------- |
+| `npm run fix`      | Fixes what the linters can, and removes comments                |
+| `npm run lint`     | Lint, formatting, HTML, types and unused code                   |
+| `npm test`         | The browser tests                                               |
+| `npm run check`    | Both, exactly as GitHub runs them                               |
+| `npm run pictures` | Takes the picture each city and country shows when it is shared |
 
 Tests that never open a page, such as the robot's motion, run in Chrome only. The rest also run in Safari's engine.
 
@@ -79,7 +80,11 @@ switches and the footer around it. These fields are optional:
 | `menu`    | Puts the page in the menu, under this name and at this place                           |
 | `robot`   | Stands the robot behind the page, with its tool and speed switches                     |
 | `file`    | Writes one more file for visitors to download, like the contact card                   |
+| `picture` | Shows this picture when the page is shared, instead of the robot                       |
 | `scripts` | Loads the `browser.ts` of the folders named here; `robot` draws the page's one drawing |
+
+A page file can also export `under`, a page for each address below it. That is how every city and country on the map
+gets one.
 
 ### Add a link
 
@@ -98,33 +103,59 @@ keep it small and square, without location or camera details.
 ### Add a place
 
 Add a row to `features/map/content.sql`: its area, its name, its kind and where it is, then its town, its kind of
-food and a note if it has them. An area is a city, or a wider region where places are spread out, and has a row
-of its own. The page puts the areas with the most places first. A test fails when a place is far from the rest of
-its area, because a mistyped position is easy to miss.
+food and a note if it has them. An area is a city, or a wider region where places are spread out. It has a row of its
+own, with what it is in and its country. A test fails when a place is far from the rest of its area, because a mistyped
+position is easy to miss.
+
+Every area has a page, such as `/map/providence`, and so does every country with more than one. After adding an area,
+run `npm run pictures` and commit its picture. A test fails if you forget.
 
 A company, a military base or a town visited for work has the kind `Work`. The rows are public, so a place never
 says what the work was or where anyone lives.
 
-### The globe
+### The map
 
-The map needs no map service, no key and no library. `features/map/globe/` draws it on a canvas:
+A visitor chooses a city or a country first, then a kind of place. `features/map/`:
+
+| File              | What it does                                                                  |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `groups.ts`       | Puts the places in their cities and countries                                 |
+| `view.ts`         | Writes the page of each one. They work without scripts                        |
+| `browser.ts`      | Puts the rest together, and moves between pages without loading them          |
+| `load-listing.ts` | Gets every place from `/map`, so that a city's page can be small              |
+| `listing.ts`      | Reads the places from the page, and shows the ones a visitor wants            |
+| `choice.ts`       | The city or country a visitor chose                                           |
+| `kinds.ts`        | The bar of cities, then the bar of kinds that are in the chosen city          |
+| `card.ts`         | What a place shows: Apple Maps, Google Maps and a link to share               |
+| `file.ts`         | A city's places as a file for [Google My Maps](https://www.google.com/mymaps) |
+| `building.ts`     | Lets the laser build the towers                                               |
+
+Google has no way for a site to add a list to someone's saved places, so the file makes a map of its own.
+
+### The Earth
+
+It needs no map service, no key and no library. `features/map/globe/` draws it:
 
 | File          | What it does                                                               |
 | ------------- | -------------------------------------------------------------------------- |
-| `world.ts`    | Reads the coasts and borders from `images/world.svg`                       |
-| `sphere.ts`   | Turns a longitude and latitude into a spot on the screen                   |
-| `pen.ts`      | Draws it, as dots in the scan and lines in the drawing                     |
+| `camera.ts`   | Looks at the Earth from a low orbit, and leans in closer to the ground     |
+| `ridges.ts`   | Draws the mountains as thin lines, one for each step in latitude, in WebGL |
+| `shaders.ts`  | Lifts those lines by how high the land is                                  |
+| `span.ts`     | Finds the part of the Earth in view, so that the rest is never drawn       |
+| `close.ts`    | Draws the ground near a city                                               |
+| `towers.ts`   | Stands a tower on each city, taller with more places, and on each place    |
 | `names.ts`    | Writes the names that have room, the most important ones first             |
-| `flight.ts`   | Plans the turn from one area to the next, rising over the way between them |
+| `flight.ts`   | Plans the turn from one city to the next, rising over the way between them |
 | `touch.ts`    | Tells a drag, a pinch and a press apart                                    |
 | `traveler.ts` | Keeps where the visitor is                                                 |
 
-The robot turns the globe by its rim with the gripper, or burns in the places with the laser.
+The laser builds the towers, and the gripper turns the Earth by its edge.
 
 `world.svg` holds one path of straight lines in thousandths of a degree, with more detail near the places. It is
 made from [world-atlas](https://github.com/topojson/world-atlas) and
 [us-atlas](https://github.com/topojson/us-atlas), which repackage public domain maps from Natural Earth and the
-US Census Bureau.
+US Census Bureau. `relief.webp` says how high the land is, and comes from
+[three-globe](https://github.com/vasturiano/three-globe).
 
 ### The robot
 

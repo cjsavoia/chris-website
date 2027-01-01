@@ -1,12 +1,10 @@
-import { asc, desc, sql } from 'drizzle-orm';
-import { database } from '../../shared/database/database.ts';
 import { heading } from '../../shared/find/heading.ts';
 import { finder } from '../../shared/find/view.ts';
 import { type Html, html } from '../../shared/html.ts';
-import { area, kinds, place } from './tables.ts';
-
-type Place = typeof place.$inferSelect;
-type Area = typeof area.$inferSelect;
+import { filePath } from './file-path.ts';
+import { type Area, areas, countries, type Group, type Place, places } from './groups.ts';
+import { kinds } from './tables.ts';
+import { addressOf, countOf } from './words.ts';
 
 const oneOf: Record<Place['kind'], string> = {
   Food: 'Food',
@@ -18,20 +16,7 @@ const oneOf: Record<Place['kind'], string> = {
   Travel: 'Travel',
   Work: 'Work',
 };
-
-const count = sql`(select count(*) from ${place} where ${place.area} = ${area.name})`;
-const areas = await database.select().from(area).orderBy(desc(count), asc(area.name));
-const places = await database
-  .select()
-  .from(place)
-  .orderBy(sql`${place.note} is null`, asc(place.kind), asc(place.name));
-
-const anchor = (name: string): string =>
-  name
-    .normalize('NFD')
-    .replace(/[^\p{Letter} ]/gu, '')
-    .replaceAll(' ', '-')
-    .toLowerCase();
+const shareIcon = html`<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 9V1M3 4l3-3 3 3M1 7v6h10V7"/></svg>`;
 
 const onGoogleMaps = ({ name, area: within, town }: Place): string => {
   const words = [...new Set([name, town ?? within])].join(', ');
@@ -53,22 +38,60 @@ const placeItem = (one: Place): Html => {
               </li>`;
 };
 
-const areaItem = ({ name, within }: Area): Html => {
-  const inside = places.filter((one) => one.area === name);
-  return html`
-        <li id="${anchor(name)}">
-          <details>
-            <summary>
+const title = (name: string, around: string, count: number, isSame = false): Html => html`
+            <a href="${addressOf(name)}">
               <h2>${name}</h2>
-              <small>${within} · <span>${String(inside.length)}</span></small>
-            </summary>
-            <ul>${inside.map(placeItem)}
+              <small><span${isSame ? { markup: ' class="same"' } : ''}>${around} · </span><span>${String(count)}</span></small>
+            </a>`;
+
+const areaItem = (one: Area, isOpen: boolean): Html => {
+  const inside = places.filter((place) => place.area === one.name);
+  const country = countries.find(({ name }) => name === one.country)?.name;
+  return html`
+          <li data-area${country ? html`="${country}"` : ''}>${title(one.name, one.within, inside.length, one.within === country)}
+            <ul${isOpen ? '' : { markup: ' hidden' }}>${inside.map(placeItem)}
             </ul>
-          </details>
-        </li>`;
+          </li>`;
 };
 
-export const map: Html = html`
+const countryItem = (one: Group): Html => html`
+          <li hidden>${title(one.name, `${one.areas.length} cities and regions`, one.places.length)}
+          </li>`;
+
+const linkTo = (name: string): Html => html`<a href="${addressOf(name)}">${name}</a>`;
+
+const aroundOf = ({ around, country }: Group): Html =>
+  html`${around && around !== country ? html`${around}${country ? ', ' : ''}` : ''}${country ? linkTo(country) : ''}${(around ?? country) ? ' · ' : ''}`;
+
+const chosen = (group: Group | undefined): Html => html`
+          <header class="chosen"${group ? '' : { markup: ' hidden' }}>
+            <div>
+              <h2>${group?.name ?? 'Everywhere'}</h2>
+              <p><small><span>${group ? aroundOf(group) : ''}</span><span>${countOf((group?.places ?? places).length)}</span></small></p>
+            </div>
+            <details class="share">
+              <summary class="action bar">${shareIcon}Share</summary>
+              <div class="sheet">
+                <button type="button" hidden>Share this page<small>Always up to date</small></button>
+                <a href="${filePath(group?.name ?? 'Everywhere')}" download>Download for Google My Maps<small>A file to import on a computer</small></a>
+              </div>
+            </details>
+          </header>`;
+
+const shown = (group: Group | undefined): Html | '' =>
+  group ? { markup: ` data-shows="${group.areas.length === 1 ? 'city' : 'country'}"` } : '';
+
+const card = html`
+        <template>
+          <div class="card">
+            <a class="action bar" href="https://maps.apple.com/" target="_blank" rel="noopener">Apple Maps</a>
+            <a class="action bar" href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>
+            <button type="button" class="action bar">${shareIcon}<span>Share</span></button>
+            <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
+          </div>
+        </template>`;
+
+export const mapOf = (group?: Group): Html => html`
       <header class="top">${heading('Map', 'Places work and curiosity have taken me.')}${finder('Kinds', kinds)}
       </header>
       <div class="map">
@@ -79,9 +102,11 @@ export const map: Html = html`
             <button type="button" class="pill" aria-label="Zoom in"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10"/></svg></button>
           </div>
         </div>
-        <ol class="areas">${areas.map(areaItem)}
-        </ol>
+        <div class="places">${chosen(group)}
+          <ol class="areas"${shown(group)}>${group ? '' : countries.map(countryItem)}${(group?.areas ?? areas).map((one) => areaItem(one, group?.areas.length === 1))}
+          </ol>
+          <p class="found" role="status"></p>
+        </div>${card}
       </div>
-      <p class="found" role="status"></p>
       <p class="credit"><small>Kinds of food and drink © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>.</small></p>
     `;

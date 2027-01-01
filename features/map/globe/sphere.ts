@@ -1,13 +1,6 @@
 import type { Vector } from '../../../robot/matrix.ts';
-import type { Spot } from '../../../shared/robot/camera.ts';
 
 export type Position = { readonly longitude: number; readonly latitude: number };
-export type View = {
-  readonly center: Position;
-  readonly radius: number;
-  readonly porthole: number;
-  readonly middle: Spot;
-};
 export type Lens = {
   readonly right: Vector;
   readonly up: Vector;
@@ -15,10 +8,8 @@ export type Lens = {
 };
 
 export const radians = Math.PI / 180;
-const highest = 85;
 const mostOfThem = 0.75;
 const farOut = 2.5;
-const fullCircle = 360;
 
 export const onSphere = ({ longitude, latitude }: Position): Vector => {
   const [east, north] = [longitude * radians, latitude * radians];
@@ -42,22 +33,21 @@ export const lensAt = ({ longitude, latitude }: Position): Lens => {
   };
 };
 
-export const project = (view: View, lens: Lens, at: Vector): Spot | undefined => {
-  const x = dot(at, lens.right) * view.radius;
-  const y = -dot(at, lens.up) * view.radius;
-  const isShown = dot(at, lens.towards) > 0 && Math.hypot(x, y) < view.porthole;
-  return isShown ? { x: view.middle.x + x, y: view.middle.y + y } : undefined;
-};
+export const cross = (one: Vector, other: Vector): Vector => [
+  one[1] * other[2] - one[2] * other[1],
+  one[2] * other[0] - one[0] * other[2],
+  one[0] * other[1] - one[1] * other[0],
+];
 
-export const turn = ({ center, radius }: View, x: number, y: number): Position => {
-  const latitude = center.latitude + y / radius / radians;
-  const narrowing = Math.max(Math.cos(center.latitude * radians), 0.2);
-  const longitude = center.longitude - x / radius / narrowing / radians;
-  return {
-    longitude: longitude - fullCircle * Math.round(longitude / fullCircle),
-    latitude: Math.min(Math.max(latitude, -highest), highest),
-  };
-};
+export const mix = (...parts: readonly (readonly [Vector, number])[]): Vector =>
+  parts.reduce<Vector>(
+    ([x, y, z], [part, amount]) => [
+      x + part[0] * amount,
+      y + part[1] * amount,
+      z + part[2] * amount,
+    ],
+    [0, 0, 0],
+  );
 
 export const middleOf = (places: readonly Vector[]): Vector => {
   const sum = places.reduce<Vector>(

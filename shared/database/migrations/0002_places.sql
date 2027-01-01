@@ -2,6 +2,7 @@ CREATE TYPE "public"."place_kind" AS ENUM('Food', 'Drinks', 'Sights', 'Towns', '
 CREATE TABLE "area" (
 	"name" text PRIMARY KEY NOT NULL,
 	"within" text NOT NULL,
+	"country" text,
 	CONSTRAINT "area_must_have_a_name" CHECK ("area"."name" ~ '\S'),
 	CONSTRAINT "area_must_be_within_something" CHECK ("area"."within" ~ '\S')
 );

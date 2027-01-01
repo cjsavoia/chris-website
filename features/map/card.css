@@ -1,0 +1,68 @@
+.areas ul [data-picked]:not([hidden]) {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--page);
+}
+
+[data-picked] > a {
+  padding-right: 2rem;
+  font-size: var(--link);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.areas ul [data-picked] > small {
+  display: block;
+}
+
+.areas [data-picked] p {
+  margin-top: 0.75rem;
+  color: var(--ink);
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.card .action {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  padding-inline: 0.5rem;
+}
+
+.card a.action {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
+}
+
+.card .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+@media (width < 60rem) {
+  .areas ul [data-picked]:not([hidden]),
+  .sheet {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem;
+    z-index: 4;
+    width: auto;
+    margin: 0;
+  }
+}

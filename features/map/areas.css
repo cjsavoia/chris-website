@@ -1,0 +1,62 @@
+.areas,
+.areas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.areas li > a {
+  text-decoration: none;
+}
+
+.areas > li > a {
+  display: block;
+  padding: 0.5rem 0;
+}
+
+.areas[data-shows="city"] > li > a,
+.areas[data-shows="country"] .same {
+  display: none;
+}
+
+.areas ul {
+  padding: 0.25rem 0 1.5rem;
+}
+
+.areas ul li:not([hidden]) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.4375rem 0;
+  scroll-margin: 6rem 0 1rem;
+}
+
+.areas ul li > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.areas ul small {
+  margin-left: auto;
+}
+
+.areas ul p {
+  flex-basis: 100%;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.areas[data-shows="country"] > li > a {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.areas[data-shows="country"] h2 {
+  font-size: var(--body);
+  letter-spacing: -0.01em;
+}

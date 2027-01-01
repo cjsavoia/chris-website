@@ -23,7 +23,7 @@ export const kindName = pgEnum('place_kind', kinds);
 
 export const area = pgTable(
   'area',
-  { name: text().primaryKey(), within: text().notNull() },
+  { name: text().primaryKey(), within: text().notNull(), country: text() },
   ({ name, within }) => [
     check('area_must_have_a_name', sql`${name} ~ '\\S'`),
     check('area_must_be_within_something', sql`${within} ~ '\\S'`),

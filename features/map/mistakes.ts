@@ -2,22 +2,52 @@ import type { Mistake } from '../../shared/mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
-    file: 'features/map/globe/sphere.ts',
-    from: 'center.longitude - x',
-    to: 'center.longitude + x',
-    caughtBy: 'a press on the globe opens the area there, also after a turn and a zoom',
+    file: 'features/map/globe/camera.ts',
+    from: '-x1 * reach',
+    to: 'x1 * reach',
+    caughtBy: 'a press on the globe opens the city there, also after a turn and a zoom',
   },
   {
     file: 'features/map/listing.ts',
-    from: 'wanted.words.every(',
-    to: 'wanted.words.some(',
-    caughtBy: 'a visitor narrows the places by word and kind',
+    from: 'wanted.words.every((word) => words.includes(word))',
+    to: 'wanted.words.some((word) => words.includes(word))',
+    caughtBy: 'a visitor finds a place by its words, and the city it is in',
+  },
+  {
+    file: 'features/map/kinds.ts',
+    from: '.filter(({ count }) => count > 0)',
+    to: '',
+    caughtBy: 'a city comes first, then only the kinds it has, and back leads out again',
+  },
+  {
+    file: 'features/map/visits.ts',
+    from: "addEventListener('popstate'",
+    to: "addEventListener('never'",
+    caughtBy: 'a city comes first, then only the kinds it has, and back leads out again',
   },
   {
     file: 'features/map/browser.ts',
-    from: 'scrollBy({',
-    to: 'void ({',
-    caughtBy: 'an area stays under the pointer when the one above it closes',
+    from: "finder.name(next?.name ?? '', kindIn(next, readAddress('kind')));",
+    to: "finder.name(next?.name ?? '');",
+    caughtBy: 'a country is found by name, lists its cities, and passes the kind on',
+  },
+  {
+    file: 'shared/find/typing.ts',
+    from: 'input.selectionStart === input.selectionEnd',
+    to: 'input.value',
+    caughtBy: 'typing over a city searches everywhere',
+  },
+  {
+    file: 'features/map/card.ts',
+    from: 'latitude},$',
+    to: 'longitude},$',
+    caughtBy: 'a place shows its note, opens in both maps and has its own link',
+  },
+  {
+    file: 'features/map/file.ts',
+    from: 'one.longitude},$',
+    to: 'one.latitude},$',
+    caughtBy: 'a city and a place can be shared, and a city exported',
   },
   {
     file: 'features/map/content.sql',
@@ -27,14 +57,14 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/map/style.css',
-    from: 'width: min(100%, 50svh);',
-    to: 'width: 100svh;',
-    caughtBy: 'on a phone, the globe and the first area share the screen',
+    from: 'height: 54svh;',
+    to: 'height: 100svh;',
+    caughtBy: 'on a phone, the globe and the first city share the screen',
   },
   {
-    file: 'features/map/style.css',
-    from: 'scroll-margin-top: 200vh;',
+    file: 'features/map/card.css',
+    from: 'position: fixed;',
     to: '',
-    caughtBy: 'on a phone, a link to an area shows the globe and the area together',
+    caughtBy: 'on a phone, a link to a place shows its card over the globe',
   },
 ];
