@@ -37,8 +37,11 @@ export const scrolling = (cell: Cell): Place | undefined => {
 const unfinished = ({ picked }: Cell['scene']): Etching | undefined =>
   picked?.isDone() ? undefined : picked;
 
-export const nameToWrite = ({ scene }: Cell): Etching | undefined =>
-  scene.writing ? unfinished(scene) : undefined;
+export const nameToWrite = (cell: Cell): Etching | undefined =>
+  toolInHand(cell) === 'pen' ? unfinished(cell.scene) : undefined;
+
+export const nameToEtch = (cell: Cell): Etching | undefined =>
+  cell.scene.writing && toolInHand(cell) === 'laser' ? unfinished(cell.scene) : undefined;
 
 export const drawingToEtch = (cell: Cell): Etching | undefined =>
   toolInHand(cell) === 'laser' ? unfinished(cell.scene) : undefined;

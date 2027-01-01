@@ -1,3 +1,4 @@
+import type { Vector } from '../../robot/matrix.ts';
 import type { Position } from '../../robot/motion.ts';
 import { type Cell, type Place, toolInHand } from './cell.ts';
 import type { Etching } from './etching.ts';
@@ -5,6 +6,7 @@ import {
   besideScreen,
   centerOf,
   edgeOf,
+  hoveringOver,
   letGo,
   lookingAt,
   onHandle,
@@ -27,8 +29,13 @@ export const scrollBar = ({ spot }: Place, cell: Cell): Position =>
     ? pointingAtHandle(cell.scene.view, spot)
     : onHandle(cell.scene.view, spot);
 
-export const nextLetter = (name: Etching, cell: Cell): Position =>
-  writeAt(cell.scene.view.toWorld(name.ahead?.(aheadOfPen) ?? name.corner()), toolInHand(cell));
+const letterIn = (name: Etching, { scene }: Cell): Vector =>
+  scene.view.toWorld(name.ahead?.(aheadOfPen) ?? name.corner());
+
+export const nextLetter = (name: Etching, cell: Cell): Position => writeAt(letterIn(name, cell));
+
+export const overNextLetter = (name: Etching, cell: Cell): Position =>
+  hoveringOver(cell.scene.view, name, letterIn(name, cell));
 
 export const nextLine = (drawing: Etching, { scene: { view }, etched }: Cell): Position => {
   const upTo = etched?.drawing === drawing ? etched.upTo : centerOf(view, drawing);

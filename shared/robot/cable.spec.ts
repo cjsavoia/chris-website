@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { dot, hypotenuseOf, minus, unit, type Vector } from '../../robot/matrix.ts';
+import { createRobot } from '../../robot/robot.ts';
 import { raysFrom } from './beam.ts';
 import { createCable, obstaclesAt } from './cable.ts';
 import { look, type Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
 import { besideScreen, lookingAt } from './places.ts';
-import { standRobot } from './stand.ts';
+import { standWith } from './stand.ts';
 
 const frame = 1 / 60;
 const reducedFrame = 9;
@@ -26,13 +27,13 @@ const viewOf = ({ width, height, scale, across }: (typeof screens)[number]) =>
 
 const stage = (screen: (typeof screens)[number]) => {
   const view = viewOf(screen);
-  const robot = standRobot('laser', besideScreen(view));
+  const robot = createRobot(standWith('laser', besideScreen(view)));
   const cable = createCable([]);
   const step = (spot: Spot) => {
     const size = screen.width * 0.25;
     const box = { left: spot.x - size / 2, top: spot.y - size / 2, width: size, height: size };
     const etching = { box: () => box } as unknown as Etching;
-    robot.moveTowards(lookingAt(view, etching, view.toWorld(spot)), frame);
+    robot.moveTowards({ ...lookingAt(view, etching, view.toWorld(spot)), grip: 0 }, frame);
     const links = robot.links();
     return { links, ...cable.pull(links, frame) };
   };

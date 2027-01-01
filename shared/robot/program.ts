@@ -4,6 +4,7 @@ import {
   appearing,
   drawingToBring,
   drawingToEtch,
+  nameToEtch,
   nameToWrite,
   scrolling,
   tapped,
@@ -31,15 +32,24 @@ import {
 } from './outputs.ts';
 import {
   alongScrollBar,
-  anywhere,
   asNeeded,
+  hovering,
   nearTap,
   overDrawing,
   quickly,
   toRest,
   withThePen,
 } from './pace.ts';
-import { card, nextLetter, nextLine, restingPlace, scrollBar, storage, tap } from './positions.ts';
+import {
+  card,
+  nextLetter,
+  nextLine,
+  overNextLetter,
+  restingPlace,
+  scrollBar,
+  storage,
+  tap,
+} from './positions.ts';
 import { toolNamed } from './stand.ts';
 
 export const standStill = program();
@@ -68,14 +78,18 @@ export const followScrollBar = program(
 
 export const writeName = program(
   set(gripper, closed),
-  set(laser, on),
   follow(nextLetter, { ...withThePen, doing: write }),
+);
+
+export const etchName = program(
+  set(laser, on),
+  follow(overNextLetter, { ...hovering, doing: write }),
 );
 
 export const etchDrawing = program(
   move(nextLine, overDrawing),
   set(laser, on),
-  follow(nextLine, { speed: overDrawing.speed, blend: anywhere, doing: etch }),
+  follow(nextLine, { ...overDrawing, doing: etch }),
 );
 
 export const bringDrawing = program(
@@ -101,6 +115,7 @@ export const logic = [
   when(tapped, goToTap),
   when(scrolling, followScrollBar),
   when(nameToWrite, writeName),
+  when(nameToEtch, etchName),
   when(drawingToEtch, etchDrawing),
   when(drawingToBring, bringDrawing),
   when(allDrawn, rest),

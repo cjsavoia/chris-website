@@ -2,8 +2,10 @@ import { add, minus, mix, unit, type Vector } from '../../robot/matrix.ts';
 import type { Position } from '../../robot/motion.ts';
 import type { Spot, View } from './camera.ts';
 import type { Etching } from './etching.ts';
+import { writeAt } from './writing.ts';
 
 const biteDepth = 6;
+const hover = { share: 0.85, distance: 0.38 } as const;
 const besideHandle: Vector = [-0.13, 0.12, -0.05];
 const upward: Vector = [0, 0, 1];
 const towardsVisitor: Vector = [0, -1, 0];
@@ -29,10 +31,13 @@ export const besideScreen = (view: View): Position => ({
 });
 
 export const lookingAt = (view: View, etching: Etching, at: Vector): Position => {
-  const center = centerOf(view, etching);
-  const tip = add(mix(center, at, 0.3), [0.21, 0.26, 0.06]);
+  const center = etching.focus ? at : centerOf(view, etching);
+  const tip = add(mix(center, at, 0.15), [0.25, 0.2, 0.14]);
   return { tip, direction: unit(minus(mix(center, at, 0.6), tip)), jaws: upward };
 };
+
+export const hoveringOver = (view: View, etching: Etching, at: Vector): Position =>
+  writeAt(mix(centerOf(view, etching), at, hover.share), hover.distance);
 
 export const standBack = (from: Position): Position => ({
   ...from,
@@ -52,7 +57,7 @@ export const onHandle = (view: View, handle: Spot): Position => ({
 });
 
 export const pointingAtHandle = (view: View, handle: Spot): Position => {
-  const dot = view.toWorld(handle);
-  const tip = add(dot, besideHandle);
-  return { tip, direction: unit(minus(dot, tip)), jaws: upward };
+  const knob = view.toWorld(handle);
+  const tip = add(knob, besideHandle);
+  return { tip, direction: unit(minus(knob, tip)), jaws: upward };
 };

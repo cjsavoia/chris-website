@@ -83,6 +83,10 @@ const cases: Readonly<Record<Name, { readonly runs: Given; readonly waits: Given
     runs: { inHand: 'pen', scene: { writing: true, picked: waiting } },
     waits: { scene: { writing: true } },
   },
+  etchName: {
+    runs: { ...laser, scene: { writing: true, picked: waiting } },
+    waits: { ...laser, scene: { picked: waiting } },
+  },
   etchDrawing: { runs: { ...laser, scene: { picked: waiting } }, waits: laser },
   bringDrawing: { runs: { scene: { picked: waiting } }, waits: { scene: { picked: done } } },
   rest: { runs: {}, waits: { scene: { picked: waiting } } },

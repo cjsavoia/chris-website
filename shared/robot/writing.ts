@@ -32,14 +32,17 @@ export const frameWriting = (
   return look({ width, height, sharpness, pixelsPerMeter, foot: { x, y: height * down } });
 };
 
-export const writeAt = (place: Vector, tool: ToolName): Position => ({
-  tip: tool === 'laser' ? add(place, slant, -beamLength) : place,
+export const writeAt = (place: Vector, above = 0): Position => ({
+  tip: add(place, slant, -above),
   direction: slant,
   jaws: [0, 0, 1],
 });
 
 export const pointAt = (view: View, spot: Spot, tool: ToolName): Position =>
-  writeAt(view.toWorld(spot, tool === 'gripper' ? clearOfGlass : 0), tool);
+  writeAt(
+    view.toWorld(spot, tool === 'gripper' ? clearOfGlass : 0),
+    tool === 'laser' ? beamLength : 0,
+  );
 
 export const restBy = (
   view: View,

@@ -188,4 +188,16 @@ export const mistakes: readonly Mistake[] = [
     to: 'isNew',
     caughtBy: "the laser's cable hangs still at once when motion is reduced",
   },
+  {
+    file: 'shared/robot/places.ts',
+    from: '[0.25, 0.2, 0.14]',
+    to: '[0.21, 0.26, 0.06]',
+    caughtBy: "the laser's head turns towards what it draws, 390 wide",
+  },
+  {
+    file: 'shared/robot/places.ts',
+    from: 'share: 0.85',
+    to: 'share: 0',
+    caughtBy: 'the laser hovers and steers its beam over the name, 1440 wide',
+  },
 ];

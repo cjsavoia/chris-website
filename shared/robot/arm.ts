@@ -71,6 +71,11 @@ const frameView = (canvas: HTMLCanvasElement, small: boolean, name?: HTMLElement
   });
 };
 
+const spotOf = (view: View, tip: Vector): string => {
+  const { x, y } = view.toScreen(tip);
+  return `${Math.round(x)} ${Math.round(y)}`;
+};
+
 export const createArm = async ({ picture, beam, wish, name }: Place): Promise<Arm | undefined> => {
   const { small } = wish();
   const parts = await loadParts(small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large);
@@ -111,9 +116,12 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const wireFor = (showsPen: boolean, carried: Etching | undefined, flange: Matrix) =>
     showsPen ? penIn(flange) : carried && carry(carried, flange);
 
+  const secondsSince = (now: number, calm: boolean): number =>
+    calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
+
   const frame = (now: number): void => {
     const { calm, style, ...wanted } = wish();
-    const seconds = calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
+    const seconds = secondsSince(now, calm);
     last = now;
     sweep += seconds * sweepSpeed;
     const { tool, carried, etched, resting } = step({ view, calm, writing, ...wanted }, seconds);
@@ -126,10 +134,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     render?.({
       view,
       shapes: [
-        ...parts.arm.flatMap((part, index) => {
-          const pose = links[index];
-          return pose ? [{ part, pose }] : [];
-        }),
+        ...parts.arm.map((part, index) => ({ part, pose: links[index] ?? spin(0) })),
         ...mount(held, parts[held], links, grip),
         ...(fiber?.shapes ?? []),
       ],
@@ -143,8 +148,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     });
     showBeam(beam, isPen ? [] : raysFrom(view, robot.hand(), etched));
     awake = !resting || sweep < sweepEnd || fiber?.isStill === false;
-    const { x, y } = view.toScreen(tip);
-    picture.dataset.rest = awake ? '' : `${Math.round(x)} ${Math.round(y)}`;
+    picture.dataset.rest = awake ? '' : spotOf(view, tip);
     if (awake) {
       requestAnimationFrame(frame);
     }

@@ -5,14 +5,14 @@ const calmly = 0.55;
 
 export const quickly = 1.5;
 export const withThePen = { speed: 6, blend: 0.06 } as const;
+export const hovering = { speed: 0.7, blend: 0.12 } as const;
 export const nearTap = 0.3;
-export const anywhere = Number.POSITIVE_INFINITY;
 
 export const asNeeded = (_: unknown, { scene }: Cell): number => scene.hurry;
 
 export const overDrawing = {
   speed: ({ focus }: Etching): number => (focus ? calmly : 1),
-  blend: ({ focus }: Etching): number => (focus ? 0.6 : 0.035),
+  blend: ({ focus }: Etching): number => (focus ? 0.6 : 0.06),
 } as const;
 
 export const alongScrollBar = {
