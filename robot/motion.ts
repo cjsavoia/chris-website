@@ -1,11 +1,11 @@
 import { add, hypotenuseOf, minus, mix, unit, type Vector } from './matrix.ts';
 
-export type Target = {
+export type Position = {
   readonly tip: Vector;
   readonly direction: Vector;
   readonly jaws: Vector;
-  readonly grip: number;
 };
+export type Target = Position & { readonly grip: number };
 export type Hand = Target & { readonly velocity: Vector };
 
 const quickness = { place: 8.5, direction: 7, grip: 14 } as const;
@@ -40,5 +40,5 @@ export const partWay = (from: Target, to: Target, share: number): Target => ({
   grip: to.grip,
 });
 
-export const distanceBetween = (one: Target, other: Target): number =>
+export const distanceBetween = (one: Position, other: Position): number =>
   hypotenuseOf(minus(one.tip, other.tip)) + hypotenuseOf(minus(one.direction, other.direction)) / 5;

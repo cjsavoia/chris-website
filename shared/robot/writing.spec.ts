@@ -5,7 +5,7 @@ import { hypotenuseOf, minus, originOf, type Vector } from '../../robot/matrix.t
 import type { Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
 import { createRoutine } from './routine.ts';
-import { type Choosable, standRobot, tools } from './stand.ts';
+import { type Choosable, tools } from './stand.ts';
 import { frameWriting, restBy } from './writing.ts';
 
 const frame = 1 / 60;
@@ -52,9 +52,8 @@ const stage = (width: number, height: number, tool: Choosable, speed: number) =>
     right: left + across,
   } as DOMRect);
   const view = frameWriting({ width, height }, { small, left, sharpness: 1 });
-  const robot = standRobot(tool, restBy(view, name.box(), tool));
+  const { robot, step: move } = createRoutine(tool, restBy(view, name.box(), tool));
   const gauge = createGauge(robot);
-  const move = createRoutine(robot, tool);
   const scene = { view, tool, speed, picked: name, handle: undefined, writing: true } as const;
   const step = (tapped?: Spot) => {
     const moment = move({ ...scene, tapped, hurry: 1, calm: false }, frame);

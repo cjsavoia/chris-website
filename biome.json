@@ -52,6 +52,26 @@
       }
     },
     {
+      "includes": ["shared/**", "!**/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "../../robot/robot.ts": {
+                    "importNames": ["createRobot", "Robot"],
+                    "message": "Only a program moves the robot. Write one in shared/robot/program.ts and add it to the logic."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["features/**"],
       "linter": {
         "rules": {

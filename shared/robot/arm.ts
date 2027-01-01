@@ -10,7 +10,6 @@ import { besideScreen, edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
 import { createRoutine } from './routine.ts';
 import type { Scene } from './scene.ts';
-import { standRobot } from './stand.ts';
 import { frameWriting, penIn, restBy } from './writing.ts';
 
 export type Wish = Omit<Scene, 'view' | 'writing'> & {
@@ -86,8 +85,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const writing = Boolean(name);
   const first = wish().tool;
   const start = name ? restBy(view, name.getBoundingClientRect(), first) : besideScreen(view);
-  const robot = standRobot(first, start);
-  const routine = createRoutine(robot, first);
+  const { robot, step } = createRoutine(first, start);
   const wires = new Map<Etching, Float32Array>();
   const cable = createCable(parts.laser);
   let sweep = 0;
@@ -117,7 +115,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     const seconds = calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
     last = now;
     sweep += seconds * sweepSpeed;
-    const { tool, carried, etched, resting } = routine({ view, calm, writing, ...wanted }, seconds);
+    const { tool, carried, etched, resting } = step({ view, calm, writing, ...wanted }, seconds);
     const links = robot.links();
     const { tip, grip } = robot.hand();
     const flange = links.at(-1) ?? spin(0);

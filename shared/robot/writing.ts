@@ -1,5 +1,5 @@
 import { add, type Matrix, unit, type Vector } from '../../robot/matrix.ts';
-import type { Target } from '../../robot/motion.ts';
+import type { Position } from '../../robot/motion.ts';
 import { gripper, pen } from '../../robot/tools.ts';
 import { look, type Spot, type View } from './camera.ts';
 import { wireOf } from './mesh.ts';
@@ -14,7 +14,6 @@ const resting = {
   small: { across: 0.345, above: 0.23, behind: 0.317, direction: unit([-0.68, 0.42, -0.42]) },
   large: { across: 1.12, above: -0.3, behind: 0.07, direction: unit([-0.62, -0.25, -0.74]) },
 } as const;
-const grips = { open: 0.12, closed: 0.74 } as const;
 const framing = {
   small: { metersTall: 0.635, metersWide: 1.18, across: 0.768, down: 0.95 },
   large: { metersTall: 0.8, metersWide: Number.POSITIVE_INFINITY, across: 0.86, down: 1.14 },
@@ -33,23 +32,20 @@ export const frameWriting = (
   return look({ width, height, sharpness, pixelsPerMeter, foot: { x, y: height * down } });
 };
 
-export const writeAt = (place: Vector, tool: ToolName): Target => ({
+export const writeAt = (place: Vector, tool: ToolName): Position => ({
   tip: tool === 'laser' ? add(place, slant, -beamLength) : place,
   direction: slant,
   jaws: [0, 0, 1],
-  grip: grips.closed,
 });
 
-export const pointAt = (view: View, spot: Spot, tool: ToolName, isThere: boolean): Target => {
-  const target = writeAt(view.toWorld(spot, tool === 'gripper' ? clearOfGlass : 0), tool);
-  return tool === 'gripper' && !isThere ? { ...target, grip: grips.open } : target;
-};
+export const pointAt = (view: View, spot: Spot, tool: ToolName): Position =>
+  writeAt(view.toWorld(spot, tool === 'gripper' ? clearOfGlass : 0), tool);
 
 export const restBy = (
   view: View,
   { left, top, width, height }: DOMRect,
   tool: ToolName,
-): Target => {
+): Position => {
   const { across, above, behind, direction } =
     resting[view.width < view.height ? 'small' : 'large'];
   const spot: Spot = { x: left + across * width, y: top - above * height };
@@ -57,7 +53,6 @@ export const restBy = (
     tip: add(view.toWorld(spot, behind), direction, tools[tool].length - gripper.length),
     direction,
     jaws: unit([direction[2], 0, -direction[0]]),
-    grip: grips.open,
   };
 };
 
