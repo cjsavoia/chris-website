@@ -6,6 +6,7 @@ import type { Vector } from './matrix.ts';
 type Line = readonly Spot[];
 export type Etching = {
   readonly focus?: () => Spot;
+  readonly ahead?: (share: number) => Spot;
   readonly lines: readonly (readonly Vector[])[];
   readonly box: () => DOMRect;
   readonly corner: () => Spot;
@@ -64,6 +65,9 @@ export const loadEtching = async (holder: HTMLElement): Promise<Etching | undefi
     return { x: left + (x / width) * wide, y: top + (y / width) * wide };
   };
 
+  const isJoined = (index: number): boolean =>
+    index + 1 < strokes.length && strokes[index + 1]?.from === strokes[index]?.to;
+
   const draw = (path: string) => {
     const element = document.createElementNS(vectorGraphics, 'path');
     element.setAttribute('d', path);
@@ -78,6 +82,15 @@ export const loadEtching = async (holder: HTMLElement): Promise<Etching | undefi
     lines: lines.map((line) =>
       line.map(({ x, y }): Vector => [x / width - 0.5, 0, (height / 2 - y) / width]),
     ),
+    ahead: (share) => {
+      const reached = (strokes[etched]?.start ?? length) + share * length;
+      let index = etched;
+      while ((strokes[index + 1]?.start ?? length) < reached && isJoined(index)) {
+        index += 1;
+      }
+      const stroke = strokes[index] ?? strokes.at(-1);
+      return onScreen((share > 0 ? stroke?.to : stroke?.from) ?? rightmost);
+    },
     corner: () => onScreen(rightmost),
     box: () => holder.getBoundingClientRect(),
     isDone: () => etched === strokes.length,

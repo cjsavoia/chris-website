@@ -6,6 +6,7 @@ import { type Arm, createArm, type Wish } from './arm.ts';
 export const startRobot = async (
   interest: () => Pick<Wish, 'picked' | 'handle' | 'hurry'>,
   changed: (choice: Choice, before: Choice) => void,
+  name?: HTMLElement,
 ): Promise<Arm | undefined> => {
   const stage = must(document, '.arm', HTMLElement);
   const picture = must(stage, 'canvas', HTMLCanvasElement);
@@ -15,6 +16,7 @@ export const startRobot = async (
   const arm = await createArm({
     picture,
     beam,
+    name,
     wish: () => ({ ...choice, ...interest(), calm: calm.matches, small: small.matches }),
   });
   if (!arm) {

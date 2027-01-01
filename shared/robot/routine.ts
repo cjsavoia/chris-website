@@ -3,12 +3,14 @@ import type { Etching } from './etching.ts';
 import { add, minus, mix, unit, type Vector } from './matrix.ts';
 import { distanceTo, type Goal, type Hand, moveTowards, safely } from './motion.ts';
 import { type Tool, toolLength } from './tools.ts';
+import { parkBeside, writeAt } from './writing.ts';
 
 export type Scene = {
   readonly view: View;
   readonly tool: Tool;
   readonly picked: Etching | undefined;
   readonly handle: Spot | undefined;
+  readonly writing?: boolean;
   readonly hurry: number;
   readonly calm: boolean;
 };
@@ -21,6 +23,8 @@ export type Moment = {
 };
 
 const etchSeconds = 2.4;
+const writeSeconds = 6.5;
+const writing = { pace: 6, lead: 0.04, touching: 0.06, ready: 1.5 } as const;
 const arrived = 0.035;
 const inRange = 0.6;
 const calmly = 0.55;
@@ -71,6 +75,7 @@ const letGo = (goal: Goal): Goal => ({
 export const createRoutine = (view: View, first: Tool) => {
   let hand: Hand = { ...storage(view), speed: [0, 0, 0] };
   let tool = first;
+  let built = 0;
   let carried: Etching | undefined;
   let lastSpot: { readonly etching: Etching; readonly place: Vector } | undefined;
 
@@ -92,6 +97,19 @@ export const createRoutine = (view: View, first: Tool) => {
     const last = spots.at(-1);
     lastSpot = etching.isDone() || !last ? undefined : { etching, place: scene.view.toWorld(last) };
     return spots;
+  };
+
+  const write = (scene: Scene, etching: Etching, seconds: number): readonly Spot[] => {
+    const { view: now } = scene;
+    const next = etching.ahead?.(writing.lead / writeSeconds);
+    built += seconds;
+    if (!next || etching.isDone() || built < writing.ready) {
+      approach(parkBeside(now, etching.box(), tool), seconds, arrived, calmly);
+      return [];
+    }
+    const goal = writeAt(now.toWorld(next), tool);
+    const isTouching = approach(goal, seconds, writing.touching, writing.pace);
+    return isTouching ? etching.etch(seconds / writeSeconds) : [];
   };
 
   const place = (scene: Scene, etching: Etching, seconds: number) => {
@@ -150,7 +168,8 @@ export const createRoutine = (view: View, first: Tool) => {
 
   return (scene: Scene, seconds: number): Moment => {
     const before = hand;
-    const etched = act(scene, seconds);
+    const isWriting = scene.writing && tool === scene.tool && scene.picked;
+    const etched = isWriting ? write(scene, scene.picked, seconds) : act(scene, seconds);
     const still = distanceTo(hand, before) < settled * Math.max(seconds, 0.001);
     const busy = carried ?? scene.handle ?? (tool !== scene.tool || !scene.picked?.isDone());
     return { hand, tool, carried, etched, resting: still && !busy };

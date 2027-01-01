@@ -2,6 +2,18 @@ import type { Mistake } from '../mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
+    file: 'shared/robot/browser.ts',
+    from: "holder.matches('h1') ? holder : undefined",
+    to: 'undefined',
+    caughtBy: 'the gripper writes the name a little at a time, with a pen',
+  },
+  {
+    file: 'shared/robot/writing.ts',
+    from: 'metersTall: 0.54',
+    to: 'metersTall: 0.8',
+    caughtBy: 'the pen stays on the line and the whole arm in view, 390 wide',
+  },
+  {
     file: 'shared/robot/motion.ts',
     from: 'fastest = { tip: 5,',
     to: 'fastest = { tip: 8,',

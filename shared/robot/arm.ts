@@ -8,6 +8,7 @@ import { reach, tipOf } from './motion.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
 import { createRoutine, edgeOf } from './routine.ts';
 import { mount, type Parts, type Tool, toolLength } from './tools.ts';
+import { frameWriting, penIn } from './writing.ts';
 
 export type Wish = {
   readonly tool: Tool;
@@ -23,6 +24,7 @@ type Place = {
   readonly picture: HTMLCanvasElement;
   readonly beam: SVGElement;
   readonly wish: () => Wish;
+  readonly name: HTMLElement | undefined;
 };
 
 const models = { arm: 'ur10g-1750', gripper: 'robotiq-2f-85', laser: 'laser' } as const;
@@ -55,18 +57,26 @@ const inkOf = (element: Element): Vector => {
   return [red / 255, green / 255, blue / 255];
 };
 
-const frameView = (canvas: HTMLCanvasElement, small: boolean): View => {
+const frameView = (canvas: HTMLCanvasElement, small: boolean, name?: HTMLElement): View => {
   const { clientWidth: width, clientHeight: height } = canvas;
+  const sharpness = Math.min(devicePixelRatio, 3);
+  if (name) {
+    const { left } = name.getBoundingClientRect();
+    return frameWriting({ width, height }, { small, left, sharpness });
+  }
   return look({
     width,
     height,
-    sharpness: Math.min(devicePixelRatio, 3),
+    sharpness,
     pixelsPerMeter: height * (small ? 0.8 : 0.88),
     foot: { x: width * (small ? 0.96 : 0.86), y: height * 1.14 },
   });
 };
 
-export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | undefined> => {
+const holdsPen = (name: HTMLElement | undefined, tool: Tool): boolean =>
+  name !== undefined && tool === 'gripper';
+
+export const createArm = async ({ picture, beam, wish, name }: Place): Promise<Arm | undefined> => {
   const { small } = wish();
   const parts = await loadParts(small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large);
   if (!parts) {
@@ -77,7 +87,7 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
   if (!render) {
     return;
   }
-  let view = frameView(picture, small);
+  let view = frameView(picture, small, name);
   const routine = createRoutine(view, wish().tool);
   const wires = new Map<Etching, Float32Array>();
   let sweep = 0;
@@ -104,10 +114,15 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
     const seconds = calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
     last = now;
     sweep += seconds * sweepSpeed;
-    const { hand, tool, carried, etched, resting } = routine({ view, calm, ...wanted }, seconds);
+    const { hand, tool, carried, etched, resting } = routine(
+      { view, calm, writing: Boolean(name), ...wanted },
+      seconds,
+    );
     const chain = reach(hand, toolLength[tool]);
     const flange = chain.at(-1) ?? spin(0);
     const tip = tipOf(chain, toolLength[tool]);
+    const isWritingByPen = holdsPen(name, tool);
+    const pen = sweep > tip[2] ? penIn(flange) : undefined;
     render?.({
       view,
       shapes: [
@@ -117,14 +132,14 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
         }),
         ...mount(tool, parts[tool], flange, hand.grip),
       ],
-      wire: carried && carry(carried, flange),
+      wire: isWritingByPen ? pen : carried && carry(carried, flange),
       style,
       ink: inkOf(picture),
       sweep,
       tip,
       faintest: wanted.small ? faintest.small : faintest.large,
     });
-    showBeam(beam, view.toScreen(tip), etched);
+    showBeam(beam, view.toScreen(tip), isWritingByPen ? [] : etched);
     awake = !resting || sweep < sweepEnd;
     if (awake) {
       requestAnimationFrame(frame);
@@ -140,7 +155,7 @@ export const createArm = async ({ picture, beam, wish }: Place): Promise<Arm | u
   };
 
   const fit = () => {
-    view = frameView(picture, wish().small);
+    view = frameView(picture, wish().small, name);
     picture.width = view.width * view.sharpness;
     picture.height = view.height * view.sharpness;
     wake();
