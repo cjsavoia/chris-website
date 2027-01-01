@@ -8,6 +8,7 @@ import { besideScreen, lookingAt } from './places.ts';
 import { standRobot } from './stand.ts';
 
 const frame = 1 / 60;
+const reducedFrame = 9;
 const cableRadius = 0.008;
 const screens = [
   { name: 'phone', width: 390, height: 844, scale: 0.8, across: 0.96 },
@@ -102,6 +103,18 @@ for (const screen of screens) {
     }
   });
 }
+
+test(`the laser's cable hangs still at once when motion is reduced`, () => {
+  const { robot, cable, step } = stage(screens[1]);
+  for (const spot of spotsOn(screens[1])) {
+    step(spot);
+    const links = robot.links();
+    cable.pull(links, reducedFrame);
+    const hanging = cable.places();
+    expect(cable.pull(links, frame).isStill, `still at ${spot.x}, ${spot.y}`).toBe(true);
+    expect(cable.places()).toEqual(hanging);
+  }
+});
 
 test('the laser steers its beam through the lens, and never from beside it', () => {
   const { view, robot, step } = stage(screens[1]);

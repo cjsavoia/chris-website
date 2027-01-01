@@ -38,6 +38,7 @@ const sticking = 0.1;
 const calming = 6;
 const jump = 0.5;
 const settling = 400;
+const longestSwing = 1;
 const fixed = 2;
 const overshoot = 0.5;
 
@@ -164,9 +165,15 @@ export const createRope = ({ pieces, radius }: Shape): Rope => {
         hang(ends);
       }
       hold(ends);
-      const steps = isNew ? settling : Math.min(Math.max(1, Math.round(seconds / step)), mostSteps);
+      const settles = isNew || seconds > longestSwing;
+      const steps = settles
+        ? settling
+        : Math.min(Math.max(1, Math.round(seconds / step)), mostSteps);
       for (let count = 0; count < steps; count += 1) {
         swing(obstacles, ends.length / pieces);
+        if (fastest === 0) {
+          break;
+        }
       }
     },
   };

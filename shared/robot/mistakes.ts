@@ -140,4 +140,10 @@ export const mistakes: readonly Mistake[] = [
     to: '',
     caughtBy: 'the robot draws the name, and draws it again with another tool',
   },
+  {
+    file: 'robot/rope.ts',
+    from: 'isNew || seconds > longestSwing',
+    to: 'isNew',
+    caughtBy: "the laser's cable hangs still at once when motion is reduced",
+  },
 ];
