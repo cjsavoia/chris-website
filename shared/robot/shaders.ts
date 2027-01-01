@@ -110,5 +110,5 @@ uniform vec3 ink;
 uniform float fade;
 ${makeWay}out vec4 result;
 void main() {
-  result = vec4(ink, fade * strength * fadedBehindWords());
+  result = vec4(ink, min(fade * strength, 1.0) * fadedBehindWords());
 }`;
