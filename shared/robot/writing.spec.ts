@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
+import { createGauge } from '../../robot/gauge.ts';
+import { expectWithinLimits } from '../../robot/limits.ts';
+import { hypotenuseOf, minus, originOf } from '../../robot/matrix.ts';
 import type { Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
-import { add, hypotenuseOf, minus, originOf } from './matrix.ts';
-import { reach, tipOf } from './motion.ts';
-import { createRoutine } from './routine.ts';
-import { toolLength } from './tools.ts';
-import { frameWriting, penLength } from './writing.ts';
+import { createRoutine, toolFor } from './routine.ts';
+import { type Choosable, standRobot, tools } from './stand.ts';
+import { frameWriting } from './writing.ts';
 
 const frame = 1 / 60;
-const seconds = 12;
-const fastestTip = 5;
-const rounding = 0.01;
 const armWidth = 0.06;
 const closeEnough = 0.07;
 const betweenLines = 0.02;
+const slowest = 0.25;
+const mostSeconds = 120;
 
 const nameIn = (box: DOMRect): Etching => {
   let share = 0;
@@ -22,6 +22,7 @@ const nameIn = (box: DOMRect): Etching => {
     return { x: box.left + (line % 1) * box.width, y: box.top + Math.floor(line) * box.height };
   };
   return {
+    length: () => box.width * 11,
     lines: [],
     box: () => box,
     corner: () => at(0),
@@ -36,35 +37,53 @@ const nameIn = (box: DOMRect): Etching => {
   };
 };
 
+const write = (width: number, height: number, tool: Choosable, speed: number) => {
+  const small = width < height;
+  const box = { left: 18, top: height * 0.25, width: width * 0.4, height: width * 0.25 };
+  const wide = { ...box, width: width * 0.68, height: width * 0.5 };
+  const { left, top, width: across, height: down } = small ? wide : box;
+  const name = nameIn({
+    ...box,
+    left,
+    top,
+    width: across,
+    height: down,
+    right: left + across,
+  } as DOMRect);
+  const view = frameWriting({ width, height }, { small, left, sharpness: 1 });
+  const robot = standRobot(view, toolFor({ tool, writing: true }));
+  const gauge = createGauge(robot);
+  const move = createRoutine(robot, toolFor({ tool, writing: true }));
+  const scene = { view, tool, speed, picked: name, handle: undefined, writing: true } as const;
+  const moments = [];
+  for (let time = 0; time < mostSeconds && !moments.at(-1)?.resting; time += frame) {
+    const moment = move({ ...scene, hurry: 1, calm: false }, frame);
+    gauge.read(tools[moment.tool], frame);
+    moments.push({ ...moment, tip: robot.hand().tip, joints: robot.links().map(originOf) });
+  }
+  expect(name.isDone()).toBe(true);
+  expect(moments.at(-1)?.resting).toBe(true);
+  const atRest = robot.hand();
+  for (let time = 0; time < 2; time += frame) {
+    move({ ...scene, hurry: 1, calm: false }, frame);
+  }
+  expect(robot.distanceTo(atRest), 'meters it would still go').toBeLessThan(0.05);
+  return { view, gauge, moments };
+};
+
 for (const [width, height] of [
   [320, 568],
   [390, 844],
   [430, 932],
 ] as const) {
   test(`the pen stays on the line and the whole arm in view, ${width} wide`, () => {
-    const box = { left: 18, top: height * 0.25, width: width * 0.68, height: width * 0.5 };
-    const edges = { ...box, right: box.left + box.width, bottom: box.top + box.height };
-    const name = nameIn(edges as DOMRect);
-    const view = frameWriting({ width, height }, { small: true, left: box.left, sharpness: 1 });
-    const move = createRoutine(view, 'gripper');
-    const scene = { view, tool: 'gripper', picked: name, handle: undefined } as const;
-    const moments = Array.from({ length: seconds / frame }, () => {
-      const moment = move({ ...scene, writing: true, hurry: 1, calm: false }, frame);
-      const chain = reach(moment.hand, toolLength.gripper);
-      return { ...moment, chain, tip: tipOf(chain, toolLength.gripper) };
-    });
-
-    expect(name.isDone()).toBe(true);
-    expect(moments.at(-1)?.resting).toBe(true);
+    const { view, moments } = write(width, height, 'gripper', 1);
     const misses: number[] = [];
-    for (const [index, { hand, chain, tip, etched }] of moments.entries()) {
-      const before = moments[index - 1]?.tip ?? tip;
-      expect(hypotenuseOf(minus(tip, before)) / frame).toBeLessThan(fastestTip + rounding);
+    for (const { tip, joints, etched } of moments) {
       const [spot] = etched;
       if (spot) {
-        const point = add(tip, hand.direction, penLength);
-        misses.push(hypotenuseOf(minus(point, view.toWorld(spot))));
-        for (const joint of chain.map(originOf).map(view.toScreen)) {
+        misses.push(hypotenuseOf(minus(tip, view.toWorld(spot))));
+        for (const joint of joints.map(view.toScreen)) {
           expect(joint.x).toBeLessThan(width - armWidth * view.pixelsPerMeter);
           expect(joint.y).toBeGreaterThan(0);
           expect(joint.y).toBeLessThan(height);
@@ -73,5 +92,17 @@ for (const [width, height] of [
     }
     const offTheLine = misses.filter((miss) => miss > closeEnough).length;
     expect(offTheLine / misses.length).toBeLessThan(betweenLines);
+  });
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [1440, 900],
+] as const) {
+  test(`the robot keeps to UR's limits while it writes the name, ${width} wide`, () => {
+    for (const tool of ['gripper', 'laser'] as const) {
+      expectWithinLimits(write(width, height, tool, 1).gauge);
+      expectWithinLimits(write(width, height, tool, 0).gauge, slowest);
+    }
   });
 }

@@ -47,7 +47,7 @@
   display: none;
 }
 
-body:not(:has(.arm:not([hidden]))) :is(#tool, [aria-labelledby="tool"]),
+body:not(:has(.arm:not([hidden]))) :is(#tool, [aria-labelledby="tool"], [for="speed"], .slide),
 body:not(:has([data-layouts])) :is(#layout, [aria-labelledby="layout"]) {
   display: none;
 }

@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { minus } from '../../robot/matrix.ts';
 import { look, type Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
-import { minus } from './matrix.ts';
 import { createRoutine, type Scene } from './routine.ts';
+import { standRobot } from './stand.ts';
 
 const view = look({
   width: 1440,
@@ -31,16 +32,19 @@ const sceneOf = (picked: Etching, handle?: Spot): Scene => ({
   tool: 'laser',
   picked,
   handle,
+  speed: 1,
   hurry: 1,
   calm: false,
 });
 
 const arriveAt = (scene: Scene) => {
-  const move = createRoutine(view, 'laser');
+  const robot = standRobot(view, 'laser');
+  const routine = createRoutine(robot, 'laser');
+  const move = () => ({ ...routine(scene, frame), hand: robot.hand() });
   for (let time = 0; time < secondsToArrive; time += frame) {
-    move(scene, frame);
+    move();
   }
-  return () => move(scene, frame);
+  return move;
 };
 
 test('the arm stays calm while the laser etches the grid', () => {

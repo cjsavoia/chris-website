@@ -1,4 +1,4 @@
-import { cross, dot, minus, unit, type Vector } from './matrix.ts';
+import { cross, dot, minus, unit, type Vector } from '../../robot/matrix.ts';
 
 const unitsPerMeter = 16_384;
 const creaseLimit = Math.cos(0.5);

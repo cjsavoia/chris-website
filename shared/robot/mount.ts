@@ -1,11 +1,9 @@
-import { frame, type Matrix, multiply, spin, type Vector } from './matrix.ts';
+import { frame, type Matrix, multiply, spin, type Vector } from '../../robot/matrix.ts';
 import type { Part } from './mesh.ts';
 import type { Shape } from './renderer.ts';
+import type { Choosable } from './stand.ts';
 
-export type Tool = 'gripper' | 'laser';
-export type Parts = Readonly<Record<'arm' | Tool, readonly Part[]>>;
-
-export const toolLength = { gripper: 0.155, laser: 0.196 } as const;
+export type Parts = Readonly<Record<'arm' | Choosable, readonly Part[]>>;
 
 const quarter = Math.PI / 2;
 const adapterHeight = 0.011;
@@ -20,7 +18,7 @@ const turn = (angle: number): Matrix =>
 const hinge = (place: Vector, angle: number): Matrix => multiply(frame(place, 0), turn(angle));
 
 export const mount = (
-  tool: Tool,
+  tool: Choosable,
   parts: readonly Part[],
   flange: Matrix,
   grip: number,

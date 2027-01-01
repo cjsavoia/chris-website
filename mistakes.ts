@@ -91,7 +91,7 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/settings/browser.ts',
-    from: 'address.searchParams.set(name, value);',
+    from: 'address.searchParams.set(option.name, option.value);',
     to: '',
     caughtBy: 'the settings stay from page to page, in the address and nowhere else',
   },

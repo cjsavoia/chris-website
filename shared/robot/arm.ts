@@ -1,22 +1,18 @@
+import { basis, inverse, type Matrix, multiply, spin, type Vector } from '../../robot/matrix.ts';
 import { showBeam } from './beam.ts';
-import { look, type Spot, type View } from './camera.ts';
+import { look, type View } from './camera.ts';
 import { drawingSize, type Etching } from './etching.ts';
 import { load } from './load.ts';
-import { basis, inverse, type Matrix, multiply, spin, type Vector } from './matrix.ts';
 import { readParts, wireOf } from './mesh.ts';
-import { reach, tipOf } from './motion.ts';
+import { mount, type Parts } from './mount.ts';
+import { edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
-import { createRoutine, edgeOf } from './routine.ts';
-import { mount, type Parts, type Tool, toolLength } from './tools.ts';
+import { createRoutine, type Scene, toolFor } from './routine.ts';
+import { standRobot } from './stand.ts';
 import { frameWriting, penIn } from './writing.ts';
 
-export type Wish = {
-  readonly tool: Tool;
+export type Wish = Omit<Scene, 'view' | 'writing'> & {
   readonly style: Style;
-  readonly picked: Etching | undefined;
-  readonly handle: Spot | undefined;
-  readonly hurry: number;
-  readonly calm: boolean;
   readonly small: boolean;
 };
 export type Arm = { readonly wake: () => void; readonly fit: () => void };
@@ -73,9 +69,6 @@ const frameView = (canvas: HTMLCanvasElement, small: boolean, name?: HTMLElement
   });
 };
 
-const holdsPen = (name: HTMLElement | undefined, tool: Tool): boolean =>
-  name !== undefined && tool === 'gripper';
-
 export const createArm = async ({ picture, beam, wish, name }: Place): Promise<Arm | undefined> => {
   const { small } = wish();
   const parts = await loadParts(small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large);
@@ -88,7 +81,10 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     return;
   }
   let view = frameView(picture, small, name);
-  const routine = createRoutine(view, wish().tool);
+  const writing = Boolean(name);
+  const first = toolFor({ tool: wish().tool, writing });
+  const robot = standRobot(view, first);
+  const routine = createRoutine(robot, first);
   const wires = new Map<Etching, Float32Array>();
   let sweep = 0;
   let awake = false;
@@ -101,7 +97,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     const center = view.toWorld({ x: left + width / 2, y: top + height / 2 });
     const size = width / view.pixelsPerMeter;
     const inPlace = basis([size, 0, 0], [0, size, 0], [0, 0, size], center);
-    const holding = reach(edgeOf(view, etching), toolLength.gripper).at(-1) ?? spin(0);
+    const holding = robot.linksAt(edgeOf(view, etching)).at(-1) ?? spin(0);
     return {
       weight: width / drawingSize.width,
       edges,
@@ -109,37 +105,37 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     };
   };
 
+  const wireFor = (showsPen: boolean, carried: Etching | undefined, flange: Matrix) =>
+    showsPen ? penIn(flange) : carried && carry(carried, flange);
+
   const frame = (now: number): void => {
     const { calm, style, ...wanted } = wish();
     const seconds = calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
     last = now;
     sweep += seconds * sweepSpeed;
-    const { hand, tool, carried, etched, resting } = routine(
-      { view, calm, writing: Boolean(name), ...wanted },
-      seconds,
-    );
-    const chain = reach(hand, toolLength[tool]);
-    const flange = chain.at(-1) ?? spin(0);
-    const tip = tipOf(chain, toolLength[tool]);
-    const isWritingByPen = holdsPen(name, tool);
-    const pen = sweep > tip[2] ? penIn(flange) : undefined;
+    const { tool, carried, etched, resting } = routine({ view, calm, writing, ...wanted }, seconds);
+    const links = robot.links();
+    const { tip, grip } = robot.hand();
+    const flange = links.at(-1) ?? spin(0);
+    const isPen = tool === 'pen';
+    const held = isPen ? 'gripper' : tool;
     render?.({
       view,
       shapes: [
         ...parts.arm.flatMap((part, index) => {
-          const pose = chain[index];
+          const pose = links[index];
           return pose ? [{ part, pose }] : [];
         }),
-        ...mount(tool, parts[tool], flange, hand.grip),
+        ...mount(held, parts[held], flange, grip),
       ],
-      wire: isWritingByPen ? pen : carried && carry(carried, flange),
+      wire: wireFor(isPen && sweep > tip[2], carried, flange),
       style,
       ink: inkOf(picture),
       sweep,
       tip,
       faintest: wanted.small ? faintest.small : faintest.large,
     });
-    showBeam(beam, view.toScreen(tip), isWritingByPen ? [] : etched);
+    showBeam(beam, view.toScreen(tip), isPen ? [] : etched);
     awake = !resting || sweep < sweepEnd;
     if (awake) {
       requestAnimationFrame(frame);

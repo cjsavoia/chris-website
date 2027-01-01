@@ -41,10 +41,13 @@ const view = choice('View', [
   { value: 'dark', name: 'Scan, dark', face: moon },
   { value: 'light', name: 'Drawing, light', face: sun },
 ]);
+const speed: Html = html`
+        <label for="speed">Speed</label>
+        <div class="bar slide"><input type="range" id="speed" name="speed" min="0" max="100" value="100" step="5"></div>`;
 export const opener: Html = html`<button type="button" class="opener" aria-label="Settings" aria-expanded="false" aria-controls="settings">${sliders}</button>`;
 
 export const switches: Html = html`
-          <div class="switches">${layout}${tool}${view}
+          <div class="switches">${layout}${tool}${speed}${view}
           </div>`;
 
 export const look: Html = html`

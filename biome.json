@@ -32,6 +32,26 @@
   },
   "overrides": [
     {
+      "includes": ["robot/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "The robot knows nothing about the site, so that it can be used anywhere. Give it what it needs."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["features/**"],
       "linter": {
         "rules": {

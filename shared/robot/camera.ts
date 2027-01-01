@@ -1,4 +1,4 @@
-import type { Matrix, Vector } from './matrix.ts';
+import type { Matrix, Vector } from '../../robot/matrix.ts';
 
 export type Spot = { readonly x: number; readonly y: number };
 type Framing = {

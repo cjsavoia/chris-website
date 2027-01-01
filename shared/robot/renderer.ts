@@ -1,5 +1,5 @@
+import type { Matrix, Vector } from '../../robot/matrix.ts';
 import type { View } from './camera.ts';
-import type { Matrix, Vector } from './matrix.ts';
 import type { Part } from './mesh.ts';
 import {
   lineFragment,

@@ -1,12 +1,12 @@
+import { add, type Matrix, unit, type Vector } from '../../robot/matrix.ts';
+import type { Target } from '../../robot/motion.ts';
+import { pen } from '../../robot/tools.ts';
 import { look, type Spot, type View } from './camera.ts';
-import { add, type Matrix, unit, type Vector } from './matrix.ts';
 import { wireOf } from './mesh.ts';
-import type { Goal } from './motion.ts';
 import type { Wire } from './renderer.ts';
-import { type Tool, toolLength } from './tools.ts';
+import type { ToolName } from './stand.ts';
 
-export const penLength = 0.15;
-const pen = { radius: 0.011, point: 0.035, held: 0.05, sides: 6 } as const;
+const shape = { radius: 0.011, point: 0.035, length: 0.2, sides: 6 } as const;
 const beamLength = 0.2;
 const slant = unit([-0.42, -0.5, -0.66]);
 const gripOnPen = 0.74;
@@ -33,34 +33,33 @@ export const frameWriting = (
   return look({ width, height, sharpness, pixelsPerMeter, foot: { x, y: height * down } });
 };
 
-export const writeAt = (place: Vector, tool: Tool): Goal => ({
-  tip: add(place, slant, tool === 'laser' ? -beamLength : -penLength),
+export const writeAt = (place: Vector, tool: ToolName): Target => ({
+  tip: tool === 'laser' ? add(place, slant, -beamLength) : place,
   direction: slant,
   jaws: [0, 0, 1],
   grip: gripOnPen,
 });
 
-export const parkBeside = (view: View, { right, top, height }: DOMRect, tool: Tool): Goal => {
+export const parkBeside = (view: View, { right, top, height }: DOMRect, tool: ToolName): Target => {
   const { aside, down } = parked[view.width < view.height ? 'small' : 'large'];
   const corner: Spot = { x: right + aside * view.pixelsPerMeter, y: top + down * height };
   return writeAt(view.toWorld(corner, clearOfGlass), tool);
 };
 
 const around = (radius: number, along: number): readonly Vector[] =>
-  Array.from({ length: pen.sides + 1 }, (_, side): Vector => {
-    const angle = (side / pen.sides) * Math.PI * 2;
+  Array.from({ length: shape.sides + 1 }, (_, side): Vector => {
+    const angle = (side / shape.sides) * Math.PI * 2;
     return [Math.cos(angle) * radius, Math.sin(angle) * radius, along];
   });
 
-const end = toolLength.gripper + penLength;
 const [back, shoulder] = [
-  around(pen.radius, toolLength.gripper - pen.held),
-  around(pen.radius, end - pen.point),
+  around(shape.radius, pen.length - shape.length),
+  around(shape.radius, pen.length - shape.point),
 ];
 const edges = wireOf([
   back,
   shoulder,
-  ...shoulder.map((corner, side) => [back[side] ?? corner, corner, [0, 0, end] as const]),
+  ...shoulder.map((corner, side) => [back[side] ?? corner, corner, [0, 0, pen.length] as const]),
 ]);
 
 export const penIn = (flange: Matrix): Wire => ({

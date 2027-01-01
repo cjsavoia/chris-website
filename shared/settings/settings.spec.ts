@@ -42,6 +42,8 @@ test('a page offers only the settings that do something there', async ({ page })
     for (const name of names) {
       await expect(page.getByRole('radiogroup', { name }), path).toBeVisible();
     }
+    const speeds = (names as readonly string[]).includes('Tool') ? 1 : 0;
+    await expect(page.getByRole('slider', { name: 'Speed' }), path).toHaveCount(speeds);
   }
 });
 
@@ -63,4 +65,27 @@ test('on a phone, the settings open at the top right and close with Escape or a 
   await opener.click();
   await page.mouse.click(20, 600);
   await expect(panel).toBeHidden();
+});
+
+test('the speed of the robot is a slider without units that stays from page to page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const slider = page.getByRole('slider', { name: 'Speed' });
+  await expect(slider).toHaveValue('100');
+  await slider.click();
+  await expect(slider).toHaveValue('50');
+  await slider.press('Home');
+  await expect(page).toHaveURL('/?speed=0');
+  await page.reload();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(slider).toHaveValue('0');
+  await expect(page.locator('.switches')).toHaveText(/Speed\s*View/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Link Picks' }).click();
+  await expect(page).toHaveURL('/picks?speed=0');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await slider.press('End');
+  await expect(page).toHaveURL('/picks');
 });

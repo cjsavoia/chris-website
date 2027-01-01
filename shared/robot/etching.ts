@@ -1,12 +1,13 @@
+import type { Vector } from '../../robot/matrix.ts';
 import { must } from '../must.ts';
 import type { Spot } from './camera.ts';
 import { load } from './load.ts';
-import type { Vector } from './matrix.ts';
 
 type Line = readonly Spot[];
 export type Etching = {
   readonly focus?: () => Spot;
   readonly ahead?: (share: number) => Spot;
+  readonly length?: () => number;
   readonly lines: readonly (readonly Vector[])[];
   readonly box: () => DOMRect;
   readonly corner: () => Spot;
@@ -91,6 +92,7 @@ export const loadEtching = async (holder: HTMLElement): Promise<Etching | undefi
       const stroke = strokes[index] ?? strokes.at(-1);
       return onScreen((share > 0 ? stroke?.to : stroke?.from) ?? rightmost);
     },
+    length: () => (length / width) * holder.getBoundingClientRect().width,
     corner: () => onScreen(rightmost),
     box: () => holder.getBoundingClientRect(),
     isDone: () => etched === strokes.length,

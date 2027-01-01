@@ -87,19 +87,50 @@ says what it shows. The laser etches the lines in the order they come.
 
 ### The robot
 
-The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser. It brings or etches a
-drawing, like a link's on Link Picks or the name on the front page. Everything it does is in `shared/robot/`:
+The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper, a laser or a pen. It brings, etches or
+writes a drawing, like a link's on Link Picks or the name on the front page.
 
-| File               | What it does                                                            |
-| ------------------ | ----------------------------------------------------------------------- |
-| `browser.ts`       | Has it draw the one drawing on a page                                   |
-| `robot.ts`         | Starts it on a page, which tells it what to draw                        |
-| `routine.ts`       | Decides the next move: fetch a drawing, etch it, or pull the page along |
-| `motion.ts`        | Eases the hand towards it, with the tool tip never above 5 m/s          |
-| `singularities.ts` | Keeps the arm clear of its shoulder, elbow and wrist singularities      |
-| `kinematics.ts`    | Works out the six joint angles that put the hand there                  |
-| `tools.ts`         | Mounts the gripper or the laser, and closes the jaws                    |
-| `renderer.ts`      | Draws it all, as a scan made of points or a drawing made of edges       |
+The robot itself is in `robot/`. It knows nothing about the site, and a lint rule keeps it that way, so it can be
+used and tested on its own. It is built from parts, and a new arm, tool or rule is one more part:
+
+```ts
+const robot = createRobot({
+  model: ur10g1750,
+  tool: gripper,
+  speed: 0.5,
+  rules: [stayAboveFloor, avoidSingularities],
+  start,
+});
+robot.moveTowards(target, seconds);
+robot.setSpeed(1);
+robot.changeTool(laser);
+```
+
+| File            | What it does                                                                       |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `robot.ts`      | The robot: moves towards a target, as fast as its limits and rules allow           |
+| `model.ts`      | The arm: its lengths, and the most its joints and its tool may do                  |
+| `tools.ts`      | The tools, and how far each one reaches                                            |
+| `rules.ts`      | Keeps it above the floor, and clear of its shoulder, elbow and wrist singularities |
+| `motion.ts`     | Eases the hand towards the target                                                  |
+| `kinematics.ts` | Works out the six joint angles that put the hand there                             |
+
+The joints never turn faster than on
+[Universal Robots' data sheet](https://www.universal-robots.com/manuals/latest/en/datasheets/ur10g-1750/). The speed, from
+0 to 1, is how fast the tool may go: from 250 mm/s to 5 m/s. Whichever limit comes first slows the whole move.
+
+`shared/robot/` stands that robot on a page:
+
+| File          | What it does                                                            |
+| ------------- | ----------------------------------------------------------------------- |
+| `browser.ts`  | Has it draw the one drawing on a page                                   |
+| `robot.ts`    | Starts it on a page, which tells it what to draw                        |
+| `stand.ts`    | Chooses the arm, the tools and the rules                                |
+| `routine.ts`  | Decides the next move: fetch a drawing, etch it, or pull the page along |
+| `places.ts`   | Turns places on the page into targets for the robot                     |
+| `writing.ts`  | Writes the name on the front page                                       |
+| `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws          |
+| `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges       |
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
