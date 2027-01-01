@@ -33,6 +33,7 @@ const take = async (chrome: Browser, name: string): Promise<void> => {
   await page.goto(`${site}${addressOf(name)}?view=dark&tool=gripper`);
   await page.addStyleTag({ content: styles });
   await page.locator('.arm canvas[data-rest]').waitFor({ state: 'attached' });
+  await page.waitForLoadState('networkidle');
   const { path } = pictureOf(name);
   await page.screenshot({ path: `features/map${path}`, type: 'jpeg', quality: 55 });
   await page.close();
