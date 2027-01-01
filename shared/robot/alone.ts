@@ -30,7 +30,7 @@ export const forgetWords = (page: Page) =>
 export const readPixels = async (
   page: Page,
   boxes: readonly Box[],
-  measure: (pixels: Uint8ClampedArray) => number,
+  measure: (pixels: Uint8ClampedArray, index: number) => number,
 ): Promise<readonly number[]> => {
   const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
   const bytes = await page.evaluate(
@@ -47,5 +47,7 @@ export const readPixels = async (
     },
     [picture, boxes] as const,
   );
-  return bytes.map((data) => measure(new Uint8ClampedArray(Buffer.from(data, 'base64'))));
+  return bytes.map((data, index) =>
+    measure(new Uint8ClampedArray(Buffer.from(data, 'base64')), index),
+  );
 };

@@ -3,7 +3,8 @@ import { expect, test } from '../test.ts';
 import { type Box, readPixels, showOnlyRobot } from './alone.ts';
 
 const leastContrast = 4.5;
-const looks = 10;
+const tap = { x: 150, y: 260 } as const;
+const inTheOpen = { x: 190, y: 225, width: 60, height: 40 } as const;
 
 const brightnessOf = (color: readonly number[]): number => {
   const [red = 0, green = 0, blue = 0] = color.map((value) => {
@@ -29,6 +30,15 @@ const linksOn = (page: Page): Promise<readonly (Box & { readonly color: readonly
     }),
   );
 
+const worstIn = (pixels: Uint8ClampedArray, text: number): number => {
+  let least = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < pixels.length; index += 4) {
+    const behind = brightnessOf([...pixels.subarray(index, index + 3)]);
+    least = Math.min(least, contrastOf(text, behind));
+  }
+  return least;
+};
+
 for (const view of ['dark', 'light']) {
   test(`links stay readable while the robot passes behind them, in ${view}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 664 });
@@ -38,22 +48,21 @@ for (const view of ['dark', 'light']) {
     const links = await linksOn(page);
     await showOnlyRobot(page, true);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.mouse.click(150, 260);
+    await page.mouse.click(tap.x, tap.y);
+    const colors = links.map(({ color }) => brightnessOf(color));
+    const [openColor = 0] = colors;
     let worst = Number.POSITIVE_INFINITY;
-    for (let count = 0; count < looks; count += 1) {
-      for (const { color, ...box } of links) {
-        const [contrast = 0] = await readPixels(page, [box], (pixels) => {
-          const text = brightnessOf(color);
-          let least = Number.POSITIVE_INFINITY;
-          for (let index = 0; index < pixels.length; index += 4) {
-            const behind = brightnessOf([...pixels.subarray(index, index + 3)]);
-            least = Math.min(least, contrastOf(text, behind));
-          }
-          return least;
-        });
-        worst = Math.min(worst, contrast);
-      }
+    let worstInTheOpen = Number.POSITIVE_INFINITY;
+    while ((await canvas.getAttribute('data-rest')) === '') {
+      const [open = 0, ...behindLinks] = await readPixels(
+        page,
+        [inTheOpen, ...links],
+        (pixels, index) => worstIn(pixels, colors[index - 1] ?? openColor),
+      );
+      worst = Math.min(worst, ...behindLinks);
+      worstInTheOpen = Math.min(worstInTheOpen, open);
     }
+    expect(worstInTheOpen, 'the robot is there, and not faded').toBeLessThan(2);
     expect(worst).toBeGreaterThan(leastContrast);
   });
 }
