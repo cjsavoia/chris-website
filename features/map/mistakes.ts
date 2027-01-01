@@ -63,6 +63,12 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/map/card.css',
+    from: 'display: block;\n  padding-right: 2rem;',
+    to: '',
+    caughtBy: 'a long name stays clear of the button that closes its card',
+  },
+  {
+    file: 'features/map/card.css',
     from: 'position: fixed;',
     to: '',
     caughtBy: 'on a phone, a link to a place shows its card over the globe',

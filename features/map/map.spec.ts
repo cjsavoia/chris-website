@@ -92,6 +92,18 @@ test('a place shows its note, opens in both maps and has its own link', async ({
   await expect(page).toHaveURL('/map/providence');
 });
 
+test('a long name stays clear of the button that closes its card', async ({ page }) => {
+  await page.goto('/map/providence#al-forno-restaurant');
+  const place = page.locator('[data-picked]');
+  const words = await place.getByRole('link', { name: 'Al Forno' }).evaluate((name) => {
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    return Math.max(...[...range.getClientRects()].map(({ right }) => right));
+  });
+  const close = await place.locator('.close').boundingBox();
+  expect(words).toBeLessThanOrEqual(close?.x ?? 0);
+});
+
 test('a city and a place can be shared, and a city exported', async ({ page, request }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

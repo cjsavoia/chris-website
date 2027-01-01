@@ -8,6 +8,7 @@
 }
 
 [data-picked] > a {
+  display: block;
   padding-right: 2rem;
   font-size: var(--link);
   line-height: 1.15;
