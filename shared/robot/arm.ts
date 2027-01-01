@@ -31,7 +31,7 @@ const faintest = { small: 0.2, large: 0.45 } as const;
 const toolDetail = { gripper: 5, laser: 1.5 } as const;
 const sweepSpeed = 1.1;
 const sweepEnd = 3;
-const slowestFrame = 0.1;
+const slowestFrame = 0.25;
 const longEnoughToFinish = 9;
 
 const loadParts = async (density: number): Promise<Parts | undefined> => {

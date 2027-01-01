@@ -33,6 +33,8 @@ npm run dev
 | `npm test`      | The browser tests                                |
 | `npm run check` | Both, exactly as GitHub runs them                |
 
+Tests that never open a page, such as the robot's motion, run in Chrome only. The rest also run in Safari's engine.
+
 After changing the tests, run `npm run test:breaks`. It breaks copies of the site on purpose and expects a
 test to fail each time.
 

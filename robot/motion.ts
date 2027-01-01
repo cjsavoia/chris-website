@@ -10,7 +10,8 @@ export type Pace = { readonly speed: number; readonly acceleration: number };
 type Turning = Pick<Position, 'direction' | 'jaws'>;
 export type Hand = Target & { readonly velocity: Vector; readonly turning: Turning };
 
-const quickness = { place: 8.5, direction: 8, grip: 14 } as const;
+const quickness = { place: 8.5, direction: 10, grip: 14 } as const;
+const turnPerMeter = 3;
 const pullBack = { most: 0.42, share: 0.75, inFrontOfBase: 0.5 } as const;
 
 const travelling = ({ tip }: Target, target: Target): Vector => {
@@ -46,8 +47,16 @@ export const ease = (
   const turn = quickness.direction * speed;
   const tip = glide(hand.tip, to, hand.velocity, rate, seconds);
   const { turning } = hand;
-  const direction = glide(hand.direction, target.direction, turning.direction, turn, seconds);
-  const jaws = glide(hand.jaws, target.jaws, turning.jaws, turn, seconds);
+  const ahead = (from: Vector, aim: Vector) =>
+    within((acceleration * turnPerMeter) / turn ** 2, from, aim);
+  const direction = glide(
+    hand.direction,
+    ahead(hand.direction, target.direction),
+    turning.direction,
+    turn,
+    seconds,
+  );
+  const jaws = glide(hand.jaws, ahead(hand.jaws, target.jaws), turning.jaws, turn, seconds);
   const closing = 1 - Math.exp(-quickness.grip * speed * seconds);
   return {
     tip: tip.at,
