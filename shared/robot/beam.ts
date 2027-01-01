@@ -1,16 +1,35 @@
-import type { Spot } from './camera.ts';
+import { add, dot, hypotenuseOf, minus, unit, type Vector } from '../../robot/matrix.ts';
+import type { Spot, View } from './camera.ts';
+
+type Ray = { readonly from: Spot; readonly to: Spot };
+type Lens = { readonly tip: Vector; readonly direction: Vector };
 
 const raysAtOnce = 7;
+const lensRadius = 0.04;
+const mirrorsBehindLens = 0.11;
 
-export const showBeam = (beam: SVGElement, from: Spot, spots: readonly Spot[]): void => {
-  const last = spots.at(-1);
+const throughLens = (view: View, { tip, direction }: Lens, to: Spot): Spot => {
+  const mirrors = add(tip, direction, -mirrorsBehindLens);
+  const beam = minus(view.toWorld(to), mirrors);
+  const inLens = minus(add(mirrors, beam, mirrorsBehindLens / dot(beam, direction)), tip);
+  const aside = Math.min(hypotenuseOf(inLens), lensRadius);
+  return view.toScreen(add(tip, unit(inLens), aside));
+};
+
+export const raysFrom = (view: View, lens: Lens, spots: readonly Spot[]): readonly Ray[] => {
+  const every = Math.ceil(spots.length / raysAtOnce);
+  return spots
+    .filter((_, index) => index % every === 0 || index === spots.length - 1)
+    .map((to) => ({ from: throughLens(view, lens, to), to }));
+};
+
+export const showBeam = (beam: SVGElement, rays: readonly Ray[]): void => {
+  const last = rays.at(-1);
   beam.toggleAttribute('hidden', !last);
   if (!last) {
     return;
   }
-  const every = Math.ceil(spots.length / raysAtOnce);
-  const ends = [...spots.filter((_, index) => index % every === 0), last];
-  const rays = ends.map(({ x, y }) => `M${from.x} ${from.y}L${x} ${y}`).join('');
-  beam.querySelector('path')?.setAttribute('d', rays);
-  beam.querySelector('g')?.setAttribute('transform', `translate(${last.x} ${last.y})`);
+  const path = rays.map(({ from, to }) => `M${from.x} ${from.y}L${to.x} ${to.y}`).join('');
+  beam.querySelector('path')?.setAttribute('d', path);
+  beam.querySelector('g')?.setAttribute('transform', `translate(${last.to.x} ${last.to.y})`);
 };
