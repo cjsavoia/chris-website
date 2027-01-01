@@ -1,10 +1,12 @@
 import { mistakes as links } from './features/links/mistakes.ts';
 import type { Mistake } from './shared/mistake.ts';
 import { mistakes as robot } from './shared/robot/mistakes.ts';
+import { mistakes as program } from './shared/robot/program-mistakes.ts';
 
 export const mistakes: readonly Mistake[] = [
   ...links,
   ...robot,
+  ...program,
   {
     file: 'features/links/heading.css',
     from: 'font-size: 10vw;',

@@ -14,12 +14,6 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the gripper writes the name a little at a time, with a pen',
   },
   {
-    file: 'shared/robot/writing.ts',
-    from: 'metersTall: 0.635, metersWide: 1.18',
-    to: 'metersTall: 0.8, metersWide: 2',
-    caughtBy: 'the pen stays on the line and the whole arm in view, 390 wide',
-  },
-  {
     file: 'robot/model.ts',
     from: 'fastest: 5 }',
     to: 'fastest: 8 }',
@@ -74,12 +68,6 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the laser etches the drawing again',
   },
   {
-    file: 'shared/robot/beam.ts',
-    from: 'Math.min(hypotenuseOf(inLens), lensRadius)',
-    to: 'hypotenuseOf(inLens) * 4',
-    caughtBy: 'the laser steers its beam through the lens, and never from beside it',
-  },
-  {
     file: 'robot/rope.ts',
     from: 'clear(obstacles);',
     to: '',
@@ -93,36 +81,6 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: "the laser's cable comes to rest after the arm does, on a phone",
   },
   {
-    file: 'shared/robot/beam.ts',
-    from: "beam.toggleAttribute('hidden', !last);",
-    to: "beam.removeAttribute('hidden');",
-    caughtBy: 'the laser beam goes out when a drawing is done',
-  },
-  {
-    file: 'shared/robot/positions.ts',
-    from: 'drawing.focus ? view.toWorld(drawing.focus()) : upTo',
-    to: 'upTo',
-    caughtBy: 'the arm stays calm while the laser etches the grid',
-  },
-  {
-    file: 'shared/robot/conditions.ts',
-    from: '!isLaser || scene.picked?.isDone()',
-    to: '!isLaser || scene.picked',
-    caughtBy: 'the laser follows the scroll handle, but only when nothing is left to etch',
-  },
-  {
-    file: 'shared/robot/conditions.ts',
-    from: ' && isInReach(cell, scrollBar, isLaser)',
-    to: '',
-    caughtBy: 'the gripper skips the scroll handle when it is too slow to get there',
-  },
-  {
-    file: 'shared/robot/program.ts',
-    from: '  when(tapped, goToTap),\n',
-    to: '',
-    caughtBy: 'the robot goes where a visitor taps, and then back to where it rests',
-  },
-  {
     file: 'shared/robot/scene.ts',
     from: "&& !picked.isDone() ? 'pen'",
     to: "? 'pen'",
@@ -133,42 +91,6 @@ export const mistakes: readonly Mistake[] = [
     from: 'withStarted(scene, now)',
     to: 'scene',
     caughtBy: 'the robot finishes the drawing it started before it goes to another',
-  },
-  {
-    file: 'shared/robot/program.ts',
-    from: '  set(lastTap, answered),\n',
-    to: '',
-    caughtBy: '/contact keeps its words clear of the gripper, also after a tap',
-  },
-  {
-    file: 'shared/robot/writing.ts',
-    from: 'small: { across: 0.345, above: 0.23,',
-    to: 'small: { across: 0.345, above: -0.3,',
-    caughtBy: '/ keeps its words clear of the laser',
-  },
-  {
-    file: 'shared/robot/program.ts',
-    from: '  when(wrongDrawing, putDrawingBack),\n',
-    to: '',
-    caughtBy: 'the robot chooses putDrawingBack when it should, and only then',
-  },
-  {
-    file: 'robot/program.ts',
-    from: '|| running?.about !== chosen?.about',
-    to: '',
-    caughtBy: 'a program runs its lines in order, and starts again for something new',
-  },
-  {
-    file: 'shared/robot/shaders.ts',
-    from: ' * shownBehindWords(stays)',
-    to: '',
-    caughtBy: 'links stay readable while the robot passes behind them, in dark',
-  },
-  {
-    file: 'shared/robot/shaders.ts',
-    from: ' * fadedBehindWords()',
-    to: '',
-    caughtBy: 'links stay readable while the robot passes behind them, in light',
   },
   {
     file: 'robot/kinematics.ts',
@@ -187,17 +109,5 @@ export const mistakes: readonly Mistake[] = [
     from: 'isNew || seconds > longestSwing',
     to: 'isNew',
     caughtBy: "the laser's cable hangs still at once when motion is reduced",
-  },
-  {
-    file: 'shared/robot/places.ts',
-    from: '[0.25, 0.2, 0.14]',
-    to: '[0.21, 0.26, 0.06]',
-    caughtBy: "the laser's head turns towards what it draws, 390 wide",
-  },
-  {
-    file: 'shared/robot/places.ts',
-    from: 'share: 0.85',
-    to: 'share: 0',
-    caughtBy: 'the laser hovers and steers its beam over the name, 1440 wide',
   },
 ];
