@@ -91,7 +91,8 @@ const visit = async (page: Page, path: string, tool: string): Promise<string> =>
     if (index === 0) {
       await page.goto(`${path}?tool=${tool}`);
     }
-    await expect(page.locator('.arm canvas')).toHaveAttribute('width', `${screen.width}`);
+    const width = await page.evaluate(() => innerWidth * devicePixelRatio);
+    await expect(page.locator('.arm canvas')).toHaveAttribute('width', `${width}`);
     rest = await expectToRestInTheClear(page, `${screen.width} wide`);
   }
   return rest;

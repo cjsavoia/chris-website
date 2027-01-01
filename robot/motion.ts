@@ -36,6 +36,9 @@ const within = (reach: number, from: Vector, to: Vector): Vector => {
   return away > reach ? add(from, gap, reach / away) : to;
 };
 
+const reachOf = (acceleration: number, rate: number, seconds: number): number =>
+  (acceleration / rate) * Math.max(1 / rate, seconds);
+
 export const ease = (
   hand: Hand,
   target: Target,
@@ -43,12 +46,12 @@ export const ease = (
   { speed, acceleration }: Pace,
 ): Hand => {
   const rate = quickness.place * speed;
-  const to = within(acceleration / rate ** 2, hand.tip, travelling(hand, target));
+  const to = within(reachOf(acceleration, rate, seconds), hand.tip, travelling(hand, target));
   const turn = quickness.direction * speed;
   const tip = glide(hand.tip, to, hand.velocity, rate, seconds);
   const { turning } = hand;
   const ahead = (from: Vector, aim: Vector) =>
-    within((acceleration * turnPerMeter) / turn ** 2, from, aim);
+    within(reachOf(acceleration * turnPerMeter, turn, seconds), from, aim);
   const direction = glide(
     hand.direction,
     ahead(hand.direction, target.direction),

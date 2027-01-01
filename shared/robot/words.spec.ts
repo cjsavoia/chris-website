@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
-import { type Box, readPixels, showOnlyRobot } from './alone.ts';
+import { type Box, passTime, readPixels, showOnlyRobot, stopTime } from './alone.ts';
 
 const leastContrast = 4.5;
+const betweenLooks = 150;
 const tap = { x: 150, y: 260 } as const;
 const inTheOpen = { x: 190, y: 225, width: 60, height: 40 } as const;
 
@@ -48,12 +49,14 @@ for (const view of ['dark', 'light']) {
     const links = await linksOn(page);
     await showOnlyRobot(page, true);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await stopTime(page);
     await page.mouse.click(tap.x, tap.y);
     const colors = links.map(({ color }) => brightnessOf(color));
     const [openColor = 0] = colors;
     let worst = Number.POSITIVE_INFINITY;
     let worstInTheOpen = Number.POSITIVE_INFINITY;
     while ((await canvas.getAttribute('data-rest')) === '') {
+      await passTime(page, betweenLooks);
       const [open = 0, ...behindLinks] = await readPixels(
         page,
         [inTheOpen, ...links],
