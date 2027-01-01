@@ -114,7 +114,10 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
       const { center, radius } = traveler.stop();
       moveTo({ center, radius: radius * scale });
     },
-    tap: (spot) => choose(targetAt(standing, written, spot)),
+    tap: (spot) => {
+      paint();
+      choose(targetAt(standing, written, spot));
+    },
     hover: (spot) => {
       canvas.style.cursor = targetAt(standing, written, spot) ? 'pointer' : '';
     },

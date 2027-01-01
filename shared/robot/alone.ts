@@ -14,6 +14,13 @@ export const showOnlyRobot = (page: Page, isAlone: boolean) =>
     }
   }, isAlone);
 
+export const makeWordsTransparent = (page: Page) =>
+  page.evaluate(() => {
+    for (const part of document.querySelectorAll<HTMLElement>('body > :not(.arm)')) {
+      part.style.opacity = '0';
+    }
+  });
+
 export const allowMotion = async (page: Page) => {
   await page.evaluate(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');

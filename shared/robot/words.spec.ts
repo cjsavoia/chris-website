@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
-import { allowMotion, type Box, passTime, readPixels, showOnlyRobot, stopTime } from './alone.ts';
+import {
+  allowMotion,
+  type Box,
+  makeWordsTransparent,
+  passTime,
+  readPixels,
+  stopTime,
+} from './alone.ts';
 
 test.use({ bypassCSP: true });
 
@@ -49,7 +56,7 @@ for (const view of ['dark', 'light']) {
     const canvas = page.locator('.arm canvas');
     await expect(canvas).toHaveAttribute('data-rest', /\d/, { timeout: 15_000 });
     const links = await linksOn(page);
-    await showOnlyRobot(page, true);
+    await makeWordsTransparent(page);
     await allowMotion(page);
     await stopTime(page);
     await page.mouse.click(tap.x, tap.y);
