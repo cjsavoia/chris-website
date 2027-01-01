@@ -70,7 +70,7 @@ export const createWords = (changed: () => void) => {
 
   const forget = () => {
     lines = undefined;
-    changed();
+    requestAnimationFrame(changed);
   };
   new ResizeObserver(forget).observe(document.body);
   new MutationObserver(forget).observe(must(document, 'main', HTMLElement), {

@@ -33,6 +33,7 @@ const sweepSpeed = 1.1;
 const sweepEnd = 3;
 const slowestFrame = 0.25;
 const longEnoughToFinish = 9;
+const stepsToFinish = 8;
 
 const loadParts = async (density: number): Promise<Parts | undefined> => {
   const loadModel = async (name: keyof typeof models, detail: number) => {
@@ -119,12 +120,24 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const secondsSince = (now: number, calm: boolean): number =>
     calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
 
+  const advance = (seconds: number) => {
+    const wanted = wish();
+    return { ...wanted, ...step({ view, writing, ...wanted }, seconds) };
+  };
+
+  const moveOn = (seconds: number) => {
+    let moment = advance(seconds);
+    for (let taken = 1; moment.calm && !moment.resting && taken < stepsToFinish; taken += 1) {
+      moment = advance(longEnoughToFinish);
+    }
+    return moment;
+  };
+
   const frame = (now: number): void => {
-    const { calm, style, ...wanted } = wish();
-    const seconds = secondsSince(now, calm);
+    const seconds = secondsSince(now, wish().calm);
     last = now;
     sweep += seconds * sweepSpeed;
-    const { tool, carried, etched, resting } = step({ view, calm, writing, ...wanted }, seconds);
+    const { tool, carried, etched, resting, style, small: isSmall } = moveOn(seconds);
     const links = robot.links();
     const { tip, grip } = robot.hand();
     const flange = links.at(-1) ?? spin(0);
@@ -144,7 +157,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
       sweep,
       tip,
       words: words(view),
-      faintest: wanted.small ? faintest.small : faintest.large,
+      faintest: isSmall ? faintest.small : faintest.large,
     });
     showBeam(beam, isPen ? [] : raysFrom(view, robot.hand(), etched));
     awake = !resting || sweep < sweepEnd || fiber?.isStill === false;

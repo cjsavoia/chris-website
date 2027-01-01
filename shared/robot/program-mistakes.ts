@@ -97,4 +97,10 @@ export const mistakes: readonly Mistake[] = [
     to: 'overDrawing = { speed: 1, blend: 0.1 }',
     caughtBy: "the laser's head calmly turns towards what it draws, 390 wide",
   },
+  {
+    file: 'shared/robot/arm.ts',
+    from: 'stepsToFinish = 8',
+    to: 'stepsToFinish = 1',
+    caughtBy: 'with reduced motion, a new screen size does not draw the robot again and again',
+  },
 ];
