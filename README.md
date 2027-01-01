@@ -146,6 +146,10 @@ The joints never turn faster than on
 In the list, the robot draws every link on the screen from top to bottom, except one that only peeks in at the bottom.
 A link that a visitor points at goes first. That is `next.ts`.
 
+When nothing is left to draw, the robot rests where the words and links stay clear and its tool is in view. It goes
+where a visitor taps, stays a second and returns to that place. `rest.spec.ts` checks this on every page with the
+robot, on phones and desktops, so a new page is covered as soon as it has `robot: true`.
+
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
 The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle,

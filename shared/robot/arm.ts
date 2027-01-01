@@ -85,7 +85,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   let view = frameView(picture, small, name);
   const writing = Boolean(name);
   const first = wish().tool;
-  const start = name ? restBy(view, name.getBoundingClientRect()) : besideScreen(view);
+  const start = name ? restBy(view, name.getBoundingClientRect(), first) : besideScreen(view);
   const robot = standRobot(first, start);
   const routine = createRoutine(robot, first);
   const wires = new Map<Etching, Float32Array>();
@@ -143,6 +143,8 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     });
     showBeam(beam, isPen ? [] : raysFrom(view, robot.hand(), etched));
     awake = !resting || sweep < sweepEnd || fiber?.isStill === false;
+    const { x, y } = view.toScreen(tip);
+    picture.dataset.rest = awake ? '' : `${Math.round(x)} ${Math.round(y)}`;
     if (awake) {
       requestAnimationFrame(frame);
     }
@@ -151,6 +153,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const wake = () => {
     if (!awake) {
       awake = true;
+      picture.dataset.rest = '';
       last = performance.now();
       requestAnimationFrame(frame);
     }

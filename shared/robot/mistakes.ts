@@ -15,8 +15,8 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/writing.ts',
-    from: 'metersTall: 0.54',
-    to: 'metersTall: 0.8',
+    from: 'metersTall: 0.635, metersWide: 1.18',
+    to: 'metersTall: 0.8, metersWide: 2',
     caughtBy: 'the pen stays on the line and the whole arm in view, 390 wide',
   },
   {
@@ -118,9 +118,9 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/routine.ts',
-    from: 'if (isVisiting(scene) && !carried)',
-    to: 'if (isVisiting(scene) && carried)',
-    caughtBy: 'the robot goes where a visitor taps, and then finishes the name',
+    from: 'if (isVisiting() && !carried)',
+    to: 'if (isVisiting() && carried)',
+    caughtBy: 'the robot goes where a visitor taps, and then back to where it rests',
   },
   {
     file: 'shared/robot/scene.ts',
@@ -133,6 +133,18 @@ export const mistakes: readonly Mistake[] = [
     from: 'const scene = withStarted(asked);',
     to: 'const scene = asked;',
     caughtBy: 'the robot finishes the drawing it started before it goes to another',
+  },
+  {
+    file: 'shared/robot/routine.ts',
+    from: 'visit !== undefined && visit.stayed < visiting.seconds',
+    to: 'visit !== undefined',
+    caughtBy: '/contact keeps its words clear of the gripper, 390 wide',
+  },
+  {
+    file: 'shared/robot/writing.ts',
+    from: 'small: { across: 0.345, above: 0.23,',
+    to: 'small: { across: 0.345, above: -0.3,',
+    caughtBy: '/ keeps its words clear of the laser, 390 wide',
   },
   {
     file: 'robot/kinematics.ts',

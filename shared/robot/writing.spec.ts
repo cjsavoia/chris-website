@@ -52,7 +52,7 @@ const stage = (width: number, height: number, tool: Choosable, speed: number) =>
     right: left + across,
   } as DOMRect);
   const view = frameWriting({ width, height }, { small, left, sharpness: 1 });
-  const robot = standRobot(tool, restBy(view, name.box()));
+  const robot = standRobot(tool, restBy(view, name.box(), tool));
   const gauge = createGauge(robot);
   const move = createRoutine(robot, tool);
   const scene = { view, tool, speed, picked: name, handle: undefined, writing: true } as const;
@@ -135,9 +135,9 @@ test('the gripper fetches its pen off the screen, and puts it back there', () =>
   }
 });
 
-test('the robot goes where a visitor taps, and then finishes the name', () => {
+test('the robot goes where a visitor taps, and then back to where it rests', () => {
   for (const tool of ['gripper', 'laser'] as const) {
-    const { view, name, gauge, step, finish } = stage(390, 844, tool, 1);
+    const { view, name, robot, gauge, step, finish } = stage(390, 844, tool, 1);
     const near = (tip: Vector, { x, y }: Spot) => {
       const at = view.toScreen(tip);
       return Math.hypot(at.x - x, at.y - y) < nearTap;
@@ -152,9 +152,11 @@ test('the robot goes where a visitor taps, and then finishes the name', () => {
     ];
     expect(finish(first).some(({ tip }) => near(tip, first))).toBe(true);
     expect(name.isDone()).toBe(true);
-    const last = finish(second).at(-1);
-    expect(last && near(last.tip, second)).toBe(true);
-    expect(last?.etched).toEqual(tool === 'laser' ? [second] : []);
+    const atRest = robot.hand();
+    const visit = finish(second);
+    expect(visit.some(({ tip }) => near(tip, second))).toBe(true);
+    expect(visit.some(({ etched }) => etched.includes(second))).toBe(tool === 'laser');
+    expect(robot.distanceTo(atRest), 'meters from where it rested').toBeLessThan(closeEnough);
     expectWithinLimits(gauge);
   }
 });

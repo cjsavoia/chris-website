@@ -11,6 +11,7 @@ import {
   lookingAt,
   onHandle,
   pointingAtHandle,
+  standBack,
 } from './places.ts';
 import { isOnScreen, type Moment, type Scene, toolFor } from './scene.ts';
 import { type Choosable, type ToolName, tools } from './stand.ts';
@@ -18,7 +19,7 @@ import { pointAt, restBy, writeAt } from './writing.ts';
 
 const etchSeconds = { quickest: 2.4, slowest: 10 } as const;
 const writing = { seconds: 6.5, share: 0.8, pace: 6, lead: 0.006, touching: 0.06, ready: 1.7 };
-const visiting = { seconds: 0.6, pace: 1.5, inRange: 0.3 } as const;
+const visiting = { seconds: 1, pace: 1.5, inRange: 0.3 } as const;
 const arrived = 0.035;
 const inRange = 0.6;
 const calmly = 0.55;
@@ -54,10 +55,15 @@ export const createRoutine = (robot: Robot, first: Choosable) => {
     return spots;
   };
 
+  const admire = ({ view }: Scene, etching: Etching, seconds: number): readonly Spot[] => {
+    approach(standBack(lookingAt(view, etching, centerOf(view, etching))), seconds);
+    return [];
+  };
+
   const write = ({ view }: Scene, etching: Etching, seconds: number): readonly Spot[] => {
     const next = etching.ahead?.(writing.lead);
     if (!next || etching.isDone()) {
-      approach(restBy(view, etching.box()), seconds, arrived, calmly);
+      approach(restBy(view, etching.box(), tool), seconds, arrived, calmly);
       return [];
     }
     const target = writeAt(view.toWorld(next), tool);
@@ -120,20 +126,21 @@ export const createRoutine = (robot: Robot, first: Choosable) => {
       return write(scene, picked, seconds);
     }
     if (tool === 'laser') {
-      return etch(scene, picked, seconds);
+      return picked.isDone() && !picked.focus
+        ? admire(scene, picked, seconds)
+        : etch(scene, picked, seconds);
     }
     place(scene, picked, seconds);
     return [];
   };
 
-  const noticeTap = ({ tapped }: Scene) => {
+  const noticeTap = ({ tapped, calm }: Scene) => {
     if (tapped !== visit?.spot) {
-      visit = tapped && { spot: tapped, stayed: 0 };
+      visit = tapped && { spot: tapped, stayed: calm ? visiting.seconds : 0 };
     }
   };
 
-  const isVisiting = ({ picked }: Scene): boolean =>
-    visit !== undefined && (visit.stayed < visiting.seconds || picked?.isDone() === true);
+  const isVisiting = (): boolean => visit !== undefined && visit.stayed < visiting.seconds;
 
   const goTo = ({ view }: Scene, seconds: number): readonly Spot[] => {
     const to = visit;
@@ -159,7 +166,7 @@ export const createRoutine = (robot: Robot, first: Choosable) => {
       changeOver(scene, seconds);
       return [];
     }
-    if (isVisiting(scene) && !carried) {
+    if (isVisiting() && !carried) {
       return goTo(scene, seconds);
     }
     if (handle && canFollow(scene, handle)) {
@@ -176,11 +183,11 @@ export const createRoutine = (robot: Robot, first: Choosable) => {
     built += seconds;
     const isBuilding = scene.writing && built < writing.ready;
     const etched = isBuilding ? [] : act(scene, seconds);
-    const isGoing = visit !== undefined && visit.stayed < visiting.seconds;
     const busy =
-      isGoing || (carried ?? scene.handle ?? (tool !== toolFor(scene) || !scene.picked?.isDone()));
+      isVisiting() ||
+      (carried ?? scene.handle ?? (tool !== toolFor(scene) || !scene.picked?.isDone()));
     const isNext = tool !== before.tool || scene.picked?.isDone() !== before.isDone;
-    const isStill = robot.distanceTo(before.hand) <= settled.metersPerSecond * seconds;
+    const isStill = robot.distanceTo(before.hand) <= settled.metersPerSecond * Math.min(seconds, 1);
     still = isStill && !busy && !isNext ? still + seconds : 0;
     return { tool, carried, etched, resting: still > settled.after };
   };

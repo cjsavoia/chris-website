@@ -37,6 +37,11 @@ export const lookingAt = (view: View, etching: Etching, at: Vector): Target => {
   return { tip, direction: unit(minus(mix(center, at, 0.6), tip)), jaws: upward, grip: 0 };
 };
 
+export const standBack = (target: Target): Target => ({
+  ...target,
+  tip: add(target.tip, [0.09, 0, -0.04]),
+});
+
 export const letGo = (target: Target): Target => ({
   ...target,
   tip: add(target.tip, [0.13, 0.1, 0.02]),
