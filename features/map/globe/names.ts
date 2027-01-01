@@ -2,7 +2,7 @@ import type { Spot } from '../../../shared/robot/camera.ts';
 
 export type Pen = CanvasRenderingContext2D;
 export type Inks = { readonly ink: string; readonly page: string; readonly beam: string };
-export type Look = 'place' | 'neighborhood' | 'town' | 'street';
+type Look = 'place' | 'neighborhood' | 'town' | 'street';
 export type Name = {
   readonly text: string;
   readonly at: Spot;

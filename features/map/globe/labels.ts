@@ -4,7 +4,7 @@ import { dot, onSphere } from './sphere.ts';
 import { loadStreetNames, type StreetName } from './street-names.ts';
 import type { Index } from './tiles.ts';
 
-export type Label = {
+type Label = {
   readonly text: string;
   readonly at: Vector;
   readonly kind: 'neighborhood' | 'town';
