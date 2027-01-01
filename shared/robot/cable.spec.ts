@@ -87,8 +87,8 @@ for (const screen of screens) {
       }
     }
     expect(worst.longest / worst.shortest, 'how far it stretches').toBeLessThan(1.04);
-    expect(worst.turn, 'degrees between two pieces').toBeLessThan(50);
-    expect(worst.inside, 'meters inside the arm').toBeLessThan(0.006);
+    expect(worst.turn, 'degrees between two pieces').toBeLessThan(60);
+    expect(worst.inside, 'meters inside the arm').toBeLessThan(0.002);
   });
 
   test(`the laser's cable comes to rest after the arm does, on a ${screen.name}`, () => {

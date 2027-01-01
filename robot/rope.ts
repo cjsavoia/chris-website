@@ -20,11 +20,11 @@ type Shape = {
   readonly pieces: number;
   readonly radius: number;
 };
-const sagging = 2;
+const sagging = 1;
 const step = 1 / 120;
 const mostSteps = 6;
 const rounds = 12;
-const roundsPerPush = 4;
+const roundsPerPush = 3;
 const spans = [
   { span: 10, pull: 0.1 },
   { span: 7, pull: 0.15 },
@@ -134,7 +134,7 @@ export const createRope = ({ pieces, radius }: Shape): Rope => {
       for (const tie of ties) {
         stretch(tie, piece);
       }
-      if (round % roundsPerPush === 0) {
+      if ((round + 1) % roundsPerPush === 0) {
         clear(obstacles);
       }
     }
