@@ -62,6 +62,7 @@ test('search and topics narrow the grid without changing its tiles', async ({ pa
 test('in the grid, the laser etches what is on the screen as the page scrolls', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/picks');
   await choose(page, 'Laser');
   await choose(page, 'Grid');
