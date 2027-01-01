@@ -96,7 +96,7 @@
   }
 
   .cards p {
-    max-width: 17rem;
+    max-width: min(17rem, 72vw);
   }
 
   .cards .drawing {

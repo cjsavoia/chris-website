@@ -6,6 +6,7 @@ const margin = 20;
 for (const [path, name] of [
   ['/bookmarks', 'Bookmarks'],
   ['/map', 'Map'],
+  ['/projects', 'Projects'],
 ] as const) {
   test(`${path} keeps its name on one line and leaves the top right corner free`, async ({
     page,
