@@ -114,6 +114,7 @@ robot.changeTool(laser);
 
 | File            | What it does                                                                       |
 | --------------- | ---------------------------------------------------------------------------------- |
+| `program.ts`    | What a program is made of: `move`, `follow`, `set`, `wait` and `when`              |
 | `robot.ts`      | The robot: moves towards a target, as fast as its limits and rules allow           |
 | `model.ts`      | The arm: its lengths, and the most its joints and its tool may do                  |
 | `tools.ts`      | The tools, and how far each one reaches                                            |
@@ -127,21 +128,55 @@ The joints never turn faster than on
 [Universal Robots' data sheet](https://www.universal-robots.com/manuals/latest/en/datasheets/ur10g-1750/). The speed, from
 0 to 1, is how fast the tool may go: from 250 mm/s to 5 m/s. Whichever limit comes first slows the whole move.
 
+What it does on a page is a program, in `shared/robot/program.ts`. Like one in PolyScope X, it puts the moves, the
+tool outputs and the logic in one place:
+
+```ts
+const bringDrawing = program(
+  set(gripper, open),
+  move(storage, { speed: asNeeded }),
+  set(hand, holding),
+  set(gripper, closedOnDrawing),
+  move(card, { speed: asNeeded }),
+  set(page, showing),
+  set(hand, empty),
+);
+
+const logic = [
+  when(wrongTool, fetchTool),
+  when(tapped, goToTap),
+  when(drawingToBring, bringDrawing),
+  when(allDrawn, rest),
+];
+```
+
+The first line of the logic that applies decides which program runs, many times a second, so a tap can interrupt a
+drawing. A program that stops starts again from the top. `move` glides to a position and ends when it gets there.
+`follow` stays with a position that keeps moving. A lint rule keeps `program.ts` to names in order, the types let
+nothing but a program move the robot, and `program.spec.ts` needs a case for every program.
+
 `shared/robot/` stands that robot on a page:
 
-| File          | What it does                                                        |
-| ------------- | ------------------------------------------------------------------- |
-| `browser.ts`  | Has it draw the one drawing on a page                               |
-| `robot.ts`    | Starts it on a page, which tells it what to draw                    |
-| `stand.ts`    | Chooses the arm, the tools and the rules                            |
-| `routine.ts`  | Decides the next move, such as fetching a drawing or going to a tap |
-| `scene.ts`    | Says what the robot is shown: the page, the tool and what to draw   |
-| `places.ts`   | Turns places on the page into targets for the robot                 |
-| `writing.ts`  | Writes the name on the front page                                   |
-| `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws      |
-| `cable.ts`    | Runs the laser's fiber cable down the arm                           |
-| `beam.ts`     | Steers the beam through the lens                                    |
-| `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges   |
+| File            | What it does                                                            |
+| --------------- | ----------------------------------------------------------------------- |
+| `browser.ts`    | Has it draw the one drawing on a page                                   |
+| `robot.ts`      | Starts it on a page, which tells it what to draw                        |
+| `stand.ts`      | Chooses the arm, the tools and the rules                                |
+| `program.ts`    | What the robot does, and when                                           |
+| `conditions.ts` | When each program runs                                                  |
+| `positions.ts`  | The places a program moves to                                           |
+| `outputs.ts`    | What a program sets, such as the gripper and the laser                  |
+| `pace.ts`       | How fast each move goes, and how close is close enough                  |
+| `cell.ts`       | What the program knows about the robot and the page                     |
+| `routine.ts`    | Runs the program, one frame at a time                                   |
+| `scene.ts`      | Says what the robot is shown: the page, the tool and what to draw       |
+| `places.ts`     | Turns places on the page into targets for the robot                     |
+| `writing.ts`    | Writes the name on the front page                                       |
+| `words.ts`      | Finds the words on the page, so the robot fades where it is behind them |
+| `mount.ts`      | Draws the gripper or the laser on the arm, and closes the jaws          |
+| `cable.ts`      | Runs the laser's fiber cable down the arm                               |
+| `beam.ts`       | Steers the beam through the lens                                        |
+| `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
 
 In the list, the robot draws every link on the screen from top to bottom, except one that only peeks in at the bottom.
 A link that a visitor points at goes first. That is `next.ts`.
@@ -149,6 +184,9 @@ A link that a visitor points at goes first. That is `next.ts`.
 When nothing is left to draw, the robot rests where the words and links stay clear and its tool is in view. It goes
 where a visitor taps, stays a second and returns to that place. `rest.spec.ts` checks this on every page with the
 robot, on phones and desktops, so a new page is covered as soon as it has `robot: true`.
+
+On its way, the robot can pass behind words. Its dots and lines fade out around them, and `words.spec.ts` checks
+that links keep the contrast that WCAG asks for.
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.

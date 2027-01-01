@@ -2,13 +2,8 @@ import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
+import { type Box, forgetWords, readPixels, showOnlyRobot } from './alone.ts';
 
-type Box = {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-};
 type Content = Box & { readonly name: string; readonly isOpaque: boolean };
 
 const paths = globSync('pages/*.ts')
@@ -56,32 +51,16 @@ const contentOf = (page: Page): Promise<readonly Content[]> =>
       .filter(({ y, width, height }) => width > 1 && y >= 0 && y + height <= innerHeight);
   });
 
-const showOnlyRobot = (page: Page, isAlone: boolean) =>
-  page.evaluate((alone) => {
-    for (const part of document.querySelectorAll<HTMLElement>('body > :not(.arm)')) {
-      part.style.visibility = alone ? 'hidden' : '';
-    }
-  }, isAlone);
-
 const coveredByRobot = async (page: Page, boxes: readonly Box[]): Promise<readonly number[]> => {
   await showOnlyRobot(page, true);
-  const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
+  await forgetWords(page);
+  await expect(page.locator('.arm canvas')).toHaveAttribute('data-rest', /\d/);
+  const shares = await readPixels(page, boxes, (pixels) => {
+    const lit = pixels.filter((value, index) => index % 4 === 0 && value > 60).length;
+    return lit / (pixels.length / 4);
+  });
   await showOnlyRobot(page, false);
-  return page.evaluate(
-    async ([data, all]) => {
-      const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
-      const image = await createImageBitmap(new Blob([bytes]));
-      const canvas = new OffscreenCanvas(image.width, image.height);
-      const pen = canvas.getContext('2d');
-      pen?.drawImage(image, 0, 0);
-      return all.map(({ x, y, width, height }) => {
-        const pixels = pen?.getImageData(x, y, width, height).data ?? [];
-        const lit = pixels.filter((value, index) => index % 4 === 0 && value > 60).length;
-        return lit / (pixels.length / 4);
-      });
-    },
-    [picture, boxes] as const,
-  );
+  return shares;
 };
 
 const expectToRestInTheClear = async (page: Page, when: string) => {

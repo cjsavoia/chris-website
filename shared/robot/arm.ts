@@ -10,6 +10,7 @@ import { besideScreen, edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
 import { createRoutine } from './routine.ts';
 import type { Scene } from './scene.ts';
+import { createWords } from './words.ts';
 import { frameWriting, penIn, restBy } from './writing.ts';
 
 export type Wish = Omit<Scene, 'view' | 'writing'> & {
@@ -137,6 +138,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
       ink: inkOf(picture),
       sweep,
       tip,
+      words: words(view),
       faintest: wanted.small ? faintest.small : faintest.large,
     });
     showBeam(beam, isPen ? [] : raysFrom(view, robot.hand(), etched));
@@ -156,6 +158,8 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
       requestAnimationFrame(frame);
     }
   };
+
+  const words = createWords(wake);
 
   const fit = () => {
     view = frameView(picture, wish().small, name);
