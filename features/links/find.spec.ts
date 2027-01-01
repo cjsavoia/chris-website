@@ -3,7 +3,7 @@ import { list } from './links-page.ts';
 
 test.beforeEach(async ({ page }) => {
   await turnOffGraphics(page);
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
 });
 
 test('a visitor narrows the links by word and topic', async ({ page }) => {

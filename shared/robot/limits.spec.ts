@@ -4,7 +4,8 @@ import { expectWithinLimits } from '../../robot/limits.ts';
 import { look, type View } from './camera.ts';
 import type { Etching } from './etching.ts';
 import { besideScreen } from './places.ts';
-import { createRoutine, type Scene } from './routine.ts';
+import { createRoutine } from './routine.ts';
+import type { Scene } from './scene.ts';
 import { type Choosable, standRobot, tools } from './stand.ts';
 
 const slowest = 0.25;
@@ -32,7 +33,8 @@ const cardAt = (left: number, top: number, wide: number): Etching => {
   let share = 0;
   return {
     lines: [],
-    box: () => ({ left, top, width: wide, height: wide * 0.75 }) as DOMRect,
+    box: () =>
+      ({ left, top, width: wide, height: wide * 0.75, bottom: top + wide * 0.75 }) as DOMRect,
     corner: () => ({ x: left + wide, y: top + wide * 0.375 }),
     isDone: () => share >= 1,
     finish: () => {

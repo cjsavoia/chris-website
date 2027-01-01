@@ -6,7 +6,7 @@ const topicsOf = (page: Page) => page.getByRole('group', { name: 'Topics' });
 test.beforeEach(async ({ page }) => {
   await turnOffGraphics(page);
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
 });
 
 test('the topics never slide past either end, even where a browser would allow it', async ({

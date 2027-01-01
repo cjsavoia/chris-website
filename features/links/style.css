@@ -2,13 +2,13 @@
   display: contents;
 }
 
-.picks {
+.bookmarks {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.picks li:not([hidden]) {
+.bookmarks li:not([hidden]) {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 26rem) 21rem;
@@ -17,7 +17,7 @@
   min-height: 19rem;
 }
 
-.picks a {
+.bookmarks a {
   scroll-margin-top: 8rem;
   color: inherit;
   font-size: var(--link);
@@ -26,23 +26,23 @@
   text-decoration: none;
 }
 
-.picks a::after {
+.bookmarks a::after {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-.picks p {
+.bookmarks p {
   margin: 0.5rem 0 0.25rem;
   text-wrap: pretty;
 }
 
-.picks :is(p, small),
+.bookmarks :is(p, small),
 .found {
   color: var(--quiet);
 }
 
-.picks .topic {
+.bookmarks .topic {
   position: relative;
   z-index: 1;
   margin: -0.75rem -0.5rem -0.75rem 0;
@@ -53,26 +53,30 @@
   font: inherit;
 }
 
-.picks .topic:enabled {
+.bookmarks .topic:enabled {
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  .picks .topic:enabled:hover {
+  .bookmarks .topic:enabled:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 }
 
-.picks .drawing {
+.bookmarks .drawing {
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.picks .drawing:disabled {
+.bookmarks .drawing:disabled {
   pointer-events: none;
+}
+
+.export {
+  margin-top: 3rem;
 }
 
 .found {
@@ -90,26 +94,26 @@
 }
 
 @media (width < 60rem) {
-  .picks li:not([hidden]) {
+  .bookmarks li:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-content: center;
     min-height: 25rem;
   }
 
-  .picks a {
+  .bookmarks a {
     text-wrap: balance;
   }
 
-  .picks li > div {
+  .bookmarks li > div {
     padding-right: 2.5rem;
   }
 
-  .picks p {
+  .bookmarks p {
     max-width: 17rem;
   }
 
-  .picks .drawing {
+  .bookmarks .drawing {
     width: 62%;
     max-width: 22rem;
   }

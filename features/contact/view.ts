@@ -1,10 +1,8 @@
 import { type Html, html } from '../../shared/html.ts';
+import { card } from './card.ts';
+import { email, profiles } from './details.ts';
 
-const email = 'info@chrissavoia.com';
-const profiles = [
-  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/cjsavoia/' },
-  { name: 'GitHub', url: 'https://github.com/cjsavoia' },
-];
+export const savedCard = { path: '/downloads/chris-savoia.vcf', content: card } as const;
 
 export const contact: Html = html`
       <h1>Contact</h1>
@@ -16,6 +14,7 @@ export const contact: Html = html`
             <a href="${url}" target="_blank" rel="noopener me" aria-describedby="new-tab">${name}</a>`,
           )}
           </p>
+          <a class="action bar" href="${savedCard.path}" download="chris-savoia.vcf">Save contact card</a>
           <p id="new-tab" hidden>Opens in a new tab</p>
         </div>
         <div class="drawing"><img src="/images/envelope.svg" alt="" width="400" height="300"></div>

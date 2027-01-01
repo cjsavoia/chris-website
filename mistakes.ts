@@ -7,7 +7,7 @@ export const mistakes: readonly Mistake[] = [
   ...robot,
   {
     file: 'features/links/heading.css',
-    from: 'font-size: 11vw;',
+    from: 'font-size: 10vw;',
     to: '',
     caughtBy: 'the name of the page stays on one line and leaves the top right corner free',
   },

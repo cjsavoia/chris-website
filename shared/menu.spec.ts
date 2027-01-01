@@ -41,8 +41,8 @@ test('on a phone, a button opens the menu, and a tap elsewhere or Escape closes 
   await page.mouse.click(20, 600);
   await expect(menu).toBeHidden();
   await opener.click();
-  await menu.getByRole('link', { name: 'Link Picks' }).click();
-  await expect(page).toHaveURL('/picks');
+  await menu.getByRole('link', { name: 'Bookmarks' }).click();
+  await expect(page).toHaveURL('/bookmarks');
   await opener.click();
   await menu.getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL('/');

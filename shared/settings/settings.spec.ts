@@ -16,11 +16,11 @@ test('the settings stay from page to page, in the address and nowhere else', asy
   await choose(page, 'Laser');
   await choose(page, 'Drawing, light');
   await expect(page).toHaveURL('/?tool=laser&view=light');
-  await page.getByRole('link', { name: 'Link Picks' }).click();
-  await expect(page).toHaveURL('/picks?tool=laser&view=light');
+  await page.getByRole('link', { name: 'Bookmarks' }).click();
+  await expect(page).toHaveURL('/bookmarks?tool=laser&view=light');
   await choose(page, 'Grid');
   await page.getByRole('link', { name: 'Legal' }).click();
-  await expect(page).toHaveURL('/legal?tool=laser&view=light&layout=grid');
+  await expect(page).toHaveURL('/legal?view=light&tool=laser&layout=grid');
   await isLight(page);
   await choose(page, 'Scan, dark');
   await page.getByRole('link', { name: 'Chris Savoia' }).click();
@@ -29,21 +29,21 @@ test('the settings stay from page to page, in the address and nowhere else', asy
   expect(await context.storageState()).toEqual({ cookies: [], origins: [] });
 });
 
-test('a page offers only the settings that do something there', async ({ page }) => {
+test('a page offers only the settings that do something there, the view first', async ({
+  page,
+}) => {
   for (const [path, names] of [
-    ['/', ['Tool', 'View']],
-    ['/picks', ['Layout', 'Tool', 'View']],
+    ['/', ['View', 'Tool', 'Speed']],
+    ['/bookmarks', ['View', 'Layout', 'Tool', 'Speed']],
     ['/legal', ['View']],
   ] as const) {
     await page.goto(path);
     await page.getByRole('button', { name: 'Settings' }).click();
-    const groups = page.getByRole('radiogroup');
-    await expect(groups, path).toHaveCount(names.length);
-    for (const name of names) {
-      await expect(page.getByRole('radiogroup', { name }), path).toBeVisible();
-    }
-    const speeds = (names as readonly string[]).includes('Tool') ? 1 : 0;
-    await expect(page.getByRole('slider', { name: 'Speed' }), path).toHaveCount(speeds);
+    const labels = page.locator('.switches > :is(span, label)').filter({ visible: true });
+    await expect(labels, path).toHaveText([...names]);
+    await expect(page.getByRole('slider').or(page.getByRole('radiogroup')), path).toHaveCount(
+      names.length,
+    );
   }
 });
 
@@ -81,11 +81,11 @@ test('the speed of the robot is a slider without units that stays from page to p
   await page.reload();
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(slider).toHaveValue('0');
-  await expect(page.locator('.switches')).toHaveText(/Speed\s*View/);
+  await expect(page.locator('.switches')).toHaveText(/Laser\s*Speed\s*$/);
   await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Link Picks' }).click();
-  await expect(page).toHaveURL('/picks?speed=0');
+  await page.getByRole('link', { name: 'Bookmarks' }).click();
+  await expect(page).toHaveURL('/bookmarks?speed=0');
   await page.getByRole('button', { name: 'Settings' }).click();
   await slider.press('End');
-  await expect(page).toHaveURL('/picks');
+  await expect(page).toHaveURL('/bookmarks');
 });

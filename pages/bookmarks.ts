@@ -1,12 +1,13 @@
-import { picks } from '../features/links/view.ts';
+import { bookmarks, exported } from '../features/links/view.ts';
 import type { Page } from '../shared/page.ts';
 
 export const page: Page = {
-  title: 'Link Picks · Chris Savoia',
+  title: 'Bookmarks · Chris Savoia',
   description: 'Links from Chris Savoia.',
-  main: picks,
-  menu: { name: 'Link Picks', place: 1 },
+  main: bookmarks,
+  menu: { name: 'Bookmarks', place: 1 },
   robot: true,
   hasOwnHeading: true,
   scripts: ['links'],
+  file: exported,
 };

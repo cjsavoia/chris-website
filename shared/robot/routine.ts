@@ -1,7 +1,7 @@
 import { hypotenuseOf, minus, type Vector } from '../../robot/matrix.ts';
 import type { Target } from '../../robot/motion.ts';
 import type { Robot } from '../../robot/robot.ts';
-import type { Spot, View } from './camera.ts';
+import type { Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
 import {
   besideScreen,
@@ -12,26 +12,9 @@ import {
   onHandle,
   pointingAtHandle,
 } from './places.ts';
+import { isOnScreen, type Moment, type Scene, toolFor } from './scene.ts';
 import { type Choosable, type ToolName, tools } from './stand.ts';
 import { pointAt, restBy, writeAt } from './writing.ts';
-
-export type Scene = {
-  readonly view: View;
-  readonly tool: Choosable;
-  readonly speed: number;
-  readonly picked: Etching | undefined;
-  readonly handle: Spot | undefined;
-  readonly tapped?: Spot | undefined;
-  readonly writing?: boolean;
-  readonly hurry: number;
-  readonly calm: boolean;
-};
-export type Moment = {
-  readonly tool: ToolName;
-  readonly carried: Etching | undefined;
-  readonly etched: readonly Spot[];
-  readonly resting: boolean;
-};
 
 const etchSeconds = { quickest: 2.4, slowest: 10 } as const;
 const writing = { seconds: 6.5, share: 0.8, pace: 6, lead: 0.006, touching: 0.06, ready: 1.7 };
@@ -42,9 +25,6 @@ const calmly = 0.55;
 const settled = { metersPerSecond: 0.02, after: 0.2 } as const;
 const closeToHandle = { gripper: 0.12, laser: 0.4 } as const;
 const secondsToHandle = 0.45;
-
-const toolFor = ({ tool, picked, writing: isWriting }: Scene): ToolName =>
-  isWriting && tool === 'gripper' && picked && !picked.isDone() ? 'pen' : tool;
 
 const secondsToEtch = (speed: number): number =>
   etchSeconds.slowest * (etchSeconds.quickest / etchSeconds.slowest) ** speed;
@@ -167,6 +147,12 @@ export const createRoutine = (robot: Robot, first: Choosable) => {
     return isLit ? [to.spot] : [];
   };
 
+  const withStarted = (scene: Scene): Scene => {
+    const etching = carried ?? lastSpot?.etching;
+    const canFinish = etching && !etching.focus && !etching.isDone() && isOnScreen(scene, etching);
+    return canFinish ? { ...scene, picked: etching } : scene;
+  };
+
   const act = (scene: Scene, seconds: number): readonly Spot[] => {
     const { picked, handle } = scene;
     if (tool !== toolFor(scene) || (carried && carried !== picked)) {
@@ -182,7 +168,8 @@ export const createRoutine = (robot: Robot, first: Choosable) => {
     return picked ? draw(scene, picked, seconds) : [];
   };
 
-  return (scene: Scene, seconds: number): Moment => {
+  return (asked: Scene, seconds: number): Moment => {
+    const scene = withStarted(asked);
     const before = { hand: robot.hand(), tool, isDone: scene.picked?.isDone() };
     robot.setSpeed(scene.calm ? 1 : scene.speed);
     noticeTap(scene);

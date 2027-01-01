@@ -1,4 +1,4 @@
-import { contact } from '../features/contact/view.ts';
+import { contact, savedCard } from '../features/contact/view.ts';
 import type { Page } from '../shared/page.ts';
 
 export const page: Page = {
@@ -8,4 +8,5 @@ export const page: Page = {
   menu: { name: 'Contact', place: 5 },
   robot: true,
   scripts: ['robot'],
+  file: savedCard,
 };

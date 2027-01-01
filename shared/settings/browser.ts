@@ -6,7 +6,9 @@ const switches = must(document, '.switches', HTMLElement);
 const options = [...switches.querySelectorAll('input')];
 const isUsual = ({ type, value, defaultValue, defaultChecked }: HTMLInputElement) =>
   type === 'range' ? value === defaultValue : defaultChecked;
-const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([href*="."])')];
+const links = [
+  ...document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([href*="."], [download])'),
+];
 
 const keepBetweenPages = () => {
   for (const link of links) {

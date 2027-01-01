@@ -3,7 +3,8 @@ import { minus } from '../../robot/matrix.ts';
 import { look, type Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
 import { besideScreen } from './places.ts';
-import { createRoutine, type Scene } from './routine.ts';
+import { createRoutine } from './routine.ts';
+import type { Scene } from './scene.ts';
 import { standRobot } from './stand.ts';
 
 const view = look({
@@ -13,7 +14,7 @@ const view = look({
   pixelsPerMeter: 790,
   foot: { x: 1240, y: 1026 },
 });
-const box = { left: 40, top: 200, width: 1000, height: 160 } as DOMRect;
+const box = { left: 40, top: 200, bottom: 360, width: 1000, height: 160 } as DOMRect;
 const frame = 1 / 60;
 const secondsToArrive = 3;
 const secondsToBring = 30;
@@ -95,3 +96,55 @@ test('the gripper skips the scroll handle when it is too slow to get there', () 
     expect(isDone, `at speed ${speed}`).toBe(isBrought);
   }
 });
+
+const drawingAt = (place: () => DOMRect, done: () => void): Etching => {
+  let share = 0;
+  const spot = () => ({ x: 400, y: place().top + 80 });
+  const draw = (more: number) => {
+    share += more;
+    if (share >= 1) {
+      done();
+    }
+    return [spot()];
+  };
+  return {
+    lines: [],
+    box: place,
+    corner: spot,
+    isDone: () => share >= 1,
+    finish: () => draw(1),
+    clear: () => undefined,
+    etch: draw,
+  };
+};
+
+for (const [what, place, wanted] of [
+  ['finishes the drawing it started', box, ['first', 'second']],
+  ['drops a drawing that left the screen', { ...box, top: -400, bottom: -240 }, ['second']],
+] as const) {
+  test(`the robot ${what} before it goes to another`, () => {
+    for (const tool of ['gripper', 'laser'] as const) {
+      const drawn: string[] = [];
+      let now: DOMRect = box;
+      const first = drawingAt(
+        () => now,
+        () => drawn.push('first'),
+      );
+      const second = drawingAt(
+        () => box,
+        () => drawn.push('second'),
+      );
+      const routine = createRoutine(standRobot(tool, besideScreen(view)), tool);
+      const move = (picked: Etching) => routine({ ...sceneOf(picked), tool }, frame);
+      let moment = move(first);
+      while (!moment.carried && moment.etched.length === 0) {
+        moment = move(first);
+      }
+      now = place;
+      for (let time = 0; time < secondsToBring; time += frame) {
+        move(second);
+      }
+      expect(drawn, tool).toEqual(wanted);
+    }
+  });
+}

@@ -12,6 +12,7 @@ export type Page = {
   readonly hasOwnHeading?: true;
   readonly scripts?: readonly string[];
   readonly unlisted?: true;
+  readonly file?: { readonly path: string; readonly content: string };
 };
 export type Pages = ReadonlyMap<string, Page>;
 

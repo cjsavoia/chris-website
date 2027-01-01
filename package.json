@@ -12,7 +12,7 @@
     "build": "node build.ts",
     "dev": "wrangler dev",
     "fix": "oxlint --fix && biome check --write",
-    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate dist && npm run typecheck && knip",
+    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate 'dist/*.html' && npm run typecheck && knip",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "playwright test",
     "test:breaks": "node breaks.ts",

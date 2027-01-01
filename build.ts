@@ -1,4 +1,4 @@
-import { cpSync, globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { build } from 'esbuild';
 import { type Page, renderPage, renderSitemap } from './shared/page.ts';
@@ -36,6 +36,11 @@ for (const file of globSync('pages/*.ts').sort()) {
 }
 for (const [path, page] of pages) {
   writeFileSync(`dist${path === '/' ? '/index' : path}.html`, renderPage(path, page, pages));
+  if (page.file) {
+    const file = `dist${page.file.path}`;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, page.file.content);
+  }
 }
 const listed = [...pages].filter(([, { unlisted }]) => !unlisted).map(([path]) => path);
 writeFileSync('dist/sitemap.xml', renderSitemap(listed));

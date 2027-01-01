@@ -45,7 +45,7 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/links/delivery.ts',
-    from: 'next: carrying,',
+    from: 'next: waiting.find((etching) => etching === pointedAt()) ?? waiting[0],',
     to: 'next: undefined,',
     caughtBy: 'in the grid, the gripper brings each drawing on the screen to its tile',
   },
@@ -66,6 +66,18 @@ export const mistakes: readonly Mistake[] = [
     from: 'movementY / track()',
     to: 'movementY / innerWidth / track()',
     caughtBy: 'the handle that the gripper pulls scrolls the page',
+  },
+  {
+    file: 'features/links/export.ts',
+    from: 'link.topic === topic',
+    to: 'link.topic !== topic',
+    caughtBy: 'a visitor can take every link along, in a file that browsers import',
+  },
+  {
+    file: 'features/links/next.ts',
+    from: 'latest = next ?? now;',
+    to: 'latest = now;',
+    caughtBy: 'on a computer, the robot draws every link on the screen',
   },
   {
     file: 'features/links/fold.ts',

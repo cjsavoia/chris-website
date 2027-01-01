@@ -1,16 +1,22 @@
 import { database } from '../../shared/database/database.ts';
 import { type Html, html } from '../../shared/html.ts';
 import { opener, switches } from '../../shared/settings/view.ts';
+import { bookmarksFile } from './export.ts';
 import { link, topics } from './tables.ts';
 
 const links = await database.select().from(link).orderBy(link.place);
 
+export const exported = {
+  path: '/downloads/chris-savoia-bookmarks.html',
+  content: bookmarksFile(links).markup,
+} as const;
+
 const siteName = (url: string): string => new URL(url).hostname.replace(/^www\./, '');
 
-export const picks: Html = html`
+export const bookmarks: Html = html`
       <header class="top">
-        <h1>Link Picks <small>by <a href="/">Chris Savoia</a></small></h1>
-        <p>Old and new corners of the internet that are worth your time.</p>
+        <h1>Bookmarks <small>by <a href="/">Chris Savoia</a></small></h1>
+        <p>Links from old and new corners of the internet that are worth your time.</p>
         <search class="find" hidden>
           <div class="words">
             <input class="bar" type="search" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -30,7 +36,7 @@ export const picks: Html = html`
           </div>
         </search>
       </header>
-      <ol class="picks" data-layouts>${links.map(
+      <ol class="bookmarks" data-layouts>${links.map(
         ({ title, url, summary, topic, drawing }) => html`
         <li data-topic="${topic}">
           <div>
@@ -44,5 +50,6 @@ export const picks: Html = html`
       </ol>
       <p id="new-tab" hidden>Opens in a new tab</p>
       <p class="found" role="status"></p>
+      <a class="export action bar" href="${exported.path.replace('.html', '')}" download="chris-savoia-bookmarks.html">Export bookmarks</a>
       <div class="handle" aria-hidden="true" hidden></div>
     `;

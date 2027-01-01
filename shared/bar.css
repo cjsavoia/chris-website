@@ -22,6 +22,20 @@
   background: var(--ink);
 }
 
+.action {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 1.25rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    border-color: var(--ink);
+  }
+}
+
 @media (width < 60rem) {
   :root {
     --bar: 2.75rem;

@@ -47,7 +47,7 @@ const speed: Html = html`
 export const opener: Html = html`<button type="button" class="opener" aria-label="Settings" aria-expanded="false" aria-controls="settings">${sliders}</button>`;
 
 export const switches: Html = html`
-          <div class="switches">${layout}${tool}${speed}${view}
+          <div class="switches">${view}${layout}${tool}${speed}
           </div>`;
 
 export const look: Html = html`

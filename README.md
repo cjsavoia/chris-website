@@ -74,6 +74,7 @@ switches and the footer around it. These fields are optional:
 | --------- | -------------------------------------------------------------------------------------- |
 | `menu`    | Puts the page in the menu, under this name and at this place                           |
 | `robot`   | Stands the robot behind the page, with its tool and speed switches                     |
+| `file`    | Writes one more file for visitors to download, like the contact card                   |
 | `scripts` | Loads the `browser.ts` of the folders named here; `robot` draws the page's one drawing |
 
 ### Add a link
@@ -85,10 +86,15 @@ refuses an address that isn't `https` or that carries a tracking code, and a sum
 The drawing is `features/links/images/<name>.svg`: one path of straight lines, 400 by 300, with a title that
 says what it shows. The laser etches the lines in the order they come.
 
+### Change the contact card
+
+Edit `features/contact/details.ts`, which the page and the card share. The picture is `features/contact/headshot.jpg`:
+keep it small and square, without location or camera details.
+
 ### The robot
 
 The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper, a laser or a pen. It brings, etches or
-writes a drawing, like a link's on Link Picks or the name on the front page.
+writes a drawing, like a link's on Bookmarks or the name on the front page.
 
 The robot itself is in `robot/`. It knows nothing about the site, and a lint rule keeps it that way, so it can be
 used and tested on its own. It is built from parts, and a new arm, tool or rule is one more part:
@@ -127,10 +133,14 @@ The joints never turn faster than on
 | `robot.ts`    | Starts it on a page, which tells it what to draw                    |
 | `stand.ts`    | Chooses the arm, the tools and the rules                            |
 | `routine.ts`  | Decides the next move, such as fetching a drawing or going to a tap |
+| `scene.ts`    | Says what the robot is shown: the page, the tool and what to draw   |
 | `places.ts`   | Turns places on the page into targets for the robot                 |
 | `writing.ts`  | Writes the name on the front page                                   |
 | `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws      |
 | `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges   |
+
+In the list, the robot draws every link on the screen from top to bottom, except one that only peeks in at the bottom.
+A link that a visitor points at goes first. That is `next.ts`.
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
@@ -138,8 +148,8 @@ The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, 
 unless the robot is too slow to get there in time. The topics fold into the settings once the page scrolls, and on a
 phone also when the settings open.
 
-The settings are in `shared/settings/`. Every page has them at the top right, and Link Picks has them in its search bar.
-The address keeps the ones that were changed, such as `/picks?layout=grid&view=light&topic=space`, so a refresh, a
+The settings are in `shared/settings/`. Every page has them at the top right, and Bookmarks has them in its search bar.
+The address keeps the ones that were changed, such as `/bookmarks?layout=grid&view=light&topic=space`, so a refresh, a
 shared link or the next page looks the same. Nothing is stored. `start.ts` asks the browser to wait for it before
 painting, so the page doesn't change color as it loads.
 

@@ -7,7 +7,8 @@ import { readParts, wireOf } from './mesh.ts';
 import { mount, type Parts } from './mount.ts';
 import { besideScreen, edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
-import { createRoutine, type Scene } from './routine.ts';
+import { createRoutine } from './routine.ts';
+import type { Scene } from './scene.ts';
 import { standRobot } from './stand.ts';
 import { frameWriting, penIn, restBy } from './writing.ts';
 

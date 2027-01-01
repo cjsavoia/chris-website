@@ -14,10 +14,10 @@ test('Scan is dark and Drawing is light, whatever the device prefers', async ({ 
     page.evaluate(() => {
       const { colorScheme } = getComputedStyle(document.documentElement);
       const { backgroundColor } = getComputedStyle(document.body);
-      const link = document.querySelector('.picks a') ?? document.body;
+      const link = document.querySelector('.bookmarks a') ?? document.body;
       return [colorScheme.includes('only'), backgroundColor, getComputedStyle(link).color];
     });
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
   for (const [view, ...shades] of [
     ['Scan, dark', 'rgb(5, 5, 5)', 'rgb(242, 242, 240)'],
     ['Drawing, light', 'rgb(244, 244, 242)', 'rgb(17, 17, 17)'],
@@ -31,7 +31,7 @@ test('Scan is dark and Drawing is light, whatever the device prefers', async ({ 
 });
 
 test('a button in the search bar opens the settings, and a pick closes them', async ({ page }) => {
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
   const opener = page.getByRole('button', { name: 'Settings' });
   const laser = page.locator('[value="laser"]');
   await expect(opener).toBeVisible();
@@ -43,7 +43,7 @@ test('a button in the search bar opens the settings, and a pick closes them', as
   await page.keyboard.press('Escape');
   await expect(laser).toBeHidden();
   await opener.click();
-  await page.getByRole('heading', { name: 'Link Picks' }).click();
+  await page.getByRole('heading', { name: 'Bookmarks' }).click();
   await expect(laser).toBeHidden();
   await choose(page, 'Laser');
   await expect(laser).toBeHidden();
@@ -52,7 +52,7 @@ test('a button in the search bar opens the settings, and a pick closes them', as
 
 test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
   for (const [name, end] of [
     ['Topics', 'left'],
     ['Layout', 'right'],
@@ -80,7 +80,7 @@ test('every bar curves around its chosen pill with the same gap on each side', a
 
 test('each switch is a pair of equal halves, with its label outside', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
   await page.getByRole('button', { name: 'Settings' }).click();
   const panel = await measure(page.locator('.settings'));
   for (const [name, options] of [
@@ -107,7 +107,7 @@ test('each switch is a pair of equal halves, with its label outside', async ({ p
 
 test('on a phone, the bars, the panel and its button end at the same edge', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
   const opener = page.getByRole('button', { name: 'Settings' });
   const expectSameEdge = async (...parts: readonly Locator[]) => {
     for (const part of parts) {
@@ -121,11 +121,11 @@ test('on a phone, the bars, the panel and its button end at the same edge', asyn
 
 test('on a phone, the topics grow into the settings and back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/picks');
+  await page.goto('/bookmarks');
   const opener = page.getByRole('button', { name: 'Settings' });
   const topics = page.getByRole('group', { name: 'Topics' });
   const puzzles = topics.getByRole('button', { name: 'Puzzles' });
-  const list = page.locator('.picks');
+  const list = page.locator('.bookmarks');
   const top = (await measure(list)).top;
   const closed = await measure(topics);
   await expect(puzzles).not.toBeInViewport({ ratio: 1 });

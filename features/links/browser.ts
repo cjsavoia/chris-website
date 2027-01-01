@@ -8,13 +8,14 @@ import { createDelivery } from './delivery.ts';
 import { enableFinding } from './find.ts';
 import { foldTopics } from './fold.ts';
 import { enableHandle } from './handle.ts';
+import { createNext } from './next.ts';
 import { createSweep } from './sweep.ts';
 import { sendTypingTo } from './typing.ts';
 
 const readingLine = 0.5;
 const scrollPause = 260;
 
-const list = must(document, '.picks', HTMLElement);
+const list = must(document, '.bookmarks', HTMLElement);
 const search = must(document, '.find', HTMLElement);
 const handle = must(document, '.handle', HTMLElement);
 const items = [...list.querySelectorAll('li')];
@@ -52,6 +53,8 @@ const nearestOf = (shown: readonly HTMLElement[]): HTMLElement | undefined => {
 
 const hovered = () => (mouse.matches ? items.find((item) => item.matches(':hover')) : undefined);
 
+const focused = () => items.find((item) => item.matches(':focus-within'));
+
 const pickNearest = () => {
   pick(hovered() ?? nearestOf(items.filter((item) => !item.hidden)));
 };
@@ -59,15 +62,20 @@ const pickNearest = () => {
 const etchingOf = (item: HTMLElement | undefined) => item && etchings.get(item);
 const shownEtchings = () => items.flatMap((item) => (item.hidden ? [] : (etchingOf(item) ?? [])));
 const sweep = createSweep(shownEtchings, () => etchingOf(picked));
-const deliver = createDelivery(shownEtchings, () => etchingOf(hovered()));
+const deliver = createDelivery(shownEtchings, () => etchingOf(hovered() ?? focused()));
+const nextInList = createNext(deliver, shownEtchings, () => etchingOf(picked));
 const isSweeping = () =>
   choice.layout === 'grid' && choice.tool === 'laser' && !(sweep.isDone() && hovered());
 
+const nextDrawing = () => {
+  if (choice.layout === 'list') {
+    return nextInList();
+  }
+  return choice.tool === 'gripper' ? deliver() : { next: undefined, hurry: 1 };
+};
+
 const interest = () => {
-  const { next, hurry } =
-    choice.layout === 'grid' && choice.tool === 'gripper'
-      ? deliver()
-      : { next: undefined, hurry: 1 };
+  const { next, hurry } = nextDrawing();
   return {
     hurry,
     picked: isSweeping() ? sweep : (next ?? etchingOf(picked)),

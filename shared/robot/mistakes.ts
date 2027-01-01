@@ -98,10 +98,16 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the robot goes where a visitor taps, and then finishes the name',
   },
   {
-    file: 'shared/robot/routine.ts',
+    file: 'shared/robot/scene.ts',
     from: "&& !picked.isDone() ? 'pen'",
     to: "? 'pen'",
     caughtBy: 'the gripper fetches its pen off the screen, and puts it back there',
+  },
+  {
+    file: 'shared/robot/routine.ts',
+    from: 'const scene = withStarted(asked);',
+    to: 'const scene = asked;',
+    caughtBy: 'the robot finishes the drawing it started before it goes to another',
   },
   {
     file: 'robot/kinematics.ts',
