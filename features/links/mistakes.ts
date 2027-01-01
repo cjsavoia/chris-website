@@ -80,6 +80,24 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'at the bottom of the page, the export button flies there from the settings',
   },
   {
+    file: 'features/links/tables.ts',
+    from: "uniqueIndex('link_url_must_be_new')",
+    to: "index('link_url_must_be_new')",
+    caughtBy: 'every change to a table has its migration',
+  },
+  {
+    file: 'features/links/content.sql',
+    from: "'Stories', 'coding-machines'",
+    to: "'Stories', 'coding-machine'",
+    caughtBy: 'every bookmark has its drawing, and every drawing its bookmark',
+  },
+  {
+    file: 'shared/database/rows.ts',
+    from: 'Number(position) - 1',
+    to: '0',
+    caughtBy: 'a missing comma between two bookmarks is pointed out',
+  },
+  {
     file: 'features/links/next.ts',
     from: 'latest = next ?? now;',
     to: 'latest = now;',
