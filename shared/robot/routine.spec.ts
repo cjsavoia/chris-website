@@ -15,7 +15,7 @@ const view = look({
 });
 const box = { left: 40, top: 200, bottom: 360, width: 1000, height: 160 } as DOMRect;
 const frame = 1 / 60;
-const secondsToArrive = 3;
+const secondsToArrive = 5;
 const secondsToBring = 30;
 
 const gridOf = ({ isDone, etch }: Pick<Etching, 'isDone' | 'etch'>): Etching => ({

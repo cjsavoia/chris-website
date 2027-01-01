@@ -1,9 +1,9 @@
-import type { Position } from './motion.ts';
+import type { Position, Pace as RobotPace } from './motion.ts';
 import { createRobot, type RobotState, type Setup } from './robot.ts';
 import type { Tool } from './tools.ts';
 
 type Cell = { readonly grip: number };
-type Pace = { readonly speed: number; readonly blend: number };
+type Pace = RobotPace & { readonly blend: number };
 type Action =
   | ({ readonly kind: 'move'; readonly to: Position } & Pace)
   | ({
@@ -21,6 +21,7 @@ export type Program<About, In> = readonly Step<About, In>[];
 type Options<About, In> = {
   readonly speed?: number | From<About, In, number>;
   readonly blend?: number | From<About, In, number>;
+  readonly acceleration?: number | From<About, In, number>;
 };
 type Chosen = {
   readonly program: unknown;
@@ -32,12 +33,13 @@ export type Rule<In> = (cell: In) => Chosen | undefined;
 const arrived = 0.035;
 
 const paceOf = <About, In>(
-  { speed = 1, blend = arrived }: Options<About, In>,
+  { speed = 1, blend = arrived, acceleration = Number.POSITIVE_INFINITY }: Options<About, In>,
   about: About,
   cell: In,
 ): Pace => ({
   speed: typeof speed === 'number' ? speed : speed(about, cell),
   blend: typeof blend === 'number' ? blend : blend(about, cell),
+  acceleration: typeof acceleration === 'number' ? acceleration : acceleration(about, cell),
 });
 
 export const program = <About, In>(...steps: Program<About, In>): Program<About, In> => steps;
@@ -107,7 +109,7 @@ export const createController = <In extends Cell>(
   let running: Pick<Chosen, 'program' | 'about'> | undefined;
   let line = 0;
   let waited = 0;
-  let goal: { readonly to: Position; readonly speed: number } | undefined;
+  let goal: (RobotPace & { readonly to: Position }) | undefined;
 
   const start = (chosen: Chosen | undefined, cell: In) => {
     if (running?.program !== chosen?.program || running?.about !== chosen?.about) {
@@ -124,11 +126,11 @@ export const createController = <In extends Cell>(
     const steps = chosen?.steps ?? [];
     let hasMoved = false;
 
-    const drive = ({ to, speed }: NonNullable<typeof goal>): number => {
-      goal = { to, speed };
+    const drive = ({ to, speed, acceleration }: NonNullable<typeof goal>): number => {
+      goal = { to, speed, acceleration };
       if (!hasMoved) {
         hasMoved = true;
-        return robot.moveTowards({ ...to, grip: cell.grip }, seconds, speed);
+        return robot.moveTowards({ ...to, grip: cell.grip }, seconds, { speed, acceleration });
       }
       return robot.distanceTo(to);
     };

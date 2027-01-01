@@ -152,7 +152,7 @@ const logic = [
 
 The first line of the logic that applies decides which program runs, many times a second, so a tap can interrupt a
 drawing. A program that stops starts again from the top. `move` glides to a position and ends when it gets there.
-`follow` stays with a position that keeps moving. A lint rule keeps `program.ts` to names in order, the types let
+`follow` stays with a position that keeps moving. Both can take a `speed` and an `acceleration`. A lint rule keeps `program.ts` to names in order, the types let
 nothing but a program move the robot, and `program.spec.ts` needs a case for every program.
 
 `shared/robot/` stands that robot on a page:
@@ -184,6 +184,9 @@ A link that a visitor points at goes first. That is `next.ts`.
 When nothing is left to draw, the robot rests where the words and links stay clear and its tool is in view. It goes
 where a visitor taps, stays a second and returns to that place. `rest.spec.ts` checks this on every page with the
 robot, on phones and desktops, so a new page is covered as soon as it has `robot: true`.
+
+With the laser, the arm barely moves. The head hovers and its mirrors steer the beam, up to about 20 degrees to a side.
+`beam.spec.ts` checks that, and that the arm stays slow and doesn't jerk.
 
 On its way, the robot can pass behind words. Its dots and lines fade out around them, and `words.spec.ts` checks
 that links keep the contrast that WCAG asks for.

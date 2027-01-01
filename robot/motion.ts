@@ -6,9 +6,11 @@ export type Position = {
   readonly jaws: Vector;
 };
 export type Target = Position & { readonly grip: number };
-export type Hand = Target & { readonly velocity: Vector };
+export type Pace = { readonly speed: number; readonly acceleration: number };
+type Turning = Pick<Position, 'direction' | 'jaws'>;
+export type Hand = Target & { readonly velocity: Vector; readonly turning: Turning };
 
-const quickness = { place: 8.5, direction: 7, grip: 14 } as const;
+const quickness = { place: 8.5, direction: 8, grip: 14 } as const;
 const pullBack = { most: 0.42, share: 0.75, inFrontOfBase: 0.5 } as const;
 
 const travelling = ({ tip }: Target, target: Target): Vector => {
@@ -17,19 +19,43 @@ const travelling = ({ tip }: Target, target: Target): Vector => {
   return add(target.tip, [0, Math.min(pullBack.most, aside * pullBack.share, room), 0]);
 };
 
-export const ease = (hand: Hand, target: Target, seconds: number, pace: number): Hand => {
-  const to = travelling(hand, target);
-  const rate = quickness.place * pace;
+const glide = (from: Vector, to: Vector, velocity: Vector, rate: number, seconds: number) => {
   const decay = Math.exp(-rate * seconds);
-  const gap = minus(hand.tip, to);
-  const push = add(hand.velocity, gap, rate);
-  const share = (each: number) => 1 - Math.exp(-each * pace * seconds);
+  const gap = minus(from, to);
+  const push = add(velocity, gap, rate);
   return {
-    tip: add(to, add(gap, push, seconds), decay),
-    velocity: add([0, 0, 0], add(hand.velocity, push, -rate * seconds), decay),
-    direction: unit(mix(hand.direction, target.direction, share(quickness.direction))),
-    jaws: unit(mix(hand.jaws, target.jaws, share(quickness.direction))),
-    grip: hand.grip + (target.grip - hand.grip) * share(quickness.grip),
+    at: add(to, add(gap, push, seconds), decay),
+    velocity: add([0, 0, 0], add(velocity, push, -rate * seconds), decay),
+  };
+};
+
+const within = (reach: number, from: Vector, to: Vector): Vector => {
+  const gap = minus(to, from);
+  const away = hypotenuseOf(gap);
+  return away > reach ? add(from, gap, reach / away) : to;
+};
+
+export const ease = (
+  hand: Hand,
+  target: Target,
+  seconds: number,
+  { speed, acceleration }: Pace,
+): Hand => {
+  const rate = quickness.place * speed;
+  const to = within(acceleration / rate ** 2, hand.tip, travelling(hand, target));
+  const turn = quickness.direction * speed;
+  const tip = glide(hand.tip, to, hand.velocity, rate, seconds);
+  const { turning } = hand;
+  const direction = glide(hand.direction, target.direction, turning.direction, turn, seconds);
+  const jaws = glide(hand.jaws, target.jaws, turning.jaws, turn, seconds);
+  const closing = 1 - Math.exp(-quickness.grip * speed * seconds);
+  return {
+    tip: tip.at,
+    velocity: tip.velocity,
+    direction: unit(direction.at),
+    jaws: unit(jaws.at),
+    turning: { direction: direction.velocity, jaws: jaws.velocity },
+    grip: hand.grip + (target.grip - hand.grip) * closing,
   };
 };
 

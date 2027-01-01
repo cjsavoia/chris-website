@@ -83,12 +83,18 @@ export const mistakes: readonly Mistake[] = [
     file: 'shared/robot/places.ts',
     from: '[0.25, 0.2, 0.14]',
     to: '[0.21, 0.26, 0.06]',
-    caughtBy: "the laser's head turns towards what it draws, 390 wide",
+    caughtBy: "the laser's head calmly turns towards what it draws, 390 wide",
   },
   {
     file: 'shared/robot/places.ts',
     from: 'share: 0.85',
     to: 'share: 0',
-    caughtBy: 'the laser hovers and steers its beam over the name, 1440 wide',
+    caughtBy: 'the laser calmly hovers and steers its beam over the name, 1440 wide',
+  },
+  {
+    file: 'shared/robot/pace.ts',
+    from: 'speed: 0.55, blend: 0.1, acceleration: 5',
+    to: 'speed: 1, blend: 0.1',
+    caughtBy: "the laser's head calmly turns towards what it draws, 390 wide",
   },
 ];

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { hypotenuseOf, minus } from '../../robot/matrix.ts';
+import { hypotenuseOf, minus, type Vector } from '../../robot/matrix.ts';
 import { angleOff } from './beam.ts';
 import { look, type Spot, type View } from './camera.ts';
 import { drawingSize, type Etching } from './etching.ts';
@@ -10,6 +10,7 @@ import { frameWriting, restBy } from './writing.ts';
 
 const frame = 1 / 60;
 const mostSeconds = 60;
+const calm = { speed: 0.6, acceleration: 6, share: 0.02 } as const;
 const scannerField = (20 * Math.PI) / 180;
 const outsideField = 0.02;
 const words = 'features/intro/images/chris-savoia.svg';
@@ -71,6 +72,9 @@ const etchAll = (view: View, drawings: readonly Etching[], writing: boolean) => 
   const start = writing && first ? restBy(view, first.box(), 'laser') : besideScreen(view);
   const { robot, step } = createRoutine('laser', start);
   const angles: number[] = [];
+  const speeds: number[] = [];
+  const accelerations: number[] = [];
+  let before: Vector = [0, 0, 0];
   let meters = 0;
   for (let time = 0; time < mostSeconds; time += frame) {
     const picked = drawings.find((drawing) => !drawing.isDone());
@@ -80,7 +84,11 @@ const etchAll = (view: View, drawings: readonly Etching[], writing: boolean) => 
     const from = robot.hand().tip;
     const scene = { view, picked, writing, handle: undefined, hurry: 1, speed: 1, calm: false };
     const { etched } = step({ ...scene, tool: 'laser' }, frame);
-    meters += etched.length && hypotenuseOf(minus(robot.hand().tip, from));
+    const moved = minus(robot.hand().tip, from);
+    meters += etched.length && hypotenuseOf(moved);
+    speeds.push(hypotenuseOf(moved) / frame);
+    accelerations.push(hypotenuseOf(minus(moved, before)) / frame ** 2);
+    before = moved;
     angles.push(...etched.map((spot) => angleOff(view, robot.hand(), spot)));
   }
   expect(drawings.every((drawing) => drawing.isDone())).toBe(true);
@@ -88,6 +96,9 @@ const etchAll = (view: View, drawings: readonly Etching[], writing: boolean) => 
   expect(outside / angles.length, 'share of the beam a scanner cannot reach').toBeLessThan(
     outsideField,
   );
+  expect(Math.max(...speeds), 'meters per second').toBeLessThan(calm.speed);
+  const jerky = accelerations.filter((acceleration) => acceleration > calm.acceleration).length;
+  expect(jerky / accelerations.length, 'share of the time it jerks').toBeLessThan(calm.share);
   return meters;
 };
 
@@ -95,7 +106,7 @@ for (const [width, height, small] of [
   [390, 664, true],
   [1440, 900, false],
 ] as const) {
-  test(`the laser hovers and steers its beam over the name, ${width} wide`, () => {
+  test(`the laser calmly hovers and steers its beam over the name, ${width} wide`, () => {
     const [left, across] = small ? [18, 265] : [38, 446];
     const view = frameWriting({ width, height }, { small, left, sharpness: 1 });
     const name = drawingIn(words, left, 120, across);
@@ -103,7 +114,7 @@ for (const [width, height, small] of [
     expect(etchAll(view, [name], true)).toBeLessThan(lineLength / 2);
   });
 
-  test(`the laser's head turns towards what it draws, ${width} wide`, () => {
+  test(`the laser's head calmly turns towards what it draws, ${width} wide`, () => {
     const [left, across] = small ? [20, 220] : [520, 330];
     const pixelsPerMeter = height * (small ? 0.8 : 0.88);
     const foot = { x: width * (small ? 0.96 : 0.86), y: height * 1.14 };

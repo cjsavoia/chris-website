@@ -33,10 +33,10 @@ import {
 import {
   alongScrollBar,
   asNeeded,
+  atTap,
   hovering,
   nearTap,
   overDrawing,
-  quickly,
   toRest,
   withThePen,
 } from './pace.ts';
@@ -60,9 +60,9 @@ export const putDrawingBack = program(move(storage), set(hand, empty));
 
 export const goToTap = program(
   set(gripper, open),
-  move(tap, { speed: quickly, blend: nearTap }),
+  move(tap, nearTap),
   set(laser, on),
-  move(tap, { speed: quickly }),
+  move(tap, atTap),
   set(gripper, closed),
   wait(1),
   set(lastTap, answered),
@@ -73,7 +73,7 @@ export const followScrollBar = program(
   move(scrollBar, alongScrollBar),
   set(gripper, closedOnScrollBar),
   set(laser, on),
-  follow(scrollBar, { speed: alongScrollBar.speed }),
+  follow(scrollBar, { ...alongScrollBar, blend: 0.035 }),
 );
 
 export const writeName = program(
@@ -102,11 +102,7 @@ export const bringDrawing = program(
   set(hand, empty),
 );
 
-export const rest = program(
-  set(gripper, open),
-  set(laser, off),
-  follow(restingPlace, { speed: toRest }),
-);
+export const rest = program(set(gripper, open), set(laser, off), follow(restingPlace, toRest));
 
 export const logic = [
   when(appearing, standStill),
