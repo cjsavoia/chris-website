@@ -1,5 +1,5 @@
-import type { Spot } from './arm/camera.ts';
-import type { Etching } from './etching.ts';
+import type { Spot } from '../../shared/robot/camera.ts';
+import type { Etching } from '../../shared/robot/etching.ts';
 import { waitingIn } from './waiting.ts';
 
 const speed = { least: 2.7, perDrawing: 0.5 } as const;

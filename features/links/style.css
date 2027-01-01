@@ -2,20 +2,13 @@
   display: contents;
 }
 
-main:has(.picks) {
-  box-sizing: border-box;
-  max-width: 90rem;
-  margin: 0 auto;
-  padding: 1.75rem 2.5rem;
-}
-
-.picks {
+.bookmarks {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.picks li:not([hidden]) {
+.bookmarks li:not([hidden]) {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 26rem) 21rem;
@@ -24,7 +17,7 @@ main:has(.picks) {
   min-height: 19rem;
 }
 
-.picks a {
+.bookmarks a {
   scroll-margin-top: 8rem;
   color: inherit;
   font-size: var(--link);
@@ -33,29 +26,23 @@ main:has(.picks) {
   text-decoration: none;
 }
 
-.picks a::after {
+.bookmarks a::after {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-.picks p {
+.bookmarks p {
   margin: 0.5rem 0 0.25rem;
   text-wrap: pretty;
 }
 
-.picks :is(p, small),
-.found,
-.foot {
+.bookmarks :is(p, small),
+.found {
   color: var(--quiet);
 }
 
-.picks small,
-.foot small {
-  font-size: var(--small);
-}
-
-.picks .topic {
+.bookmarks .topic {
   position: relative;
   z-index: 1;
   margin: -0.75rem -0.5rem -0.75rem 0;
@@ -66,47 +53,35 @@ main:has(.picks) {
   font: inherit;
 }
 
-.picks .topic:enabled {
+.bookmarks .topic:enabled {
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  .picks .topic:enabled:hover {
+  .bookmarks .topic:enabled:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 }
 
-.drawing {
-  position: relative;
-  z-index: 1;
+.bookmarks .drawing {
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.drawing:disabled {
+.bookmarks .drawing:disabled {
   pointer-events: none;
 }
 
-.drawing :is(img, svg) {
-  display: block;
-  width: 100%;
-  height: auto;
+.export {
+  width: fit-content;
+  margin: 3rem 0 0;
 }
 
-.drawing svg {
-  position: absolute;
-  inset: 0;
-  fill: none;
-  stroke: var(--ink);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.drawing:has(svg) img {
-  opacity: 0.22;
+.export[data-waiting] {
+  opacity: 0;
 }
 
 .found {
@@ -124,30 +99,26 @@ main:has(.picks) {
 }
 
 @media (width < 60rem) {
-  main:has(.picks) {
-    padding: 1.25rem;
-  }
-
-  .picks li:not([hidden]) {
+  .bookmarks li:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-content: center;
     min-height: 25rem;
   }
 
-  .picks a {
+  .bookmarks a {
     text-wrap: balance;
   }
 
-  .picks li > div {
+  .bookmarks li > div {
     padding-right: 2.5rem;
   }
 
-  .picks p {
+  .bookmarks p {
     max-width: 17rem;
   }
 
-  .drawing {
+  .bookmarks .drawing {
     width: 62%;
     max-width: 22rem;
   }

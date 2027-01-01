@@ -48,10 +48,6 @@
   padding: 0 0.875rem 0 0.75rem;
 }
 
-.find:has(.switches[hidden]) .opener {
-  display: none;
-}
-
 .words .opener::after {
   position: absolute;
   top: 0.5rem;
@@ -62,7 +58,8 @@
   background: var(--beam);
 }
 
-.find[data-folded]:has([aria-pressed="true"]:not([data-topic="All"])) .opener::after {
+.find[data-folded]:not([data-closing]):has([aria-pressed="true"]:not([data-topic="All"]))
+  .opener[aria-expanded="false"]::after {
   content: "";
 }
 

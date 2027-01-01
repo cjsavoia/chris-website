@@ -14,6 +14,7 @@
   --face: "Inter Tight", system-ui, sans-serif;
   --body: 1rem;
   --small: 0.8125rem;
+  --tiny: 0.6875rem;
   --link: 1.8125rem;
   --headline: 3.5rem;
   color-scheme: light dark;
@@ -36,22 +37,66 @@ body::before {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   margin: 0;
   color: var(--ink);
   background: var(--page);
   font: var(--body) / 1.4 var(--face);
 }
 
+body > :is(header, main, nav, footer) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 2.5rem;
+}
+
+main {
+  padding-block: 1.75rem;
+}
+
 h1 {
   margin: 0;
-  font-size: var(--body);
+  font-size: var(--headline);
   font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 a {
   color: inherit;
 }
 
-.message {
-  padding: 1.75rem 2rem;
+body > footer {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin-top: auto;
+  padding-block: 0.5rem;
+  color: var(--quiet);
+  font-size: var(--tiny);
+}
+
+footer > * {
+  margin-inline: -0.75rem;
+  padding: 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--page);
+}
+
+small {
+  font-size: var(--small);
+}
+
+@media (width < 60rem) {
+  body > :is(header, main, nav, footer) {
+    padding-inline: 1.25rem;
+  }
+
+  main {
+    padding-block: 1.25rem;
+  }
 }

@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 export { expect };
 
@@ -21,3 +21,8 @@ export const test = base.extend<{ problems: string[] }>({
     { auto: true },
   ],
 });
+
+export const turnOffGraphics = (page: Page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
+  });

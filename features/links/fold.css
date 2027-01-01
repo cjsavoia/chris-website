@@ -1,0 +1,67 @@
+.find .settings {
+  display: contents;
+}
+
+.find:not([data-folded]) .switches,
+.find[data-folded] .settings {
+  position: absolute;
+  top: calc(0.75rem + var(--bar) + 0.375rem);
+  left: 0.75rem;
+  box-sizing: border-box;
+  width: var(--search);
+  padding: var(--inset);
+  border: var(--bar-line) solid var(--line);
+  border-radius: calc(var(--bar) / 2 + var(--inset) + var(--bar-line));
+  background: var(--page);
+}
+
+.find[data-folded] .settings {
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: var(--inset);
+  overflow: hidden;
+}
+
+.find:has(.opener[aria-expanded="false"]) .switches,
+.find[data-folded]:not([data-closing]):has(.opener[aria-expanded="false"]) .settings {
+  display: none;
+}
+
+.find[data-folded] .settings .topics {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.find[data-folded] .settings .topics p {
+  flex-wrap: wrap;
+  border-radius: 0;
+}
+
+.find[data-folded] .settings .topics .pill {
+  height: calc(var(--bar) - 2 * (var(--bar-line) + var(--bar-gap)));
+}
+
+.find[data-folded] .settings .topics :is(.before, .after) {
+  display: none;
+}
+
+.topics.zapping {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+@media (width < 60rem) {
+  .find:not([data-folded]) .switches,
+  .find[data-folded] .settings {
+    top: calc(0.5rem + var(--bar) + 0.375rem);
+    right: 1.25rem;
+    left: 1.25rem;
+    width: auto;
+  }
+
+  .find[data-folded]:not([hidden]) {
+    margin-bottom: calc(1.25rem + var(--bar));
+  }
+}

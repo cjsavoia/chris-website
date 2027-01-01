@@ -1,4 +1,4 @@
-import { cpSync, globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { build } from 'esbuild';
 import { type Page, renderPage, renderSitemap } from './shared/page.ts';
@@ -28,14 +28,19 @@ await build({
   target: 'es2022',
 });
 
-const listed: string[] = [];
+const pages = new Map<string, Page>();
 for (const file of globSync('pages/*.ts').sort()) {
   const { page }: { page: Page } = await import(`./${file}`);
   const name = basename(file, '.ts');
-  const path = name === 'index' ? '/' : `/${name}`;
-  writeFileSync(`dist/${name}.html`, renderPage(path, page));
-  if (!page.unlisted) {
-    listed.push(path);
+  pages.set(name === 'index' ? '/' : `/${name}`, page);
+}
+for (const [path, page] of pages) {
+  writeFileSync(`dist${path === '/' ? '/index' : path}.html`, renderPage(path, page, pages));
+  if (page.file) {
+    const file = `dist${page.file.path}`;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, page.file.content);
   }
 }
+const listed = [...pages].filter(([, { unlisted }]) => !unlisted).map(([path]) => path);
 writeFileSync('dist/sitemap.xml', renderSitemap(listed));

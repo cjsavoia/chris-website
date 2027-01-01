@@ -1,0 +1,13 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 400 300"
+  fill="none"
+  stroke="#858581"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <title>An open envelope with a letter in it</title>
+  <path
+    d="M35.7 261L361 296L361 118.8L198.3 193.1L35.7 83.7L35.7 261M35.7 261L178.9 180.1M361 296L217.8 184.2M361 296L364.3 294.2L364.3 116.9L361 118.8M39 81.9L61.5 72M336.7 95.8L364.3 116.9M118.7 46.8L216.2 4L297.7 66.1M35.7 83.7L39 81.9M61 99L61 41.7L338.6 71.6L338.6 128.9M91.3 72.6L210.6 85.5M91.3 95.7L303.9 118.6"
+  />
+</svg>

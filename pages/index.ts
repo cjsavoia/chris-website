@@ -1,10 +1,10 @@
-import { picks } from '../features/links/view.ts';
+import { intro } from '../features/intro/view.ts';
 import type { Page } from '../shared/page.ts';
 
 export const page: Page = {
-  title: 'Link Picks · Chris Savoia',
-  description: 'Links from Chris Savoia.',
-  main: picks,
-  startScripts: ['links'],
-  scripts: ['links'],
+  title: 'Chris Savoia',
+  description: 'Chris Savoia is a builder and traveler, always learning how things work.',
+  main: intro,
+  robot: true,
+  scripts: ['robot'],
 };

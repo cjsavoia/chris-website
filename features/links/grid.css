@@ -1,7 +1,7 @@
-main:has([value="grid"]:checked) {
+body:has([data-layouts]):has([value="grid"]:checked) main {
   --robot-side: max(24vw, 18rem);
 
-  .picks {
+  .bookmarks {
     --gap: 0.75rem;
 
     display: grid;
@@ -10,7 +10,7 @@ main:has([value="grid"]:checked) {
     margin: 1rem var(--robot-side) 3rem 0;
   }
 
-  .picks li:not([hidden]) {
+  .bookmarks li:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     gap: var(--gap);
@@ -22,7 +22,7 @@ main:has([value="grid"]:checked) {
     background: color-mix(in srgb, var(--page) 86%, transparent);
   }
 
-  .picks li > div {
+  .bookmarks li > div {
     display: grid;
     gap: 0.25rem;
     grid-template: auto auto 1fr / minmax(0, 1fr);
@@ -31,45 +31,45 @@ main:has([value="grid"]:checked) {
     padding: 0;
   }
 
-  .picks a {
+  .bookmarks a {
     font-size: var(--body);
     letter-spacing: -0.01em;
   }
 
-  .picks p {
+  .bookmarks p {
     max-width: none;
     margin: 0;
     font-size: var(--small);
     line-height: 1.35;
   }
 
-  .picks small {
+  .bookmarks small {
     align-self: end;
   }
 
-  .picks .site {
+  .bookmarks .site {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .picks .site span {
+  .bookmarks .site span {
     display: none;
   }
 
-  .picks .drawing {
+  .bookmarks .drawing {
     order: -1;
     width: 100%;
   }
 
   @media (hover: hover) {
-    .picks li:hover {
+    .bookmarks li:hover {
       border-color: var(--ink);
     }
   }
 
-  .picks li:focus-within {
+  .bookmarks li:focus-within {
     border-color: var(--ink);
   }
 
@@ -82,14 +82,14 @@ main:has([value="grid"]:checked) {
   }
 
   @media (width < 60rem) {
-    .picks {
+    .bookmarks {
       --gap: 0.5rem;
 
       grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
       margin: 0 0 5rem;
     }
 
-    .picks li:not([hidden]) {
+    .bookmarks li:not([hidden]) {
       padding: 0.75rem;
     }
   }

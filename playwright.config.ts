@@ -6,7 +6,7 @@ const onGitHub = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '{features,shared}/**/*.spec.ts',
+  testMatch: '{features,robot,shared}/**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: onGitHub,
   use: { baseURL, contextOptions: { reducedMotion: 'reduce' } },

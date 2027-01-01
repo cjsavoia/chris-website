@@ -10,7 +10,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { type Mistake, mistakes } from './mistakes.ts';
+import { mistakes } from './mistakes.ts';
+import type { Mistake } from './shared/mistake.ts';
 
 type Report = {
   readonly errors: readonly { readonly message?: string }[];

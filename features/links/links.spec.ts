@@ -1,10 +1,11 @@
-import { expect, test } from '../../shared/test.ts';
-import { choose, drawingIn, list, picked, turnOffGraphics } from './links-page.ts';
+import { choose } from '../../shared/settings/choose.ts';
+import { expect, test, turnOffGraphics } from '../../shared/test.ts';
+import { drawingIn, list, picked } from './links-page.ts';
 
 test('a visitor finds links that open securely in a new tab, each with its site, a summary and a drawing', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   expect(await list(page).count()).toBeGreaterThan(0);
   for (const item of await list(page).all()) {
     const address = new URL((await item.getByRole('link').getAttribute('href')) ?? '');
@@ -20,8 +21,8 @@ test('a visitor finds links that open securely in a new tab, each with its site,
 test('the gripper brings the drawing of the link a visitor picks, by mouse or keyboard', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 1100 });
-  await page.goto('/');
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.goto('/bookmarks');
   await expect(picked(page)).toContainText('pstack');
   await list(page).filter({ hasText: 'Skills for Real Engineers' }).hover();
   await expect(picked(page)).toContainText('Skills for Real Engineers');
@@ -35,7 +36,7 @@ test('the gripper brings the drawing of the link a visitor picks, by mouse or ke
 test('the laser etches the drawing again, a little at a time', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await choose(page, 'Laser');
   const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect.poll(() => drawing.count(), { timeout: 20_000 }).toBeGreaterThan(1);
@@ -44,7 +45,7 @@ test('the laser etches the drawing again, a little at a time', async ({ page }) 
 });
 
 test('the laser beam goes out when a drawing is done', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await choose(page, 'Laser');
   await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1);
   await expect(page.locator('.beam')).toBeHidden();
@@ -54,7 +55,7 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/');
+  await page.goto('/bookmarks');
   const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect(drawing).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -67,12 +68,12 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
   await expect(drawing).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(drawing).toHaveCount(1);
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/bookmarks');
 });
 
 test('on a phone, the robot picks the link in the middle as the page scrolls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await expect(picked(page)).toContainText('Skills for Real Engineers');
   await list(page)
     .filter({ hasText: 'Anki' })
@@ -81,8 +82,28 @@ test('on a phone, the robot picks the link in the middle as the page scrolls', a
   await expect(drawingIn(page, 'Anki')).toHaveCount(1);
 });
 
+test('on a computer, the robot draws every link on the screen, but not one that peeks in', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  for (const tool of ['gripper', 'laser']) {
+    await page.goto(`/bookmarks?tool=${tool}`);
+    await page.mouse.move(400, 90);
+    await list(page)
+      .filter({ hasText: 'The Science of Scientific Writing' })
+      .evaluate((item) => {
+        item.scrollIntoView({ block: 'center' });
+        scrollBy(0, 110);
+      });
+    for (const name of ['Umami', 'The Science of Scientific Writing', 'AP Stylebook']) {
+      await expect(drawingIn(page, name), `${name}, ${tool}`).toHaveCount(1);
+    }
+    await expect(drawingIn(page, 'Anki')).toHaveCount(0);
+  }
+});
+
 test('the handle that the gripper pulls scrolls the page', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   const handle = page.locator('.handle');
   await expect(handle).toBeVisible();
   const { x = 0, y = 0 } = (await handle.boundingBox()) ?? {};
@@ -98,7 +119,7 @@ test('without 3D graphics, the links can still be searched and the robot is gone
   page,
 }) => {
   await turnOffGraphics(page);
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await page.getByRole('searchbox', { name: 'Search' }).fill('rockets');
   await expect(list(page)).toHaveText(/NASASpaceflight/);
   await expect(page.locator('.arm')).toBeHidden();
@@ -109,7 +130,7 @@ test('without 3D graphics, the links can still be searched and the robot is gone
 
 test('when the robot cannot load, the links are still there', async ({ page }) => {
   await page.route('**/models/*.bin', (route) => route.abort('aborted'));
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await expect(page.locator('.arm')).toBeHidden();
   await expect(list(page).first()).toBeVisible();
 });
@@ -118,7 +139,7 @@ test('the robot’s makers get their copyright lines and terms, one tap away', a
   page,
   request,
 }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await page.getByRole('link', { name: 'Legal' }).click();
   await expect(page.getByRole('main')).toContainText(
     '© 2023 Universal Robots A/S. Use hereof is subject to Universal Robots A/S’ Terms and Conditions for Use of Graphical Documentation.',

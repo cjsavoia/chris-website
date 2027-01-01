@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from '../../shared/test.ts';
-import { choose, drawingIn, list, turnOffGraphics } from './links-page.ts';
+import { choose } from '../../shared/settings/choose.ts';
+import { expect, test, turnOffGraphics } from '../../shared/test.ts';
+import { drawingIn, list } from './links-page.ts';
 
 const placesOf = (items: Locator) =>
   items.evaluateAll((tiles) =>
@@ -22,7 +23,7 @@ test('the grid shows every link with its drawing and text, two across on a phone
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/');
+  await page.goto('/bookmarks');
   const all = await list(page).count();
   await choose(page, 'Grid');
   await expect(list(page).locator('.drawing path')).toHaveCount(all);
@@ -38,7 +39,7 @@ test('the grid shows every link with its drawing and text, two across on a phone
 });
 
 test('on a computer, the grid leaves the robot its own side', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await choose(page, 'Grid');
   const tiles = await placesOf(list(page));
   expect(new Set(tiles.map(({ left }) => left)).size).toBeGreaterThan(2);
@@ -48,7 +49,7 @@ test('on a computer, the grid leaves the robot its own side', async ({ page }) =
 
 test('search and topics narrow the grid without changing its tiles', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await choose(page, 'Grid');
   const [first] = await placesOf(list(page));
   await list(page).getByRole('button', { name: 'Show AI only' }).first().click();
@@ -61,7 +62,8 @@ test('search and topics narrow the grid without changing its tiles', async ({ pa
 test('in the grid, the laser etches what is on the screen as the page scrolls', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/bookmarks');
   await choose(page, 'Laser');
   await choose(page, 'Grid');
   await expect(drawingIn(page, 'pstack')).toHaveCount(1);
@@ -76,7 +78,7 @@ test('in the grid, a drawing waits until it is clear of the bottom of the screen
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/?layout=grid&tool=laser');
+  await page.goto('/bookmarks?layout=grid&tool=laser');
   const above = drawingIn(page, 'LLM Wiki');
   const low = drawingIn(page, 'Automate the Boring Stuff with Python');
   const holder = list(page).filter({ hasText: 'Automate the Boring Stuff' }).locator('.drawing');
@@ -93,7 +95,7 @@ test('in the grid, a drawing waits until it is clear of the bottom of the screen
 test('in the grid, the gripper brings each drawing on the screen to its tile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/?layout=grid');
+  await page.goto('/bookmarks?layout=grid');
   await expect(list(page).locator('.drawing svg').first()).toBeAttached();
   await expect(list(page).locator('.drawing path')).toHaveCount(0);
   await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1, { timeout: 20_000 });
@@ -103,7 +105,7 @@ test('in the grid, the gripper brings each drawing on the screen to its tile', a
 });
 
 test('a tile opens its link wherever it is tapped', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await choose(page, 'Grid');
   const tile = list(page).filter({ hasText: 'pstack' });
   const tapped = await tile.locator('img').evaluate((drawing) => {
@@ -115,7 +117,7 @@ test('a tile opens its link wherever it is tapped', async ({ page }) => {
 });
 
 test('the grid lasts for the visit, and the list lets the robot draw again', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await expect(page.locator('[value="list"]')).toBeChecked();
   await choose(page, 'Grid');
   await page.reload();
@@ -128,9 +130,9 @@ test('the grid lasts for the visit, and the list lets the robot draw again', asy
 
 test('without 3D graphics, the grid still works', async ({ page }) => {
   await turnOffGraphics(page);
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByRole('radiogroup')).toHaveCount(1);
+  await expect(page.getByRole('radiogroup')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await choose(page, 'Grid');
   await expect(list(page).getByRole('paragraph').first()).toBeVisible();
@@ -138,7 +140,7 @@ test('without 3D graphics, the grid still works', async ({ page }) => {
 });
 
 test('the grid is accessible in both views', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bookmarks');
   await choose(page, 'Grid');
   for (const view of ['Scan, dark', 'Drawing, light']) {
     await choose(page, view);

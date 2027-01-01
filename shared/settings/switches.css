@@ -1,0 +1,96 @@
+:root:has([value="dark"]:checked) {
+  color-scheme: only dark;
+}
+
+:root:has([value="light"]:checked) {
+  color-scheme: only light;
+}
+
+.switches {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--inset);
+  align-items: center;
+  font-size: var(--small);
+}
+
+.switches > :is(span, label) {
+  padding: 0 0.5rem 0 0.75rem;
+  color: var(--quiet);
+}
+
+.switches [role="radiogroup"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.switches > .action {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.switches .pill {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  cursor: pointer;
+}
+
+.switches :is(.pill, .slide):has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.switches .pill input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switches svg {
+  display: block;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.slide {
+  --knob: calc(var(--bar) - 2 * (var(--bar-line) + var(--bar-gap)));
+}
+
+.switches .slide input {
+  display: block;
+  width: 100%;
+  height: var(--knob);
+  margin: 0;
+  overflow: hidden;
+  outline: none;
+  border-radius: calc(var(--knob) / 2);
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.slide ::-webkit-slider-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: calc(-20rem - var(--knob) / 2) 0 0 20rem var(--line);
+  appearance: none;
+}
+
+.slide ::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: calc(-20rem - var(--knob) / 2) 0 0 20rem var(--line);
+}

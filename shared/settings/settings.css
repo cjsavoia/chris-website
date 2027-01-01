@@ -1,0 +1,61 @@
+.look:not([hidden]) {
+  position: relative;
+  margin-left: auto;
+}
+
+.opener {
+  border: 0;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.look .opener {
+  display: grid;
+  place-items: center;
+  width: var(--bar);
+  height: var(--bar);
+  padding: 0;
+}
+
+.opener svg {
+  display: block;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.settings {
+  --inset: 0.5rem;
+}
+
+.look .settings {
+  position: absolute;
+  top: calc(var(--bar) + 0.375rem);
+  right: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  width: 19rem;
+  padding: var(--inset);
+  border: var(--bar-line) solid var(--line);
+  border-radius: calc(var(--bar) / 2 + var(--inset) + var(--bar-line));
+  background: var(--page);
+}
+
+.look .opener[aria-expanded="false"] + .settings {
+  display: none;
+}
+
+@media (width < 60rem) {
+  .look .settings {
+    position: fixed;
+    inset: 4.5rem 1.25rem auto auto;
+    width: min(19rem, 100vw - 2.5rem);
+  }
+}
+
+body:not(:has(.arm:not([hidden]))) :is(#tool, [aria-labelledby="tool"], [for="speed"], .slide),
+body:not(:has([data-layouts])) :is(#layout, [aria-labelledby="layout"]) {
+  display: none;
+}

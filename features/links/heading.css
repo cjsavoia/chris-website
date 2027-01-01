@@ -11,6 +11,11 @@
   white-space: nowrap;
 }
 
+.top h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .top > p {
   max-width: 26rem;
   margin: 0.75rem 0 0;
@@ -18,17 +23,19 @@
   text-wrap: balance;
 }
 
-@media (width < 23rem) {
+@media (width < 26rem) {
   .top h1 {
-    font-size: 11vw;
+    font-size: 10vw;
   }
+}
 
+@media (width < 23rem) {
   .top h1 small {
     display: inline-block;
     line-height: 1.1;
   }
 
-  .top h1 span {
+  .top h1 a {
     display: block;
   }
 }

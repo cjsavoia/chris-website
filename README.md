@@ -65,6 +65,18 @@ wherever the old name is still used.
 After changing a `tables.ts`, run `npm run db:migrate` and commit the migration it writes. A test fails
 if you forget. To move to a hosted Postgres, change the driver in `shared/database/database.ts`.
 
+### Add a page
+
+Add `pages/<name>.ts`. Its `main` comes from a feature's `view.ts`, and the build adds the header, the menu, the
+switches and the footer around it. These fields are optional:
+
+| Field     | What it does                                                                           |
+| --------- | -------------------------------------------------------------------------------------- |
+| `menu`    | Puts the page in the menu, under this name and at this place                           |
+| `robot`   | Stands the robot behind the page, with its tool and speed switches                     |
+| `file`    | Writes one more file for visitors to download, like the contact card                   |
+| `scripts` | Loads the `browser.ts` of the folders named here; `robot` draws the page's one drawing |
+
 ### Add a link
 
 Add a row to `features/links/content.sql`: its title, its topic, the name of its drawing, a one-sentence
@@ -74,28 +86,73 @@ refuses an address that isn't `https` or that carries a tracking code, and a sum
 The drawing is `features/links/images/<name>.svg`: one path of straight lines, 400 by 300, with a title that
 says what it shows. The laser etches the lines in the order they come.
 
+### Change the contact card
+
+Edit `features/contact/details.ts`, which the page and the card share. The picture is `features/contact/headshot.jpg`:
+keep it small and square, without location or camera details.
+
 ### The robot
 
-The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper or a laser. Everything it does is in
-`features/links/arm/`:
+The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper, a laser or a pen. It brings, etches or
+writes a drawing, like a link's on Bookmarks or the name on the front page.
 
-| File               | What it does                                                            |
-| ------------------ | ----------------------------------------------------------------------- |
-| `routine.ts`       | Decides the next move: fetch a drawing, etch it, or pull the page along |
-| `motion.ts`        | Eases the hand towards it, with the tool tip never above 5 m/s          |
-| `singularities.ts` | Keeps the arm clear of its shoulder, elbow and wrist singularities      |
-| `kinematics.ts`    | Works out the six joint angles that put the hand there                  |
-| `tools.ts`         | Mounts the gripper or the laser, and closes the jaws                    |
-| `renderer.ts`      | Draws it all, as a scan made of points or a drawing made of edges       |
+The robot itself is in `robot/`. It knows nothing about the site, and a lint rule keeps it that way, so it can be
+used and tested on its own. It is built from parts, and a new arm, tool or rule is one more part:
+
+```ts
+const robot = createRobot({
+  model: ur10g1750,
+  tool: gripper,
+  speed: 0.5,
+  rules: [stayAboveFloor, avoidSingularities],
+  start,
+});
+robot.moveTowards(target, seconds);
+robot.setSpeed(1);
+robot.changeTool(laser);
+```
+
+| File            | What it does                                                                       |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `robot.ts`      | The robot: moves towards a target, as fast as its limits and rules allow           |
+| `model.ts`      | The arm: its lengths, and the most its joints and its tool may do                  |
+| `tools.ts`      | The tools, and how far each one reaches                                            |
+| `rules.ts`      | Keeps it above the floor, and clear of its shoulder, elbow and wrist singularities |
+| `motion.ts`     | Eases the hand towards the target                                                  |
+| `kinematics.ts` | Works out the six joint angles that put the hand there                             |
+
+The joints never turn faster than on
+[Universal Robots' data sheet](https://www.universal-robots.com/manuals/latest/en/datasheets/ur10g-1750/). The speed, from
+0 to 1, is how fast the tool may go: from 250 mm/s to 5 m/s. Whichever limit comes first slows the whole move.
+
+`shared/robot/` stands that robot on a page:
+
+| File          | What it does                                                        |
+| ------------- | ------------------------------------------------------------------- |
+| `browser.ts`  | Has it draw the one drawing on a page                               |
+| `robot.ts`    | Starts it on a page, which tells it what to draw                    |
+| `stand.ts`    | Chooses the arm, the tools and the rules                            |
+| `routine.ts`  | Decides the next move, such as fetching a drawing or going to a tap |
+| `scene.ts`    | Says what the robot is shown: the page, the tool and what to draw   |
+| `places.ts`   | Turns places on the page into targets for the robot                 |
+| `writing.ts`  | Writes the name on the front page                                   |
+| `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws      |
+| `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges   |
+
+In the list, the robot draws every link on the screen from top to bottom, except one that only peeks in at the bottom.
+A link that a visitor points at goes first. That is `next.ts`.
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
-The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle.
-The topics fold into the settings once the page scrolls.
+The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle,
+unless the robot is too slow to get there in time. The topics fold into the settings once the page scrolls, and on a
+phone also when the settings open. "Export bookmarks" is in the settings too, and flies from there to the bottom of the
+page when a visitor gets there, which is `pull.ts`.
 
-The address keeps the settings that were changed, such as `/?layout=grid&view=light&topic=space`, so a refresh or a
-shared link shows the same page. `start.ts` asks the browser to wait for it before painting, so the page doesn't
-change color as it loads.
+The settings are in `shared/settings/`. Every page has them at the top right, and Bookmarks has them in its search bar.
+The address keeps the ones that were changed, such as `/bookmarks?layout=grid&view=light&topic=space`, so a refresh, a
+shared link or the next page looks the same. Nothing is stored. `start.ts` asks the browser to wait for it before
+painting, so the page doesn't change color as it loads.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 
