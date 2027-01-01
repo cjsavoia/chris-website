@@ -2,7 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
-import { type Box, forgetWords, readPixels, showOnlyRobot } from './alone.ts';
+import { allowMotion, type Box, forgetWords, readPixels, showOnlyRobot } from './alone.ts';
 
 test.use({ bypassCSP: true });
 
@@ -107,7 +107,7 @@ for (const path of paths) {
 
   test(`${path} keeps its words clear of the gripper, also after a tap`, async ({ page }) => {
     const rest = await visit(page, path, 'gripper');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await allowMotion(page);
     await page.mouse.click(12, 300);
     const after = await expectToRestInTheClear(page, 'after a tap');
     const [from, to] = [rest, after].map((spot) => spot.split(' ').map(Number));

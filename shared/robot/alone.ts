@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export type Box = {
   readonly x: number;
@@ -13,6 +13,19 @@ export const showOnlyRobot = (page: Page, isAlone: boolean) =>
       part.style.visibility = alone ? 'hidden' : '';
     }
   }, isAlone);
+
+export const allowMotion = async (page: Page) => {
+  await page.evaluate(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    motion.addEventListener('change', () => {
+      requestAnimationFrame(() => {
+        document.documentElement.dataset.motion = 'allowed';
+      });
+    });
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'allowed');
+};
 
 export const stopTime = (page: Page) =>
   page.evaluate(() => {

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
-import { type Box, passTime, readPixels, showOnlyRobot, stopTime } from './alone.ts';
+import { allowMotion, type Box, passTime, readPixels, showOnlyRobot, stopTime } from './alone.ts';
 
 test.use({ bypassCSP: true });
 
@@ -50,7 +50,7 @@ for (const view of ['dark', 'light']) {
     await expect(canvas).toHaveAttribute('data-rest', /\d/, { timeout: 15_000 });
     const links = await linksOn(page);
     await showOnlyRobot(page, true);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await allowMotion(page);
     await stopTime(page);
     await page.mouse.click(tap.x, tap.y);
     const colors = links.map(({ color }) => brightnessOf(color));
