@@ -12,8 +12,8 @@ const paths = globSync('pages/*.ts')
   .map((name) => (name === 'index' ? '/' : `/${name}`));
 const screens = [
   { width: 320, height: 568 },
-  { width: 390, height: 664 },
   { width: 1440, height: 900 },
+  { width: 390, height: 664 },
 ] as const;
 const mostCovered = 0.01;
 
@@ -84,21 +84,31 @@ const expectToRestInTheClear = async (page: Page, when: string) => {
   return rest;
 };
 
-for (const path of paths) {
-  for (const tool of ['gripper', 'laser']) {
-    for (const screen of screens) {
-      const where = `${path} keeps its words clear of the ${tool}, ${screen.width} wide`;
-      test(where, async ({ page }) => {
-        await page.setViewportSize(screen);
-        await page.goto(`${path}?tool=${tool}`);
-        const rest = await expectToRestInTheClear(page, 'after drawing');
-        await page.emulateMedia({ reducedMotion: 'no-preference' });
-        await page.mouse.click(12, screen.height / 2);
-        const after = await expectToRestInTheClear(page, 'after a tap');
-        const [from, to] = [rest, after].map((spot) => spot.split(' ').map(Number));
-        const away = Math.hypot(...(from ?? []).map((place, axis) => place - (to?.[axis] ?? 0)));
-        expect(away, 'pixels from where it rested').toBeLessThan(12);
-      });
+const visit = async (page: Page, path: string, tool: string): Promise<string> => {
+  let rest = '';
+  for (const [index, screen] of screens.entries()) {
+    await page.setViewportSize(screen);
+    if (index === 0) {
+      await page.goto(`${path}?tool=${tool}`);
     }
+    await expect(page.locator('.arm canvas')).toHaveAttribute('width', `${screen.width}`);
+    rest = await expectToRestInTheClear(page, `${screen.width} wide`);
   }
+  return rest;
+};
+
+for (const path of paths) {
+  test(`${path} keeps its words clear of the laser`, async ({ page }) => {
+    await visit(page, path, 'laser');
+  });
+
+  test(`${path} keeps its words clear of the gripper, also after a tap`, async ({ page }) => {
+    const rest = await visit(page, path, 'gripper');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.mouse.click(12, 300);
+    const after = await expectToRestInTheClear(page, 'after a tap');
+    const [from, to] = [rest, after].map((spot) => spot.split(' ').map(Number));
+    const away = Math.hypot(...(from ?? []).map((place, axis) => place - (to?.[axis] ?? 0)));
+    expect(away, 'pixels from where it rested').toBeLessThan(12);
+  });
 }

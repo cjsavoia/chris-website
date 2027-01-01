@@ -7,6 +7,7 @@ import { writeAt } from './writing.ts';
 const biteDepth = 6;
 const hover = { share: 0.85, distance: 0.38 } as const;
 const besideHandle: Vector = [-0.13, 0.12, -0.05];
+const cableAside = unit([0.6, 0, 1]);
 const upward: Vector = [0, 0, 1];
 const towardsVisitor: Vector = [0, -1, 0];
 
@@ -41,7 +42,8 @@ export const hoveringOver = (view: View, etching: Etching, at: Vector): Position
 
 export const standBack = (from: Position): Position => ({
   ...from,
-  tip: add(from.tip, [0.09, 0, -0.04]),
+  tip: add(from.tip, [0.1, 0, -0.04]),
+  jaws: cableAside,
 });
 
 export const letGo = (from: Position): Position => ({

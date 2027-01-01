@@ -138,13 +138,13 @@ export const mistakes: readonly Mistake[] = [
     file: 'shared/robot/program.ts',
     from: '  set(lastTap, answered),\n',
     to: '',
-    caughtBy: '/contact keeps its words clear of the gripper, 390 wide',
+    caughtBy: '/contact keeps its words clear of the gripper, also after a tap',
   },
   {
     file: 'shared/robot/writing.ts',
     from: 'small: { across: 0.345, above: 0.23,',
     to: 'small: { across: 0.345, above: -0.3,',
-    caughtBy: '/ keeps its words clear of the laser, 390 wide',
+    caughtBy: '/ keeps its words clear of the laser',
   },
   {
     file: 'shared/robot/program.ts',
