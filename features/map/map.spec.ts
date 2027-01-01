@@ -33,6 +33,7 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   await expect(chosen(page)).toContainText('France · 66 places');
   await expect(search(page)).toHaveValue('Paris');
   await expect(kinds(page).first()).toHaveText('All 66');
+  await expect(page.getByRole('button', { name: /^Work/ })).toBeHidden();
   await page.getByRole('button', { name: /^Stays/ }).click();
   await expect(page).toHaveURL('/map/paris?kind=stays');
   const shown = placesIn(page, 'Paris').filter({ visible: true });

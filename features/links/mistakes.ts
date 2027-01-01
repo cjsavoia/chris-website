@@ -32,7 +32,7 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'on a phone, the search stays at the top',
   },
   {
-    file: 'shared/find/find.css',
+    file: 'shared/find/topics.css',
     from: ':not([aria-pressed="true"]):hover',
     to: ':hover',
     caughtBy: 'a chosen topic stays readable under the mouse',
@@ -99,8 +99,8 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/find/fold.css',
-    from: '.topics.zapping {',
-    to: '.zapping {',
+    from: '.topics.zapping {\n  position: absolute;',
+    to: '.topics.zapping {',
     caughtBy: 'the topics fly into the settings button as the page scrolls',
   },
 ];
