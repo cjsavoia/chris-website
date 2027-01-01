@@ -6,10 +6,9 @@ import { zapInto, zapOut } from './zap.ts';
 const roomToUnfold = 64;
 const growth = { duration: 280, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' } as const;
 
-export const foldTopics = (search: HTMLElement) => {
+export const foldTopics = (search: HTMLElement, topics: HTMLElement) => {
   const subtitle = must(document, '.top > p', HTMLElement);
   const settings = must(search, '.settings', HTMLElement);
-  const topics = must(search, '.topics', HTMLElement);
   const isCompact = search.hasAttribute('data-compact');
   let isScrolled = isCompact;
   let resizing: Animation | undefined;

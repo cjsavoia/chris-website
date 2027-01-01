@@ -1,4 +1,4 @@
-import type { Spot } from '../../shared/robot/camera.ts';
+import type { Spot } from '../robot/camera.ts';
 
 const margin = 12;
 

@@ -1,5 +1,5 @@
+import { drawingIn, list, picked } from '../../shared/cards/cards-page.ts';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
-import { drawingIn, list, picked } from './links-page.ts';
 
 test('a visitor finds links that open securely in a new tab, each with its site, a summary and a drawing', async ({
   page,
@@ -152,7 +152,7 @@ test('the robot’s makers get their copyright lines and terms, one tap away', a
 
 test('summaries and website names are quieter than titles', async ({ page }) => {
   await page.goto('/bookmarks');
-  const first = page.locator('.bookmarks > li').first();
+  const first = page.locator('.cards > li').first();
   const colorOf = (selector: string) =>
     first.locator(selector).evaluate((element) => getComputedStyle(element).color);
   const title = await colorOf('a');

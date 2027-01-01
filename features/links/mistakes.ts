@@ -2,19 +2,19 @@ import type { Mistake } from '../../shared/mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
-    file: 'features/links/style.css',
-    from: '.bookmarks :is(p, small) {',
-    to: '.bookmarks em {',
+    file: 'shared/cards/cards.css',
+    from: '.cards :is(p, small) {',
+    to: '.cards em {',
     caughtBy: 'summaries and website names are quieter than titles',
   },
   {
-    file: 'features/links/browser.ts',
+    file: 'shared/cards/browser.ts',
     from: "item.addEventListener('pointerenter'",
     to: "item.addEventListener('click'",
     caughtBy: 'the gripper brings the drawing of the link a visitor picks',
   },
   {
-    file: 'features/links/find.ts',
+    file: 'shared/cards/find.ts',
     from: 'words.every(',
     to: 'words.some(',
     caughtBy: 'a visitor narrows the links by word and topic',
@@ -50,25 +50,25 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'on a phone, the topics fold into the settings while the page scrolls',
   },
   {
-    file: 'features/links/delivery.ts',
+    file: 'shared/cards/delivery.ts',
     from: 'next: waiting.find((etching) => etching === pointedAt()) ?? waiting[0],',
     to: 'next: undefined,',
     caughtBy: 'in the grid, the gripper brings each drawing on the screen to its tile',
   },
   {
-    file: 'features/links/waiting.ts',
+    file: 'shared/cards/waiting.ts',
     from: 'const clearOfBottom = 0.88;',
     to: 'const clearOfBottom = 2;',
     caughtBy: 'in the grid, a drawing waits until it is clear of the bottom of the screen',
   },
   {
-    file: 'features/links/browser.ts',
+    file: 'shared/cards/browser.ts',
     from: '.inert = isGrid',
     to: '.inert = false',
     caughtBy: 'a tile opens its link wherever it is tapped',
   },
   {
-    file: 'features/links/handle.ts',
+    file: 'shared/cards/handle.ts',
     from: 'movementY / track()',
     to: 'movementY / innerWidth / track()',
     caughtBy: 'the handle that the gripper pulls scrolls the page',
@@ -80,13 +80,13 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a visitor can take every link along, in a file that browsers import',
   },
   {
-    file: 'features/links/browser.ts',
+    file: 'shared/cards/browser.ts',
     from: 'pullExport(search);',
     to: '',
     caughtBy: 'at the bottom of the page, the export button flies there from the settings',
   },
   {
-    file: 'features/links/next.ts',
+    file: 'shared/cards/next.ts',
     from: 'latest = next ?? now;',
     to: 'latest = now;',
     caughtBy: 'on a computer, the robot draws every link on the screen',

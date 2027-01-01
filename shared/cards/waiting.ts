@@ -1,4 +1,4 @@
-import type { Etching } from '../../shared/robot/etching.ts';
+import type { Etching } from '../robot/etching.ts';
 
 const clearOfBottom = 0.88;
 

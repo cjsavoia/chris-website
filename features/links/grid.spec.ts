@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
+import { drawingIn, list } from '../../shared/cards/cards-page.ts';
 import { choose } from '../../shared/settings/choose.ts';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
-import { drawingIn, list } from './links-page.ts';
 
 const placesOf = (items: Locator) =>
   items.evaluateAll((tiles) =>

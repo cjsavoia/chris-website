@@ -1,7 +1,7 @@
 body:has([data-layouts]):has([value="grid"]:checked) main {
   --robot-side: max(24vw, 18rem);
 
-  .bookmarks {
+  .cards {
     --gap: 0.75rem;
 
     display: grid;
@@ -10,7 +10,7 @@ body:has([data-layouts]):has([value="grid"]:checked) main {
     margin: 1rem var(--robot-side) 3rem 0;
   }
 
-  .bookmarks li:not([hidden]) {
+  .cards li:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     gap: var(--gap);
@@ -22,7 +22,7 @@ body:has([data-layouts]):has([value="grid"]:checked) main {
     background: color-mix(in srgb, var(--page) 86%, transparent);
   }
 
-  .bookmarks li > div {
+  .cards li > div {
     display: grid;
     gap: 0.25rem;
     grid-template: auto auto 1fr / minmax(0, 1fr);
@@ -31,45 +31,45 @@ body:has([data-layouts]):has([value="grid"]:checked) main {
     padding: 0;
   }
 
-  .bookmarks a {
+  .cards a {
     font-size: var(--body);
     letter-spacing: -0.01em;
   }
 
-  .bookmarks p {
+  .cards p {
     max-width: none;
     margin: 0;
     font-size: var(--small);
     line-height: 1.35;
   }
 
-  .bookmarks small {
+  .cards small {
     align-self: end;
   }
 
-  .bookmarks .site {
+  .cards .site {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .bookmarks .site span {
+  .cards .site span {
     display: none;
   }
 
-  .bookmarks .drawing {
+  .cards .drawing {
     order: -1;
     width: 100%;
   }
 
   @media (hover: hover) {
-    .bookmarks li:hover {
+    .cards li:hover {
       border-color: var(--ink);
     }
   }
 
-  .bookmarks li:focus-within {
+  .cards li:focus-within {
     border-color: var(--ink);
   }
 
@@ -82,14 +82,14 @@ body:has([data-layouts]):has([value="grid"]:checked) main {
   }
 
   @media (width < 60rem) {
-    .bookmarks {
+    .cards {
       --gap: 0.5rem;
 
       grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
       margin: 0 0 5rem;
     }
 
-    .bookmarks li:not([hidden]) {
+    .cards li:not([hidden]) {
       padding: 0.75rem;
     }
   }

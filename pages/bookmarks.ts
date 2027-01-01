@@ -8,6 +8,6 @@ export const page: Page = {
   menu: { name: 'Bookmarks', place: 1 },
   robot: true,
   hasOwnHeading: true,
-  scripts: ['links'],
+  scripts: ['cards'],
   file: exported,
 };
