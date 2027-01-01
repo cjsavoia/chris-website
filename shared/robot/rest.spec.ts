@@ -4,6 +4,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
 import { type Box, forgetWords, readPixels, showOnlyRobot } from './alone.ts';
 
+test.use({ bypassCSP: true });
+
 type Content = Box & { readonly name: string; readonly isOpaque: boolean };
 
 const paths = globSync('pages/*.ts')

@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../test.ts';
 import { type Box, passTime, readPixels, showOnlyRobot, stopTime } from './alone.ts';
 
+test.use({ bypassCSP: true });
+
 const leastContrast = 4.5;
 const betweenLooks = 150;
 const tap = { x: 150, y: 260 } as const;

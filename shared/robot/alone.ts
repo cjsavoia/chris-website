@@ -53,7 +53,7 @@ export const readPixels = async (
   boxes: readonly Box[],
   measure: (pixels: Uint8ClampedArray, index: number) => number,
 ): Promise<readonly number[]> => {
-  const picture = (await page.screenshot({ scale: 'css', caret: 'initial' })).toString('base64');
+  const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
   const bytes = await page.evaluate(
     async ([data, all]) => {
       const file = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
