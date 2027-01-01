@@ -25,7 +25,7 @@
 }
 
 .header > a {
-  padding: 0.75rem 0;
+  padding: 0.625rem 0;
 }
 
 .header button {
@@ -63,6 +63,12 @@
 @media (hover: hover) {
   .menu a:not([aria-current]):hover {
     color: var(--ink);
+  }
+}
+
+@media (width >= 60rem) {
+  body:has(.front) .menu {
+    display: none;
   }
 }
 

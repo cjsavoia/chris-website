@@ -9,6 +9,7 @@ import { enableFinding } from './find.ts';
 import { foldTopics } from './fold.ts';
 import { enableHandle } from './handle.ts';
 import { createNext } from './next.ts';
+import { pullExport } from './pull.ts';
 import { createSweep } from './sweep.ts';
 import { sendTypingTo } from './typing.ts';
 
@@ -136,6 +137,7 @@ const followVisitor = () => {
 };
 
 foldTopics(search);
+pullExport(search);
 sendTypingTo(enableFinding(search, list, pickNearest));
 arm = await startRobot(interest, switchTo);
 if (arm) {

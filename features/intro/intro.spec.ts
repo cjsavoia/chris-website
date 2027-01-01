@@ -27,5 +27,5 @@ test('without 3D graphics, the name and the menu are there', async ({ page }) =>
   await page.goto('/');
   await expect(page.getByRole('img', { name: 'Chris Savoia' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('navigation').getByRole('link').first()).toBeVisible();
-  await expect(page.getByRole('contentinfo')).toHaveText('Legal');
+  await expect(page.getByRole('link', { name: 'Legal' })).toBeVisible();
 });

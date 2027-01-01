@@ -15,7 +15,7 @@ export const enablePanel = (holder: HTMLElement, toggled?: () => void): Panel =>
 
   opener.addEventListener('click', () => open(!isOpen()));
   settings.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && target.closest('[type="radio"], [data-topic]')) {
+    if (target instanceof Element && target.closest('[type="radio"], [data-topic], [download]')) {
       open(false);
     }
   });

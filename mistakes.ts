@@ -12,6 +12,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the name of the page stays on one line and leaves the top right corner free',
   },
   {
+    file: 'shared/base.css',
+    from: 'justify-content: space-between;',
+    to: '',
+    caughtBy: '/ ends with the copyright and a small legal link in the bottom corners',
+  },
+  {
     file: 'worker.ts',
     from: 'redirected.has(hostname) ?',
     to: "hostname.startsWith('chris-website') ?",
@@ -82,6 +88,12 @@ export const mistakes: readonly Mistake[] = [
     from: 'one.place - other.place',
     to: 'one.place - other.place).slice(1',
     caughtBy: 'the menu leads to every page and marks the one a visitor is on',
+  },
+  {
+    file: 'shared/page.ts',
+    from: 'return isHome ? look : nameAndSettings;',
+    to: "return isHome ? '' : nameAndSettings;",
+    caughtBy: 'on a phone, every page has the menu in the same place',
   },
   {
     file: 'shared/menu.css',

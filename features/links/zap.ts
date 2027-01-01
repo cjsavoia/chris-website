@@ -1,6 +1,8 @@
 import { calm } from '../../shared/media.ts';
 
 const flight = { duration: 340, easing: 'cubic-bezier(0.55, 0, 0.85, 0.35)' } as const;
+const pull = { duration: 750, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' } as const;
+const glow = { duration: 600, easing: 'ease-out' } as const;
 const landing = { duration: 260, easing: 'ease-out' } as const;
 
 const middleOf = (element: Element) => {
@@ -58,4 +60,11 @@ export const zapOut = (button: Element, bar: HTMLElement): void => {
   if (!calm.matches) {
     bar.animate(pathInto(button, bar).reverse(), { ...flight, easing: 'ease-out' });
   }
+};
+
+export const pullOut = (button: Element, link: HTMLElement): void => {
+  flash(button);
+  link.animate(pathInto(button, link).reverse(), pull).addEventListener('finish', () => {
+    link.animate([{ borderColor: 'var(--beam)', color: 'var(--beam)' }, {}], glow);
+  });
 };

@@ -74,6 +74,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a visitor can take every link along, in a file that browsers import',
   },
   {
+    file: 'features/links/browser.ts',
+    from: 'pullExport(search);',
+    to: '',
+    caughtBy: 'at the bottom of the page, the export button flies there from the settings',
+  },
+  {
     file: 'features/links/next.ts',
     from: 'latest = next ?? now;',
     to: 'latest = now;',

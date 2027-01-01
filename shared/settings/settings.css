@@ -47,6 +47,14 @@
   display: none;
 }
 
+@media (width < 60rem) {
+  .look .settings {
+    position: fixed;
+    inset: 4.5rem 1.25rem auto auto;
+    width: min(19rem, 100vw - 2.5rem);
+  }
+}
+
 body:not(:has(.arm:not([hidden]))) :is(#tool, [aria-labelledby="tool"], [for="speed"], .slide),
 body:not(:has([data-layouts])) :is(#layout, [aria-labelledby="layout"]) {
   display: none;

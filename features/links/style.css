@@ -76,7 +76,12 @@
 }
 
 .export {
-  margin-top: 3rem;
+  width: fit-content;
+  margin: 3rem 0 0;
+}
+
+.export[data-waiting] {
+  opacity: 0;
 }
 
 .found {

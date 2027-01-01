@@ -14,6 +14,7 @@
   --face: "Inter Tight", system-ui, sans-serif;
   --body: 1rem;
   --small: 0.8125rem;
+  --tiny: 0.6875rem;
   --link: 1.8125rem;
   --headline: 3.5rem;
   color-scheme: light dark;
@@ -69,10 +70,21 @@ a {
   color: inherit;
 }
 
-footer {
+body > footer {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
   margin-top: auto;
-  padding-block: 1.25rem 1.75rem;
+  padding-block: 0.5rem;
   color: var(--quiet);
+  font-size: var(--tiny);
+}
+
+footer > * {
+  margin-inline: -0.75rem;
+  padding: 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--page);
 }
 
 small {

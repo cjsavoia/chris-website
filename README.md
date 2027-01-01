@@ -146,7 +146,8 @@ The settings, in the search bar, can show the links as a grid instead of a list.
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
 The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle,
 unless the robot is too slow to get there in time. The topics fold into the settings once the page scrolls, and on a
-phone also when the settings open.
+phone also when the settings open. "Export bookmarks" is in the settings too, and flies from there to the bottom of the
+page when a visitor gets there, which is `pull.ts`.
 
 The settings are in `shared/settings/`. Every page has them at the top right, and Bookmarks has them in its search bar.
 The address keeps the ones that were changed, such as `/bookmarks?layout=grid&view=light&topic=space`, so a refresh, a

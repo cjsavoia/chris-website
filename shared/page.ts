@@ -42,34 +42,34 @@ const owner: Html = {
     })}</script>`,
 };
 
+const linkTo = (path: string, name: string, current: string): Html => html`
+        <a class="pill" href="${path}"${path === current ? { markup: ' aria-current="page"' } : ''}>${name}</a>`;
+
 const linksTo = (pages: Pages, current: string): Html =>
   html`${[...pages]
     .flatMap(([path, { menu }]) => (menu ? [{ path, ...menu }] : []))
     .sort((one, other) => one.place - other.place)
-    .map(
-      ({ path, name }) => html`
-        <a class="pill" href="${path}"${path === current ? { markup: ' aria-current="page"' } : ''}>${name}</a>`,
-    )}`;
+    .map(({ path, name }) => linkTo(path, name, current))}`;
 
 const nameAndSettings = html`
       <a href="/">${siteName}</a>${look}`;
 
-const homeLink = html`
-        <a class="pill" href="/">Home</a>`;
-
 const header = (links: Html, start: Html | ''): Html => html`
     <header class="${start ? 'header' : 'header beside'}">${start}
       <button type="button" class="bar" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
-      <nav class="menu bar" id="menu" aria-label="Pages" popover>${homeLink}${links}
+      <nav class="menu bar" id="menu" aria-label="Pages" popover>${links}
       </nav>
     </header>`;
 
-const corner = html`
-    <header class="header">${look}
-    </header>`;
+const startOf = ({ hasOwnHeading }: Page, isHome: boolean): Html | '' => {
+  if (hasOwnHeading) {
+    return '';
+  }
+  return isHome ? look : nameAndSettings;
+};
 
 const front = (links: Html): Html => html`
-    <nav class="front" aria-label="Pages">${links}
+    <nav class="front" aria-label="Main pages">${links}
     </nav>`;
 
 export const renderPage = (path: string, page: Page, pages: Pages): string => {
@@ -101,10 +101,11 @@ export const renderPage = (path: string, page: Page, pages: Pages): string => {
     <script type="module" src="/scripts/${name}.js"></script>`,
     )}
   </head>
-  <body>${page.robot ? robot : ''}${isHome ? corner : header(links, page.hasOwnHeading ? '' : nameAndSettings)}
+  <body>${page.robot ? robot : ''}${header(html`${linkTo('/', 'Home', path)}${links}`, startOf(page, isHome))}
     <main>${page.main}</main>${isHome ? front(links) : ''}
     <footer>
-      <small><a href="/legal">Legal</a></small>
+      <span>© ${siteName}</span>
+      <a href="/legal">Legal</a>
     </footer>
   </body>
 </html>

@@ -46,13 +46,13 @@ const speed: Html = html`
         <div class="bar slide"><input type="range" id="speed" name="speed" min="0" max="100" value="100" step="5"></div>`;
 export const opener: Html = html`<button type="button" class="opener" aria-label="Settings" aria-expanded="false" aria-controls="settings">${sliders}</button>`;
 
-export const switches: Html = html`
-          <div class="switches">${view}${layout}${tool}${speed}
+export const switchesWith = (last: Html | string): Html => html`
+          <div class="switches">${view}${layout}${tool}${speed}${last}
           </div>`;
 
 export const look: Html = html`
       <div class="look" hidden>
         ${opener}
-        <div class="settings" id="settings">${switches}
+        <div class="settings" id="settings">${switchesWith('')}
         </div>
       </div>`;

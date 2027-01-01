@@ -56,7 +56,7 @@ test('on a phone, the settings open at the top right and close with Escape or a 
   const opener = page.getByRole('button', { name: 'Settings' });
   const panel = page.locator('.settings');
   const { x = 0, y = 999 } = (await opener.boundingBox()) ?? {};
-  expect(x).toBeGreaterThan(phone.width * 0.75);
+  expect(x).toBeGreaterThan(phone.width * 0.6);
   expect(y).toBeLessThan(phone.height * 0.1);
   await opener.click();
   await expect(panel).toBeInViewport({ ratio: 1 });

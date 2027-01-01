@@ -18,6 +18,8 @@ const phones = [
   [430, 699],
 ] as const;
 const screenWidths = [768, 1024, 1440, 1920];
+const edge = 40;
+const smallestTap = 36;
 const kilobyteLimit = 30;
 
 const kilobytesOf = (path: string): number => {
@@ -61,6 +63,26 @@ for (const path of [...pages, missingPage]) {
         page.getByRole('heading', { level: 1 }),
         `${width} by ${height} screen`,
       ).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test(`${path} ends with the copyright and a small legal link in the bottom corners`, async ({
+    page,
+  }) => {
+    for (const width of [320, 390, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(path);
+      const footer = page.getByRole('contentinfo');
+      await footer.scrollIntoViewIfNeeded();
+      await expect(footer).toHaveText(/^\s*© Chris Savoia\s*Legal\s*$/);
+      const [owner, legal] = [footer.getByText('©'), footer.getByRole('link', { name: 'Legal' })];
+      const { x: left = width } = (await owner.boundingBox()) ?? {};
+      const box = (await legal.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+      expect(left).toBeLessThan(edge);
+      expect(width - box.x - box.width).toBeLessThan(edge);
+      expect(700 - box.y - box.height).toBeLessThan(edge);
+      expect(box.height, 'easy to tap').toBeGreaterThan(smallestTap);
+      await expect(legal).toHaveCSS('font-size', '11px');
     }
   });
 

@@ -25,6 +25,21 @@ test('the menu leads to every page and marks the one a visitor is on', async ({
   }
 });
 
+test('on a phone, every page has the menu in the same place', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(
+    ([, found = '']) => new URL(found).pathname,
+  );
+  const opener = page.getByRole('button', { name: 'Menu' });
+  for (const path of [...paths, '/no-such-page']) {
+    await page.goto(path);
+    expect(await opener.boundingBox(), path).toEqual({ x: 256, y: 20, width: 44, height: 44 });
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByRole('radiogroup', { name: 'View' }), path).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('on a phone, a button opens the menu, and a tap elsewhere or Escape closes it', async ({
   page,
 }) => {
