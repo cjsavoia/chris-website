@@ -43,6 +43,8 @@ test to fail each time.
 | `features/` | One folder per feature: its markup, styles, images and test               |
 | `pages/`    | One file per page, which puts features together. The build finds them all |
 | `shared/`   | What two or more features use                                             |
+| `robot/`    | The robot, on its own                                                     |
+| `settings/` | The settings, on their own                                                |
 | `public/`   | Files served as they are                                                  |
 | `lint/`     | The lint rules no tool had ready                                          |
 
@@ -193,17 +195,12 @@ With the laser, the arm barely moves. The head hovers and its mirrors steer the 
 On its way, the robot can pass behind words. Its dots and lines fade out around them, and `words.spec.ts` checks
 that links keep the contrast that WCAG asks for.
 
-The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
+On Bookmarks, the settings can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
 The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle,
 unless the robot is too slow to get there in time. The topics fold into the settings once the page scrolls, and on a
 phone also when the settings open. "Export bookmarks" is in the settings too, and flies from there to the bottom of the
 page when a visitor gets there, which is `pull.ts`.
-
-The settings are in `shared/settings/`. Every page has them at the top right, and Bookmarks has them in its search bar.
-The address keeps the ones that were changed, such as `/bookmarks?layout=grid&view=light&topic=space`, so a refresh, a
-shared link or the next page looks the same. Nothing is stored. `start.ts` asks the browser to wait for it before
-painting, so the page doesn't change color as it loads.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
 
@@ -217,6 +214,35 @@ The models in `public/models/` come from
 repository's license, and the legal page shows their copyright lines. The laser was made for this site. It is a
 scanning head: mirrors inside steer the beam, so it can etch a drawing while the arm barely moves. The fiber cable
 slides through the clamp on the forearm, so the loop at the wrist grows when the arm stretches.
+
+### The settings
+
+Every page has them at the top right, and Bookmarks has them in its search bar. `shared/settings/settings.ts` describes
+each one, in the order they appear. The first option is the usual one:
+
+```ts
+const settings = {
+  view: choice('View', option('dark', 'Scan, dark', moon), option('light', 'Drawing, light', sun)),
+  tool: choice('Tool', option('laser', 'Laser'), option('gripper', 'Gripper')),
+  speed: slider('Speed', { from: 0, to: 100, step: 5, usual: 100 }),
+};
+```
+
+The switches, the address and the types all follow from that. The address keeps the settings that were changed, such as
+`/bookmarks?layout=grid&view=light&topic=space`, so a refresh, a shared link or the next page looks the same. Nothing is
+stored. `shared/settings/start.ts` asks the browser to wait for it before painting, so the page doesn't change color as
+it loads.
+
+What does the work is in `settings/`. Like `robot/`, it knows nothing about this site, and a lint rule keeps it that way:
+
+| File          | What it does                                                |
+| ------------- | ----------------------------------------------------------- |
+| `settings.ts` | What a setting is made of: `choice`, `option` and `slider`  |
+| `view.ts`     | Draws a switch for each one                                 |
+| `switches.ts` | Tells a page what is chosen, and when that changes          |
+| `remember.ts` | Keeps the changed settings in the address, and in the links |
+| `address.ts`  | Reads and writes one name in the address                    |
+| `panel.ts`    | Opens and closes the panel they are in                      |
 
 ## License
 

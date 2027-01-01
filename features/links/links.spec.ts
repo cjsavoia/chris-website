@@ -1,4 +1,3 @@
-import { choose } from '../../shared/settings/choose.ts';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
 import { drawingIn, list, picked } from './links-page.ts';
 
@@ -22,7 +21,7 @@ test('the gripper brings the drawing of the link a visitor picks, by mouse or ke
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 1200 });
-  await page.goto('/bookmarks');
+  await page.goto('/bookmarks?tool=gripper');
   await expect(picked(page)).toContainText('pstack');
   await list(page).filter({ hasText: 'Skills for Real Engineers' }).hover();
   await expect(picked(page)).toContainText('Skills for Real Engineers');
@@ -37,7 +36,6 @@ test('the laser etches the drawing again, a little at a time', async ({ page }) 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/bookmarks');
-  await choose(page, 'Laser');
   const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect.poll(() => drawing.count(), { timeout: 20_000 }).toBeGreaterThan(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -46,7 +44,6 @@ test('the laser etches the drawing again, a little at a time', async ({ page }) 
 
 test('the laser beam goes out when a drawing is done', async ({ page }) => {
   await page.goto('/bookmarks');
-  await choose(page, 'Laser');
   await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1);
   await expect(page.locator('.beam')).toBeHidden();
 });
@@ -55,7 +52,7 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/bookmarks');
+  await page.goto('/bookmarks?tool=gripper');
   const drawing = drawingIn(page, 'Skills for Real Engineers');
   await expect(drawing).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -68,7 +65,7 @@ test('a drawing stays when a visitor scrolls away and back, and a tap draws it a
   await expect(drawing).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(drawing).toHaveCount(1);
-  await expect(page).toHaveURL('/bookmarks');
+  await expect(page).toHaveURL('/bookmarks?tool=gripper');
 });
 
 test('on a phone, the robot picks the link in the middle as the page scrolls', async ({ page }) => {
@@ -103,7 +100,7 @@ test('on a computer, the robot draws every link on the screen, but not one that 
 });
 
 test('the handle that the gripper pulls scrolls the page', async ({ page }) => {
-  await page.goto('/bookmarks');
+  await page.goto('/bookmarks?tool=gripper');
   const handle = page.locator('.handle');
   await expect(handle).toBeVisible();
   const { x = 0, y = 0 } = (await handle.boundingBox()) ?? {};

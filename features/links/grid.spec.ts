@@ -23,7 +23,7 @@ test('the grid shows every link with its drawing and text, two across on a phone
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/bookmarks');
+  await page.goto('/bookmarks?tool=gripper');
   const all = await list(page).count();
   await choose(page, 'Grid');
   await expect(list(page).locator('.drawing path')).toHaveCount(all);
@@ -64,7 +64,6 @@ test('in the grid, the laser etches what is on the screen as the page scrolls', 
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/bookmarks');
-  await choose(page, 'Laser');
   await choose(page, 'Grid');
   await expect(drawingIn(page, 'pstack')).toHaveCount(1);
   await expect(drawingIn(page, 'Coding Machines')).toHaveCount(0);
@@ -78,7 +77,7 @@ test('in the grid, a drawing waits until it is clear of the bottom of the screen
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/bookmarks?layout=grid&tool=laser');
+  await page.goto('/bookmarks?layout=grid');
   const above = drawingIn(page, 'LLM Wiki');
   const low = drawingIn(page, 'Automate the Boring Stuff with Python');
   const holder = list(page).filter({ hasText: 'Automate the Boring Stuff' }).locator('.drawing');
@@ -95,7 +94,7 @@ test('in the grid, a drawing waits until it is clear of the bottom of the screen
 test('in the grid, the gripper brings each drawing on the screen to its tile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/bookmarks?layout=grid');
+  await page.goto('/bookmarks?layout=grid&tool=gripper');
   await expect(list(page).locator('.drawing svg').first()).toBeAttached();
   await expect(list(page).locator('.drawing path')).toHaveCount(0);
   await expect(drawingIn(page, 'Skills for Real Engineers')).toHaveCount(1, { timeout: 20_000 });
@@ -117,7 +116,7 @@ test('a tile opens its link wherever it is tapped', async ({ page }) => {
 });
 
 test('the grid lasts for the visit, and the list lets the robot draw again', async ({ page }) => {
-  await page.goto('/bookmarks');
+  await page.goto('/bookmarks?tool=gripper');
   await expect(page.locator('[value="list"]')).toBeChecked();
   await choose(page, 'Grid');
   await page.reload();

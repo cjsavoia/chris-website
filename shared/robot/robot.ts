@@ -1,5 +1,6 @@
 import { calm, small } from '../media.ts';
 import { must } from '../must.ts';
+import { settings } from '../settings/settings.ts';
 import { type Choice, chosen, whenChosen } from '../settings/switches.ts';
 import { type Arm, createArm, type Wish } from './arm.ts';
 
@@ -17,7 +18,14 @@ export const startRobot = async (
     picture,
     beam,
     name,
-    wish: () => ({ ...choice, ...interest(), calm: calm.matches, small: small.matches }),
+    wish: () => ({
+      tool: choice.tool,
+      speed: choice.speed / settings.speed.to,
+      style: choice.view === 'light' ? 'drawing' : 'scan',
+      ...interest(),
+      calm: calm.matches,
+      small: small.matches,
+    }),
   });
   if (!arm) {
     stage.hidden = true;

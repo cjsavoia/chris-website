@@ -27,6 +27,7 @@
     "lint",
     "pages",
     "robot",
+    "settings",
     "shared"
   ]
 }

@@ -50,9 +50,9 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: "the robot keeps to UR's limits while it writes the name, 1440 wide",
   },
   {
-    file: 'shared/settings/panel.ts',
-    from: '[type="radio"], ',
-    to: 'input, ',
+    file: 'settings/panel.ts',
+    from: '[type="radio"]',
+    to: 'input',
     caughtBy: 'the speed of the robot is a slider without units that stays from page to page',
   },
   {

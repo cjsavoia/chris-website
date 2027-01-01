@@ -52,6 +52,26 @@
       }
     },
     {
+      "includes": ["settings/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**", "!../shared/html.ts", "!../shared/must.ts"],
+                    "message": "This folder knows none of the site's settings, so that it can be used anywhere. Describe them in shared/settings/settings.ts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["shared/**", "!**/*.spec.ts"],
       "linter": {
         "rules": {
@@ -81,8 +101,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../**", "!../../shared/**"],
-                    "message": "A feature may import only from its own folder and shared/. Move what two features need into shared/."
+                    "group": ["../**", "!../../shared/**", "!../../settings/**"],
+                    "message": "A feature may import only from its own folder, shared/ and settings/. Move what two features need into shared/."
                   }
                 ]
               }
@@ -101,8 +121,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../../**", "!../../../shared/**"],
-                    "message": "A feature may import only from its own folder and shared/. Move what two features need into shared/."
+                    "group": ["../../**", "!../../../shared/**", "!../../../settings/**"],
+                    "message": "A feature may import only from its own folder, shared/ and settings/. Move what two features need into shared/."
                   }
                 ]
               }

@@ -1,8 +1,11 @@
-import { must } from '../must.ts';
+import { must } from '../shared/must.ts';
 
 export type Panel = { readonly opener: HTMLButtonElement; readonly isOpen: () => boolean };
 
-export const enablePanel = (holder: HTMLElement, toggled?: () => void): Panel => {
+export const enablePanel = (
+  holder: HTMLElement,
+  { closedBy = '', toggled }: { readonly closedBy?: string; readonly toggled?: () => void } = {},
+): Panel => {
   const opener = must(holder, '.opener', HTMLButtonElement);
   const settings = must(holder, '.settings', HTMLElement);
   const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
@@ -15,7 +18,10 @@ export const enablePanel = (holder: HTMLElement, toggled?: () => void): Panel =>
 
   opener.addEventListener('click', () => open(!isOpen()));
   settings.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && target.closest('[type="radio"], [data-topic], [download]')) {
+    if (
+      target instanceof Element &&
+      target.closest(`[type="radio"]${closedBy && `, ${closedBy}`}`)
+    ) {
       open(false);
     }
   });
