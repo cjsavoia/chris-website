@@ -13,7 +13,6 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import cache
 from multiprocessing import get_context
 from pathlib import Path
-from statistics import median
 
 import numpy as np
 import pyarrow.parquet as parquet
@@ -27,6 +26,7 @@ TRIES = 6
 METER = 1 / 111_320
 SHORT = {"street": "st", "avenue": "ave", "road": "rd", "boulevard": "blvd", "drive": "dr", "place": "pl", "square": "sq"}
 SHORT |= {"north": "n", "south": "s", "east": "e", "west": "w", "highway": "hwy", "lane": "ln", "parkway": "pkwy"}
+NEIGHBORHOOD = r"\('[^']+', '([^']+)', (-?[\d.]+), (-?[\d.]+)\)"
 BUCKET = "https://overturemaps-us-west-2.s3.amazonaws.com/"
 KINDS = {"motorway": 2, "trunk": 2, "primary": 3, "secondary": 4}
 OTHER_ROADS = ("tertiary", "residential", "unclassified", "living_street", "pedestrian", "footway", "service")
@@ -34,10 +34,13 @@ PATH = 0
 NAMED_EVERY = 90
 NAMED_TIMES = 22
 WITH_A_REASON = 5
-FARTHEST_STREET = 90
+FARTHEST_STREET = 250
 STREET_AROUND = 900
-LANDMARK_AROUND = 5_000
+LANDMARK_AROUND = 3_000
 TOWNS = ("city", "town")
+VILLAGE = "village"
+TOWN_NEARBY = 4_000
+VILLAGE_NEARBY = 6_000
 MAIN_ROADS = ("motorway", "trunk", "primary", "secondary")
 NOT_A_SIGHT = ("swimming_pool", "fountain", "stream", "ditch", "drain")
 LAYERS = {
@@ -140,8 +143,8 @@ def read_groups(job):
     found = []
     if "type=division" in key:
         for box, shape, kind, names, people in rows_of(key, size, groups, ("class", "names", "population")):
-            if kind in TOWNS and people and tiles_in(box, tiles["main"], LAYERS["main"]["size"]):
-                found.append(("town", name_of(names), round(box[0], 4), round(box[1], 4), people))
+            if ((kind in TOWNS and people) or kind == VILLAGE) and tiles_in(box, tiles["main"], LAYERS["main"]["size"]):
+                found.append((kind, name_of(names), round(box[0], 4), round(box[1], 4), people or 0))
     elif "type=place" in key:
         for box, _, addresses in rows_of(key, size, groups, ("addresses",)):
             if addresses and addresses[0]["freeform"] and tiles_in(box, tiles["near"], LAYERS["near"]["size"]):
@@ -169,6 +172,19 @@ def plain(text):
     return " ".join(SHORT.get(word, word) for word in words)
 
 
+def nearest_to(place, towns):
+    north, east = place
+    wide = math.cos(math.radians(north))
+    distances = ((math.hypot(town[2] - north, (town[1] - east) * wide) / METER, town) for town in towns)
+    return min(distances, default=(math.inf, None))
+
+
+def villages_alone(places, towns, villages):
+    alone = [place for place in places if nearest_to(place, towns)[0] > TOWN_NEARBY]
+    nearest = [nearest_to(place, villages) for place in alone]
+    return {village for far, village in nearest if far < VILLAGE_NEARBY}
+
+
 def spots_to_name(line):
     step = 15 * METER
     for at in np.arange(step * 1.5, line.length - step, NAMED_EVERY * METER):
@@ -179,7 +195,8 @@ def spots_to_name(line):
 def streets_with_a_reason(places, landmarks, roads, addresses):
     shapes = [shapely.from_wkb(shape) for shape, *_ in roads]
     tree = shapely.STRtree(shapes)
-    found, labels, streets_of = set(), {}, {}
+    found, labels = set(), {}
+    streets_of = {f"{north},{east}": None for north, east in places}
 
     def name_street(name, street, here):
         found.update(street)
@@ -207,9 +224,12 @@ def streets_with_a_reason(places, landmarks, roads, addresses):
         name = roads[nearest][1]
         streets_of[f"{north},{east}"] = name
         name_street(name, [index for index in near if roads[index][1] == name], here)
-    for name, here in landmarks:
-        around = tree.query(here.buffer(LANDMARK_AROUND * METER / math.cos(math.radians(here.y))))
-        name_street(name, [index for index in around if roads[index][1] == name], here)
+    for area, name, spots in landmarks:
+        around = {index for spot in spots for index in tree.query(spot.buffer(LANDMARK_AROUND * METER))}
+        street = [index for index in around if roads[index][1] == name]
+        if not street:
+            raise SystemExit(f"{area} has no street named {name} near its places. Check the name on openstreetmap.org.")
+        name_street(name, street, shapely.MultiPoint(spots).centroid)
     return found, list(labels.values()), streets_of
 
 
@@ -281,12 +301,11 @@ def main():
     content = (MAP / "content.sql").read_text()
     rows = re.findall(r"\('([^']+)', '[^']+', '[A-Z]\w+', (-?[\d.]+), (-?[\d.]+),", content)
     places = [(float(north), float(east)) for _, north, east in rows]
-    middles = {
-        area: shapely.Point(*(median(float(row[axis]) for row in rows if row[0] == area) for axis in (2, 1)))
-        for area in {row[0] for row in rows}
-    }
     famous = re.search(r"insert into landmark_street .*?;", content, re.DOTALL)[0]
-    landmarks = [(name, middles[area]) for area, name in re.findall(r"\('([^']+)', '([^']+)'\)", famous)]
+    landmarks = [
+        (area, name, [shapely.Point(float(east), float(north)) for within, north, east in rows if within == area])
+        for area, name in re.findall(r"\('([^']+)', '([^']+)'\)", famous)
+    ]
     tiles = {name: tiles_around(places, one["size"], one["around"]) for name, one in LAYERS.items()}
     latest = re.findall(r"<Prefix>(release/[^<]+)", session().get(BUCKET + "?list-type=2&prefix=release/&delimiter=/").text)[-1]
     files = []
@@ -295,7 +314,7 @@ def main():
         files += [(key, int(size)) for key, size in re.findall(r"<Key>([^<]+)</Key>.*?<Size>(\d+)</Size>", listing)]
     with ThreadPoolExecutor(12) as pool:
         groups = [group for found in pool.map(lambda file: find_groups(file, tiles), files) for group in found]
-    water, roads, towns, addresses = defaultdict(list), [], set(), {}
+    water, roads, towns, villages, addresses = defaultdict(list), [], set(), set(), {}
     with ProcessPoolExecutor(5, mp_context=get_context("spawn")) as pool:
         for found in pool.map(read_groups, [(group, tiles) for group in groups]):
             for kind, *about in found:
@@ -304,10 +323,14 @@ def main():
                         water[about[0], spot].append(about[2])
                 elif kind == "road":
                     roads.append(about)
-                elif kind == "town":
+                elif kind in TOWNS:
                     towns.add(tuple(about))
+                elif kind == VILLAGE:
+                    villages.add(tuple(about))
                 else:
                     addresses[about[1], about[2]] = about[0]
+        areas = [(name, float(east), float(north)) for name, north, east in re.findall(NEIGHBORHOOD, content)]
+        towns |= villages_alone(places, [*towns, *areas], villages)
         named = [index for index, road in enumerate(roads) if road[0] == "near"]
         chosen, labels, streets_of = streets_with_a_reason(places, landmarks, [(roads[index][3], roads[index][4], roads[index][2]) for index in named], addresses)
         chosen = {named[index] for index in chosen}
@@ -322,7 +345,8 @@ def main():
         jobs = [(name, spot, water[name, spot], dict(drawn[name, spot])) for name in LAYERS for spot in sorted(tiles[name])]
         written = list(pool.map(write_tile, jobs, chunksize=4))
     index = {layer: [spot for name, spot, is_full in written if is_full and name == layer] for layer in LAYERS}
-    index |= {"towns": sorted(towns, key=lambda town: -town[3]), "streets": labels}
+    index |= {"towns": sorted(towns, key=lambda town: -town[3])}
+    (OUT / "names.json").write_text(json.dumps(labels, separators=(",", ":"), ensure_ascii=False))
     (MAP / "streets.json").write_text(json.dumps(streets_of, indent=2, ensure_ascii=False) + "\n")
     (OUT / "index.json").write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False))
 

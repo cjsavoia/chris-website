@@ -1,6 +1,7 @@
 import type { Vector } from '../../../robot/matrix.ts';
 import type { Camera } from './camera.ts';
 import { dot, onSphere } from './sphere.ts';
+import { loadStreetNames, type StreetName } from './street-names.ts';
 import type { Index } from './tiles.ts';
 
 export type Label = {
@@ -8,7 +9,6 @@ export type Label = {
   readonly at: Vector;
   readonly kind: 'neighborhood' | 'town';
 };
-export type StreetName = { readonly text: string; readonly ends: readonly [Vector, Vector] };
 export type Labels = {
   readonly around: (camera: Camera, places: readonly Vector[]) => readonly Label[];
   readonly streets: (camera: Camera) => readonly StreetName[];
@@ -22,7 +22,11 @@ const ofItsOwn = 1.3;
 const isNear = (one: Vector, other: Vector, distance: number): boolean =>
   dot(one, other) > Math.cos(distance);
 
-export const createLabels = (index: Index, file: ArrayBuffer | undefined): Labels => {
+export const createLabels = (
+  index: Index,
+  file: ArrayBuffer | undefined,
+  arrived: () => void,
+): Labels => {
   const rows: readonly (readonly [string, number, number])[] = file
     ? JSON.parse(new TextDecoder().decode(file))
     : [];
@@ -40,15 +44,12 @@ export const createLabels = (index: Index, file: ArrayBuffer | undefined): Label
       kind: 'town',
     }),
   );
-  const streets = index.streets.map(
-    ([text, west, south, east, north]): StreetName => ({
-      text,
-      ends: [
-        onSphere({ longitude: west, latitude: south }),
-        onSphere({ longitude: east, latitude: north }),
-      ],
-    }),
-  );
+  let streets: readonly StreetName[] | undefined;
+  const wantStreets = async (): Promise<void> => {
+    streets = [];
+    streets = await loadStreetNames();
+    arrived();
+  };
 
   const near = ({ away, axes }: Camera, farthest: number, labels: readonly Label[]) =>
     away * earth > farthest ? [] : labels.filter(({ at }) => isNear(at, axes.towards, away * seen));
@@ -74,9 +75,14 @@ export const createLabels = (index: Index, file: ArrayBuffer | undefined): Label
         ),
       ];
     },
-    streets: (camera) =>
-      camera.away * earth > kilometers.street
-        ? []
-        : streets.filter(({ ends }) => isNear(ends[0], camera.axes.towards, camera.away * seen)),
+    streets: ({ away, axes }) => {
+      if (away * earth > kilometers.street) {
+        return [];
+      }
+      if (!streets) {
+        void wantStreets();
+      }
+      return (streets ?? []).filter(({ ends }) => isNear(ends[0], axes.towards, away * seen));
+    },
   };
 };

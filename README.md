@@ -102,16 +102,24 @@ keep it small and square, without location or camera details.
 
 ### Add a place
 
-Add a row to `features/map/content.sql`: its area, its name, its kind and where it is, then its town, its kind of
-food and a note if it has them. An area is a city, or a wider region where places are spread out. It has a row of its
-own, with what it is in and its country. A test fails when a place is far from the rest of its area, because a mistyped
-position is easy to miss.
+1. Add a row to `features/map/content.sql`, such as this one:
 
-Every area has a page, such as `/map/providence`, and so does every country with more than one. After adding an area,
-run `npm run pictures` and commit its picture. A test fails if you forget.
+   ```sql
+   insert into place (area, name, kind, latitude, longitude, town, cuisine, note, closed) values
+     ('Providence', 'Al Forno Restaurant', 'Food', 41.81725, -71.40166, null, 'Italian', 'Top Italian restaurant', false);
+   ```
 
-If a place is somewhere new, get its streets too, with [uv](https://docs.astral.sh/uv/): `uv run features/map/streets.py`.
-It makes the streets of every place again, in about ten minutes.
+2. Run `uv run features/map/streets.py`, with [uv](https://docs.astral.sh/uv/), and commit what it makes. It takes
+   about ten minutes. It finds the street the place is on, draws the map around it, and names the towns nearby.
+3. If its city is new, add a row for it to `area`: what it is in, and its country. Then run `npm run pictures` and
+   commit its picture. Its page, such as `/map/providence`, makes itself.
+4. For a big city, add the names people use for its parts to `neighborhood`, and check them in a second source. Add the
+   few small streets that everyone knows to `landmark_street`.
+
+The map shows only highways, state routes, main roads and water. A smaller street shows only with a place on it, or when
+it is in `landmark_street`. `naming.spec.ts` fails when a place has no street or no name of a neighborhood or town near
+it, and when a small street is there without a reason. Another test fails when a place is far from the rest of its area,
+because a mistyped position is easy to miss.
 
 A company, a military base or a town visited for work has the kind `Work`. The rows are public, so a place never
 says what the work was or where anyone lives.
@@ -149,6 +157,8 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 | `tiles.ts`    | Loads the streets and the water in view                                    |
 | `streets.ts`  | Draws them as thin lines, in WebGL                                         |
 | `towers.ts`   | Stands a tower on each city, taller with more places, and on each place    |
+| `labels.ts`   | Has the names of neighborhoods, towns and streets                          |
+| `reading.ts`  | Puts areas first from far away, and places first from close by             |
 | `names.ts`    | Writes the names that have room, the most important ones first             |
 | `flight.ts`   | Plans the turn from one city to the next, rising over the way between them |
 | `touch.ts`    | Tells a drag, a pinch and a press apart                                    |
@@ -156,8 +166,8 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 
 The laser builds the towers, and the gripper turns the Earth by its edge.
 
-`images/streets/` holds the main roads around every place in squares of a quarter of a degree, and all streets near it
-in smaller ones. They come from OpenStreetMap by way of [Overture Maps](https://overturemaps.org), under the
+`images/streets/` holds the main roads around every place in squares of a quarter of a degree, and the streets near it
+that have a reason to be there in smaller ones. They come from OpenStreetMap by way of [Overture Maps](https://overturemaps.org), under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/). A visitor only loads the squares in view.
 
 `world.svg` holds one path of straight lines in thousandths of a degree, with more detail near the places. It is

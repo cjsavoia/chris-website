@@ -1,6 +1,6 @@
 import { asc, desc, sql } from 'drizzle-orm';
 import { database } from '../../shared/database/database.ts';
-import { area, neighborhood, place } from './tables.ts';
+import { area, landmarkStreet, neighborhood, place } from './tables.ts';
 
 export type Place = typeof place.$inferSelect;
 export type Area = typeof area.$inferSelect;
@@ -20,6 +20,7 @@ export const places = await database
   .orderBy(sql`${place.note} is null`, asc(place.kind), asc(place.name));
 
 export const neighborhoods = await database.select().from(neighborhood);
+export const landmarkStreets = await database.select().from(landmarkStreet);
 
 const areasIn = (name: string | null): readonly Area[] =>
   areas.filter(({ country }) => country === name);

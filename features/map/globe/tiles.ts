@@ -19,7 +19,6 @@ export type Index = {
   readonly near: readonly string[];
   readonly main: readonly string[];
   readonly towns: readonly (readonly [string, number, number, number])[];
-  readonly streets: readonly (readonly [string, number, number, number, number])[];
 };
 export type Tiles = {
   readonly seenBy: (camera: Camera, layer: Layer) => readonly Tile[];
@@ -29,7 +28,7 @@ export const layers = {
   main: { name: 'main', size: 0.25, unit: 5e-5 },
   near: { name: 'near', size: 0.03, unit: 1e-5 },
 } as const satisfies Record<string, Layer>;
-const folder = '/images/streets';
+export const folder = '/images/streets';
 const seen = 2.6;
 
 export const readLines = (file: Uint8Array) => {
@@ -66,9 +65,7 @@ export const readLines = (file: Uint8Array) => {
 
 export const loadIndex = async (): Promise<Index> => {
   const file = await load(`${folder}/index.json`);
-  return file
-    ? JSON.parse(new TextDecoder().decode(file))
-    : { near: [], main: [], towns: [], streets: [] };
+  return file ? JSON.parse(new TextDecoder().decode(file)) : { near: [], main: [], towns: [] };
 };
 
 export const createTiles = (index: Index, arrived: () => void): Tiles => {

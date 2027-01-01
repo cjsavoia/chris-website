@@ -48,7 +48,7 @@ export const startEarth = async <Target>(
     world,
     ridges: createRidges(picture, gl, relief),
     streets: createStreets(index, () => globe?.repaint()),
-    labels: createLabels(index, neighborhoods),
+    labels: createLabels(index, neighborhoods, () => globe?.repaint()),
     covered,
     isPhone,
     towers,
