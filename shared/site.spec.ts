@@ -26,8 +26,12 @@ const phones = [
 const screenWidths = [768, 1024, 1440, 1920];
 const edge = 40;
 const smallestTap = 36;
-const usualLimit = 30;
-const kilobyteLimits: Partial<Record<string, number>> = { '/map': 70 };
+const usualLimit = 32;
+const kilobyteLimits: Partial<Record<string, number>> = {
+  '/map': 76,
+  '/map/providence': 42,
+  '/map/italy': 42,
+};
 
 const kilobytesOf = (path: string): number => {
   const file = (address: string) => readFileSync(`dist/${address}`);

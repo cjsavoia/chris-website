@@ -5,7 +5,7 @@ import type { Tower } from './globe/towers.ts';
 
 export type Building = Etching & { readonly built: () => number };
 
-const besideEarth = { across: 0.8, down: 0.95 } as const;
+const aboveFold = 48;
 
 export const buildOnto = (
   canvas: HTMLElement,
@@ -15,7 +15,8 @@ export const buildOnto = (
   let built = Number.POSITIVE_INFINITY;
   const corner = (): Spot => {
     const { left, top, width, height } = canvas.getBoundingClientRect();
-    return { x: left + width * besideEarth.across, y: top + height * besideEarth.down };
+    const { x, y } = globe()?.rim() ?? { x: left + width, y: top + height / 2 };
+    return { x, y: Math.min(y, innerHeight - aboveFold) };
   };
   const start = (from: number) => {
     built = from;

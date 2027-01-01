@@ -21,7 +21,8 @@ const close = { from: 4, to: 80 } as const;
 const distance = 1.6;
 const lens = { usual: 1.95, phone: 2.57, tall: 0.9 } as const;
 const lower = 0.05;
-const aside = { usual: 0.2, phone: 0.16 } as const;
+const aside = { usual: 0.26, phone: 0.18 } as const;
+const flatFrom = 12;
 const clip = { near: 0.1, far: 6 } as const;
 const northernmost = 78;
 
@@ -37,7 +38,10 @@ const axesAt = ({ center, zoom }: Aim) => {
   return { ahead, aside: cross(ahead, towards), towards };
 };
 
-const isHidden = (at: Vector, eye: Vector): boolean => {
+const isHidden = (at: Vector, eye: Vector, isFlat: boolean): boolean => {
+  if (isFlat) {
+    return dot(at, eye) < 0.5;
+  }
   const sight = mix([at, 1], [eye, -1]);
   const along = -dot(eye, sight) / dot(sight, sight);
   const nearest = mix([eye, 1], [sight, Math.min(along, 1)]);
@@ -85,7 +89,7 @@ export const aimCamera = (aim: Aim, frame: Frame): Camera => {
       const place = mix([at, 1 + 0.002 / zoom + up]);
       const sight = mix([place, 1], [eye, -1]);
       const depth = dot(sight, forward);
-      if (depth <= 0 || (zoom < 12 && isHidden(place, eye))) {
+      if (depth <= 0 || isHidden(place, eye, zoom > flatFrom)) {
         return undefined;
       }
       return {

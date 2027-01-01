@@ -8,11 +8,16 @@ import type { Page } from '../shared/page.ts';
 
 const shared = { robot: true, hasOwnHeading: true, scripts: ['map'] } as const;
 
+const [first] = groups;
+if (!first) {
+  throw new Error('The map has no places.');
+}
+
 export const page: Page = {
   ...shared,
   title: 'Map · Chris Savoia',
   description: 'A map of the places work and curiosity have taken Chris Savoia.',
-  main: mapOf(),
+  main: mapOf(first),
   menu: { name: 'Map', place: 4 },
 };
 
@@ -20,7 +25,7 @@ const pageOf = (group: Group): Page => ({
   ...shared,
   title: `${group.name} · Map by Chris Savoia`,
   description: `${countOf(group.places.length)} in ${group.name} that Chris Savoia has been to.`,
-  main: mapOf(group),
+  main: mapOf(group, group),
   file: { path: filePath(group.name), content: fileOf(group) },
   picture: pictureOf(group.name),
 });

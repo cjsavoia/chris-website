@@ -63,17 +63,17 @@ const linkTo = (name: string): Html => html`<a href="${addressOf(name)}">${name}
 const aroundOf = ({ around, country }: Group): Html =>
   html`${around && around !== country ? html`${around}${country ? ', ' : ''}` : ''}${country ? linkTo(country) : ''}${(around ?? country) ? ' · ' : ''}`;
 
-const chosen = (group: Group | undefined): Html => html`
-          <header class="chosen"${group ? '' : { markup: ' hidden' }}>
+const chosen = (group: Group, isShown: boolean): Html => html`
+          <header class="chosen"${isShown ? '' : { markup: ' hidden' }}>
             <div>
-              <h2>${group?.name ?? 'Everywhere'}</h2>
-              <p><small><span>${group ? aroundOf(group) : ''}</span><span>${countOf((group?.places ?? places).length)}</span></small></p>
+              <h2>${group.name}</h2>
+              <p><small><span>${aroundOf(group)}</span><span>${countOf(group.places.length)}</span></small></p>
             </div>
             <details class="share">
               <summary class="action bar">${shareIcon}Share</summary>
               <div class="sheet">
                 <button type="button" hidden>Share this page<small>Always up to date</small></button>
-                <a href="${filePath(group?.name ?? 'Everywhere')}" download>Download for Google My Maps<small>A file to import on a computer</small></a>
+                <a href="${filePath(group.name)}" download>Download for Google My Maps<small>A file to import on a computer</small></a>
               </div>
             </details>
           </header>`;
@@ -91,7 +91,7 @@ const card = html`
           </div>
         </template>`;
 
-export const mapOf = (group?: Group): Html => html`
+export const mapOf = (first: Group, group?: Group): Html => html`
       <header class="top">${heading('Map', 'Places work and curiosity have taken me.')}${finder('Kinds', kinds)}
       </header>
       <div class="map">
@@ -102,7 +102,7 @@ export const mapOf = (group?: Group): Html => html`
             <button type="button" class="pill" aria-label="Zoom in"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10"/></svg></button>
           </div>
         </div>
-        <div class="places">${chosen(group)}
+        <div class="places">${chosen(group ?? first, Boolean(group))}
           <ol class="areas"${shown(group)}>${group ? '' : countries.map(countryItem)}${(group?.areas ?? areas).map((one) => areaItem(one, group?.areas.length === 1))}
           </ol>
           <p class="found" role="status"></p>

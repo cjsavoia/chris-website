@@ -37,7 +37,7 @@ export type Globe = {
 
 const home: Stop = { center: { longitude: -60, latitude: 45 }, radius: 1 };
 const closest = { alone: 40, crowd: 900 } as const;
-const room = { city: 0.88, wide: 0.55, onPhone: 0.73 } as const;
+const room = { city: 0.74, wide: 0.55, onPhone: 0.66 } as const;
 const sharpest = 3;
 const pixelsPerName = { close: 40, far: 62 } as const;
 

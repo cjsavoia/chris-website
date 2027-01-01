@@ -14,7 +14,17 @@ export type Ridges = {
 };
 
 const ground = { columns: 720, rows: 360 } as const;
-const lines = { columns: 1440, rows: 400, onPhone: 300 } as const;
+const lines = {
+  usual: { columns: 1440, rows: 400 },
+  phone: { columns: 1440, rows: 300 },
+  phoneFromAfar: { columns: 960, rows: 300 },
+} as const;
+const afar = 3;
+
+const linesFor = ({ isPhone, zoom }: Camera) => {
+  const { usual, phone, phoneFromAfar } = lines;
+  return isPhone ? (zoom < afar ? phoneFromAfar : phone) : usual;
+};
 const moreLines = { from: 1.3, over: 0.9 } as const;
 const sharpest = 3;
 
@@ -75,7 +85,7 @@ export const createRidges = (
   };
 
   const draw = (camera: Camera, { ink, page, isDark }: Shades) => {
-    const { width, height, isPhone, zoom } = camera;
+    const { width, height, zoom } = camera;
     gl.viewport(0, 0, picture.width, picture.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -89,7 +99,7 @@ export const createRidges = (
     drawRows(camera, ground.columns, ground.rows);
     gl.uniform1i(at('isGround'), 0);
     gl.depthMask(false);
-    const rows = isPhone ? lines.onPhone : lines.rows;
+    const { columns, rows } = linesFor(camera);
     const more = Math.min(Math.max((zoom - moreLines.from) / moreLines.over, 0), 1);
     for (const [between, strongest] of [
       [0, 1],
@@ -98,7 +108,7 @@ export const createRidges = (
       if (strongest > 0) {
         gl.uniform1f(at('between'), between);
         gl.uniform1f(at('strongest'), strongest);
-        drawRows(camera, lines.columns, rows);
+        drawRows(camera, columns, rows);
       }
     }
     gl.depthMask(true);

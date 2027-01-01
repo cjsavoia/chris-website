@@ -48,7 +48,7 @@ test('on a phone, a button opens the menu, and a tap elsewhere or Escape closes 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/legal');
+  await page.goto('/no-such-page');
   const opener = page.getByRole('button', { name: 'Menu' });
   const menu = page.getByRole('navigation', { name: 'Pages' });
   await expect(menu).toBeHidden();
