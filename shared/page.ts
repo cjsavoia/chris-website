@@ -53,10 +53,13 @@ const linksTo = (pages: Pages, current: string): Html =>
 const nameAndSettings = html`
       <a href="/">${siteName}</a>${look}`;
 
+const homeLink = html`
+        <a class="pill" href="/">Home</a>`;
+
 const header = (links: Html, start: Html | ''): Html => html`
     <header class="${start ? 'header' : 'header beside'}">${start}
       <button type="button" class="bar" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
-      <nav class="menu bar" id="menu" aria-label="Pages" popover>${links}
+      <nav class="menu bar" id="menu" aria-label="Pages" popover>${homeLink}${links}
       </nav>
     </header>`;
 
@@ -100,7 +103,7 @@ export const renderPage = (path: string, page: Page, pages: Pages): string => {
   <body>${page.robot ? robot : ''}${isHome ? corner : header(links, page.hasOwnHeading ? '' : nameAndSettings)}
     <main>${page.main}</main>${isHome ? front(links) : ''}
     <footer>
-      <small>${page.robot ? 'Robot © Universal Robots A/S. ' : ''}<a href="/legal">Legal</a></small>
+      <small><a href="/legal">Legal</a></small>
     </footer>
   </body>
 </html>

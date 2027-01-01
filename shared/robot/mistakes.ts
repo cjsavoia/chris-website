@@ -45,8 +45,8 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/routine.ts',
-    from: 'isStill && !busy ?',
-    to: 'isStill ?',
+    from: 'isStill && !busy &&',
+    to: 'isStill &&',
     caughtBy: "the robot keeps to UR's limits while it writes the name, 1440 wide",
   },
   {
@@ -81,9 +81,27 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/routine.ts',
-    from: '|| picked?.isDone()',
-    to: '|| picked',
+    from: '|| scene.picked?.isDone() === true)',
+    to: '|| scene.picked !== undefined)',
     caughtBy: 'the laser follows the scroll handle, but only when nothing is left to etch',
+  },
+  {
+    file: 'shared/robot/routine.ts',
+    from: ' && isInReach(scene, handle)',
+    to: '',
+    caughtBy: 'the gripper skips the scroll handle when it is too slow to get there',
+  },
+  {
+    file: 'shared/robot/routine.ts',
+    from: 'if (isVisiting(scene) && !carried)',
+    to: 'if (isVisiting(scene) && carried)',
+    caughtBy: 'the robot goes where a visitor taps, and then finishes the name',
+  },
+  {
+    file: 'shared/robot/routine.ts',
+    from: "&& !picked.isDone() ? 'pen'",
+    to: "? 'pen'",
+    caughtBy: 'the gripper fetches its pen off the screen, and puts it back there',
   },
   {
     file: 'robot/kinematics.ts',

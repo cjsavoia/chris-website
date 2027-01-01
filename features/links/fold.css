@@ -17,11 +17,13 @@
 
 .find[data-folded] .settings {
   display: grid;
+  grid-auto-rows: max-content;
   gap: var(--inset);
+  overflow: hidden;
 }
 
 .find:has(.opener[aria-expanded="false"]) .switches,
-.find[data-folded]:has(.opener[aria-expanded="false"]) .settings {
+.find[data-folded]:not([data-closing]):has(.opener[aria-expanded="false"]) .settings {
   display: none;
 }
 

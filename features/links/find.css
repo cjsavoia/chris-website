@@ -58,7 +58,8 @@
   background: var(--beam);
 }
 
-.find[data-folded]:has([aria-pressed="true"]:not([data-topic="All"])) .opener::after {
+.find[data-folded]:not([data-closing]):has([aria-pressed="true"]:not([data-topic="All"]))
+  .opener[aria-expanded="false"]::after {
   content: "";
 }
 

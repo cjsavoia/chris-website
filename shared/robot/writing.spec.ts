@@ -1,17 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { createGauge } from '../../robot/gauge.ts';
 import { expectWithinLimits } from '../../robot/limits.ts';
-import { hypotenuseOf, minus, originOf } from '../../robot/matrix.ts';
+import { hypotenuseOf, minus, originOf, type Vector } from '../../robot/matrix.ts';
 import type { Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
-import { createRoutine, toolFor } from './routine.ts';
+import { createRoutine } from './routine.ts';
 import { type Choosable, standRobot, tools } from './stand.ts';
-import { frameWriting } from './writing.ts';
+import { frameWriting, restBy } from './writing.ts';
 
 const frame = 1 / 60;
 const armWidth = 0.06;
 const closeEnough = 0.07;
 const betweenLines = 0.02;
+const nearTap = 110;
 const slowest = 0.25;
 const mostSeconds = 120;
 
@@ -37,7 +38,7 @@ const nameIn = (box: DOMRect): Etching => {
   };
 };
 
-const write = (width: number, height: number, tool: Choosable, speed: number) => {
+const stage = (width: number, height: number, tool: Choosable, speed: number) => {
   const small = width < height;
   const box = { left: 18, top: height * 0.25, width: width * 0.4, height: width * 0.25 };
   const wide = { ...box, width: width * 0.68, height: width * 0.5 };
@@ -51,21 +52,33 @@ const write = (width: number, height: number, tool: Choosable, speed: number) =>
     right: left + across,
   } as DOMRect);
   const view = frameWriting({ width, height }, { small, left, sharpness: 1 });
-  const robot = standRobot(view, toolFor({ tool, writing: true }));
+  const robot = standRobot(tool, restBy(view, name.box()));
   const gauge = createGauge(robot);
-  const move = createRoutine(robot, toolFor({ tool, writing: true }));
+  const move = createRoutine(robot, tool);
   const scene = { view, tool, speed, picked: name, handle: undefined, writing: true } as const;
-  const moments = [];
-  for (let time = 0; time < mostSeconds && !moments.at(-1)?.resting; time += frame) {
-    const moment = move({ ...scene, hurry: 1, calm: false }, frame);
+  const step = (tapped?: Spot) => {
+    const moment = move({ ...scene, tapped, hurry: 1, calm: false }, frame);
     gauge.read(tools[moment.tool], frame);
-    moments.push({ ...moment, tip: robot.hand().tip, joints: robot.links().map(originOf) });
-  }
+    return { ...moment, tip: robot.hand().tip, joints: robot.links().map(originOf) };
+  };
+  const finish = (tapped?: Spot) => {
+    const moments = [step(tapped)];
+    while (moments.length < mostSeconds / frame && !moments.at(-1)?.resting) {
+      moments.push(step(tapped));
+    }
+    expect(moments.at(-1)?.resting).toBe(true);
+    return moments;
+  };
+  return { view, name, robot, gauge, step, finish };
+};
+
+const write = (width: number, height: number, tool: Choosable, speed: number) => {
+  const { view, name, robot, gauge, step, finish } = stage(width, height, tool, speed);
+  const moments = finish();
   expect(name.isDone()).toBe(true);
-  expect(moments.at(-1)?.resting).toBe(true);
   const atRest = robot.hand();
   for (let time = 0; time < 2; time += frame) {
-    move({ ...scene, hurry: 1, calm: false }, frame);
+    step();
   }
   expect(robot.distanceTo(atRest), 'meters it would still go').toBeLessThan(0.05);
   return { view, gauge, moments };
@@ -90,6 +103,12 @@ for (const [width, height] of [
         }
       }
     }
+    const { tip, joints } = moments.at(-1) ?? { tip: [0, 0, 0], joints: [] };
+    for (const part of [tip, ...joints].map(view.toScreen)) {
+      expect(part.x, 'at rest').toBeGreaterThan(0);
+      expect(part.x, 'at rest').toBeLessThan(width);
+      expect(part.y, 'at rest').toBeGreaterThan(0);
+    }
     const offTheLine = misses.filter((miss) => miss > closeEnough).length;
     expect(offTheLine / misses.length).toBeLessThan(betweenLines);
   });
@@ -106,3 +125,36 @@ for (const [width, height] of [
     }
   });
 }
+
+test('the gripper fetches its pen off the screen, and puts it back there', () => {
+  const { view, moments } = write(390, 844, 'gripper', 1);
+  const changes = moments.filter(({ tool }, index) => tool !== (moments[index - 1]?.tool ?? tool));
+  expect(changes.map(({ tool }) => tool)).toEqual(['pen', 'gripper']);
+  for (const { tip } of changes) {
+    expect(view.toScreen(tip).x).toBeGreaterThan(view.width);
+  }
+});
+
+test('the robot goes where a visitor taps, and then finishes the name', () => {
+  for (const tool of ['gripper', 'laser'] as const) {
+    const { view, name, gauge, step, finish } = stage(390, 844, tool, 1);
+    const near = (tip: Vector, { x, y }: Spot) => {
+      const at = view.toScreen(tip);
+      return Math.hypot(at.x - x, at.y - y) < nearTap;
+    };
+    for (let time = 0; time < 5; time += frame) {
+      step();
+    }
+    expect(name.isDone()).toBe(false);
+    const [first, second] = [
+      { x: 120, y: 600 },
+      { x: 300, y: 420 },
+    ];
+    expect(finish(first).some(({ tip }) => near(tip, first))).toBe(true);
+    expect(name.isDone()).toBe(true);
+    const last = finish(second).at(-1);
+    expect(last && near(last.tip, second)).toBe(true);
+    expect(last?.etched).toEqual(tool === 'laser' ? [second] : []);
+    expectWithinLimits(gauge);
+  }
+});

@@ -4,7 +4,7 @@ import { type Choice, chosen, whenChosen } from '../settings/switches.ts';
 import { type Arm, createArm, type Wish } from './arm.ts';
 
 export const startRobot = async (
-  interest: () => Pick<Wish, 'picked' | 'handle' | 'hurry'>,
+  interest: () => Pick<Wish, 'picked' | 'handle' | 'tapped' | 'hurry'>,
   changed: (choice: Choice, before: Choice) => void,
   name?: HTMLElement,
 ): Promise<Arm | undefined> => {

@@ -68,6 +68,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the handle that the gripper pulls scrolls the page',
   },
   {
+    file: 'features/links/fold.ts',
+    from: 'isScrolled || (isOpen() && small.matches)',
+    to: 'isScrolled',
+    caughtBy: 'on a phone, the topics grow into the settings and back',
+  },
+  {
     file: 'features/links/fold.css',
     from: '.topics.zapping {',
     to: '.zapping {',

@@ -53,13 +53,15 @@ test('a button in the search bar opens the settings, and a pick closes them', as
 test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/picks');
-  await page.getByRole('button', { name: 'Settings' }).click();
   for (const [name, end] of [
     ['Topics', 'left'],
     ['Layout', 'right'],
     ['Tool', 'right'],
     ['View', 'right'],
   ] as const) {
+    if (name === 'Layout') {
+      await page.getByRole('button', { name: 'Settings' }).click();
+    }
     const bar = page.getByLabel(name, { exact: true });
     const pills = bar.locator('.pill');
     const outer = await measure(bar);
@@ -80,7 +82,7 @@ test('each switch is a pair of equal halves, with its label outside', async ({ p
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/picks');
   await page.getByRole('button', { name: 'Settings' }).click();
-  const panel = await measure(page.locator('.switches'));
+  const panel = await measure(page.locator('.settings'));
   for (const [name, options] of [
     ['Layout', ['List', 'Grid']],
     ['Tool', ['Gripper', 'Laser']],
@@ -107,13 +109,34 @@ test('on a phone, the bars, the panel and its button end at the same edge', asyn
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/picks');
   const opener = page.getByRole('button', { name: 'Settings' });
+  const expectSameEdge = async (...parts: readonly Locator[]) => {
+    for (const part of parts) {
+      expect((await measure(part)).right).toBeCloseTo(370, 1);
+    }
+  };
+  await expectSameEdge(page.getByRole('searchbox'), page.getByRole('group', { name: 'Topics' }));
   await opener.click();
-  for (const part of [
-    page.getByRole('searchbox'),
-    page.getByRole('group', { name: 'Topics' }),
-    page.locator('.switches'),
-    opener,
-  ]) {
-    expect((await measure(part)).right).toBeCloseTo(370, 1);
-  }
+  await expectSameEdge(page.locator('.settings'), opener);
+});
+
+test('on a phone, the topics grow into the settings and back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/picks');
+  const opener = page.getByRole('button', { name: 'Settings' });
+  const topics = page.getByRole('group', { name: 'Topics' });
+  const puzzles = topics.getByRole('button', { name: 'Puzzles' });
+  const list = page.locator('.picks');
+  const top = (await measure(list)).top;
+  const closed = await measure(topics);
+  await expect(puzzles).not.toBeInViewport({ ratio: 1 });
+  await opener.click();
+  const panel = page.locator('.settings');
+  await expect.poll(async () => (await measure(panel)).bottom).toBeGreaterThan(closed.bottom + 150);
+  const [outer, inner] = [await measure(panel), await measure(topics)];
+  expect(inner.top).toBeGreaterThan(outer.top);
+  expect(inner.bottom).toBeLessThan((await measure(page.locator('.switches'))).top);
+  expect((await measure(list)).top, 'the list stays where it is').toBe(top);
+  await puzzles.click();
+  await expect.poll(() => measure(topics)).toEqual(closed);
+  await expect(puzzles).toBeInViewport({ ratio: 0.99 });
 });

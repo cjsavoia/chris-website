@@ -20,7 +20,7 @@ test('the menu leads to every page and marks the one a visitor is on', async ({
     await page.goto('/');
     await links.filter({ hasText: name }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
-    await expect(links).toHaveText(names);
+    await expect(links).toHaveText(['Home', ...names]);
     await expect(links.and(page.locator('[aria-current="page"]'))).toHaveText(name);
   }
 });
@@ -43,4 +43,7 @@ test('on a phone, a button opens the menu, and a tap elsewhere or Escape closes 
   await opener.click();
   await menu.getByRole('link', { name: 'Link Picks' }).click();
   await expect(page).toHaveURL('/picks');
+  await opener.click();
+  await menu.getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL('/');
 });

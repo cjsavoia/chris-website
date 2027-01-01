@@ -5,11 +5,11 @@ import { drawingSize, type Etching } from './etching.ts';
 import { load } from './load.ts';
 import { readParts, wireOf } from './mesh.ts';
 import { mount, type Parts } from './mount.ts';
-import { edgeOf } from './places.ts';
+import { besideScreen, edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
-import { createRoutine, type Scene, toolFor } from './routine.ts';
+import { createRoutine, type Scene } from './routine.ts';
 import { standRobot } from './stand.ts';
-import { frameWriting, penIn } from './writing.ts';
+import { frameWriting, penIn, restBy } from './writing.ts';
 
 export type Wish = Omit<Scene, 'view' | 'writing'> & {
   readonly style: Style;
@@ -82,8 +82,9 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   }
   let view = frameView(picture, small, name);
   const writing = Boolean(name);
-  const first = toolFor({ tool: wish().tool, writing });
-  const robot = standRobot(view, first);
+  const first = wish().tool;
+  const start = name ? restBy(view, name.getBoundingClientRect()) : besideScreen(view);
+  const robot = standRobot(first, start);
   const routine = createRoutine(robot, first);
   const wires = new Map<Etching, Float32Array>();
   let sweep = 0;
@@ -128,7 +129,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
         }),
         ...mount(held, parts[held], flange, grip),
       ],
-      wire: wireFor(isPen && sweep > tip[2], carried, flange),
+      wire: wireFor(isPen, carried, flange),
       style,
       ink: inkOf(picture),
       sweep,

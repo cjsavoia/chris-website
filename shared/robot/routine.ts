@@ -13,7 +13,7 @@ import {
   pointingAtHandle,
 } from './places.ts';
 import { type Choosable, type ToolName, tools } from './stand.ts';
-import { parkBeside, writeAt } from './writing.ts';
+import { pointAt, restBy, writeAt } from './writing.ts';
 
 export type Scene = {
   readonly view: View;
@@ -21,6 +21,7 @@ export type Scene = {
   readonly speed: number;
   readonly picked: Etching | undefined;
   readonly handle: Spot | undefined;
+  readonly tapped?: Spot | undefined;
   readonly writing?: boolean;
   readonly hurry: number;
   readonly calm: boolean;
@@ -33,21 +34,24 @@ export type Moment = {
 };
 
 const etchSeconds = { quickest: 2.4, slowest: 10 } as const;
-const writing = { seconds: 6.5, share: 0.8, pace: 6, lead: 0.006, touching: 0.06, ready: 1.5 };
+const writing = { seconds: 6.5, share: 0.8, pace: 6, lead: 0.006, touching: 0.06, ready: 1.7 };
+const visiting = { seconds: 0.6, pace: 1.5, inRange: 0.3 } as const;
 const arrived = 0.035;
 const inRange = 0.6;
 const calmly = 0.55;
 const settled = { metersPerSecond: 0.02, after: 0.2 } as const;
 const closeToHandle = { gripper: 0.12, laser: 0.4 } as const;
+const secondsToHandle = 0.45;
 
-export const toolFor = ({ tool, writing: isWriting }: Pick<Scene, 'tool' | 'writing'>): ToolName =>
-  isWriting && tool === 'gripper' ? 'pen' : tool;
+const toolFor = ({ tool, picked, writing: isWriting }: Scene): ToolName =>
+  isWriting && tool === 'gripper' && picked && !picked.isDone() ? 'pen' : tool;
 
 const secondsToEtch = (speed: number): number =>
   etchSeconds.slowest * (etchSeconds.quickest / etchSeconds.slowest) ** speed;
 
-export const createRoutine = (robot: Robot, first: ToolName) => {
-  let tool = first;
+export const createRoutine = (robot: Robot, first: Choosable) => {
+  let tool: ToolName = first;
+  let visit: { readonly spot: Spot; stayed: number } | undefined;
   let built = 0;
   let still = 0;
   let carried: Etching | undefined;
@@ -72,9 +76,8 @@ export const createRoutine = (robot: Robot, first: ToolName) => {
 
   const write = ({ view }: Scene, etching: Etching, seconds: number): readonly Spot[] => {
     const next = etching.ahead?.(writing.lead);
-    built += seconds;
-    if (!next || etching.isDone() || built < writing.ready) {
-      approach(parkBeside(view, etching.box(), tool), seconds, arrived, calmly);
+    if (!next || etching.isDone()) {
+      approach(restBy(view, etching.box()), seconds, arrived, calmly);
       return [];
     }
     const target = writeAt(view.toWorld(next), tool);
@@ -115,6 +118,15 @@ export const createRoutine = (robot: Robot, first: ToolName) => {
   const guide = ({ view }: Scene, handle: Spot, seconds: number): readonly Spot[] =>
     approach(pointingAtHandle(view, handle), seconds, closeToHandle.laser, calmly) ? [handle] : [];
 
+  const isInReach = ({ view }: Scene, handle: Spot): boolean => {
+    const { tip } =
+      tool === 'laser' ? pointingAtHandle(view, handle) : onHandle(view, handle, true);
+    return hypotenuseOf(minus(robot.hand().tip, tip)) < robot.toolSpeed() * secondsToHandle;
+  };
+
+  const canFollow = (scene: Scene, handle: Spot): boolean =>
+    !carried && (tool === 'gripper' || scene.picked?.isDone() === true) && isInReach(scene, handle);
+
   const follow = (scene: Scene, handle: Spot, seconds: number): readonly Spot[] => {
     if (tool === 'laser') {
       return guide(scene, handle, seconds);
@@ -134,25 +146,55 @@ export const createRoutine = (robot: Robot, first: ToolName) => {
     return [];
   };
 
+  const noticeTap = ({ tapped }: Scene) => {
+    if (tapped !== visit?.spot) {
+      visit = tapped && { spot: tapped, stayed: 0 };
+    }
+  };
+
+  const isVisiting = ({ picked }: Scene): boolean =>
+    visit !== undefined && (visit.stayed < visiting.seconds || picked?.isDone() === true);
+
+  const goTo = ({ view }: Scene, seconds: number): readonly Spot[] => {
+    const to = visit;
+    if (!to) {
+      return [];
+    }
+    const target = pointAt(view, to.spot, tool, to.stayed > 0);
+    const isThere = approach(target, seconds, arrived, visiting.pace);
+    to.stayed += isThere ? seconds : 0;
+    const isLit = tool === 'laser' && robot.distanceTo(target) < visiting.inRange;
+    return isLit ? [to.spot] : [];
+  };
+
   const act = (scene: Scene, seconds: number): readonly Spot[] => {
     const { picked, handle } = scene;
     if (tool !== toolFor(scene) || (carried && carried !== picked)) {
       changeOver(scene, seconds);
       return [];
     }
-    if (handle && !carried && (tool === 'gripper' || picked?.isDone())) {
+    if (isVisiting(scene) && !carried) {
+      return goTo(scene, seconds);
+    }
+    if (handle && canFollow(scene, handle)) {
       return follow(scene, handle, seconds);
     }
     return picked ? draw(scene, picked, seconds) : [];
   };
 
   return (scene: Scene, seconds: number): Moment => {
-    const before = robot.hand();
+    const before = { hand: robot.hand(), tool, isDone: scene.picked?.isDone() };
     robot.setSpeed(scene.calm ? 1 : scene.speed);
-    const etched = act(scene, seconds);
-    const busy = carried ?? scene.handle ?? (tool !== toolFor(scene) || !scene.picked?.isDone());
-    const isStill = robot.distanceTo(before) <= settled.metersPerSecond * seconds;
-    still = isStill && !busy ? still + seconds : 0;
+    noticeTap(scene);
+    built += seconds;
+    const isBuilding = scene.writing && built < writing.ready;
+    const etched = isBuilding ? [] : act(scene, seconds);
+    const isGoing = visit !== undefined && visit.stayed < visiting.seconds;
+    const busy =
+      isGoing || (carried ?? scene.handle ?? (tool !== toolFor(scene) || !scene.picked?.isDone()));
+    const isNext = tool !== before.tool || scene.picked?.isDone() !== before.isDone;
+    const isStill = robot.distanceTo(before.hand) <= settled.metersPerSecond * seconds;
+    still = isStill && !busy && !isNext ? still + seconds : 0;
     return { tool, carried, etched, resting: still > settled.after };
   };
 };

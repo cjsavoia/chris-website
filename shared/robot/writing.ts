@@ -9,12 +9,12 @@ import type { ToolName } from './stand.ts';
 const shape = { radius: 0.011, point: 0.035, length: 0.2, sides: 6 } as const;
 const beamLength = 0.2;
 const slant = unit([-0.42, -0.5, -0.66]);
-const gripOnPen = 0.74;
 const clearOfGlass = 0.07;
-const parked = {
-  small: { aside: -0.05, down: -0.12 },
-  large: { aside: 0.12, down: 0.55 },
+const resting = {
+  small: { across: 0.3, above: 0.05, direction: unit([-0.62, -0.25, -0.74]) },
+  large: { across: 1.12, above: -0.3, direction: unit([-0.62, -0.25, -0.74]) },
 } as const;
+const grips = { open: 0.12, closed: 0.74 } as const;
 const framing = {
   small: { metersTall: 0.54, across: 0.64, down: 0.95 },
   large: { metersTall: 0.8, across: 0.86, down: 1.14 },
@@ -37,13 +37,23 @@ export const writeAt = (place: Vector, tool: ToolName): Target => ({
   tip: tool === 'laser' ? add(place, slant, -beamLength) : place,
   direction: slant,
   jaws: [0, 0, 1],
-  grip: gripOnPen,
+  grip: grips.closed,
 });
 
-export const parkBeside = (view: View, { right, top, height }: DOMRect, tool: ToolName): Target => {
-  const { aside, down } = parked[view.width < view.height ? 'small' : 'large'];
-  const corner: Spot = { x: right + aside * view.pixelsPerMeter, y: top + down * height };
-  return writeAt(view.toWorld(corner, clearOfGlass), tool);
+export const pointAt = (view: View, spot: Spot, tool: ToolName, isThere: boolean): Target => {
+  const target = writeAt(view.toWorld(spot, tool === 'gripper' ? clearOfGlass : 0), tool);
+  return tool === 'gripper' && !isThere ? { ...target, grip: grips.open } : target;
+};
+
+export const restBy = (view: View, { left, top, width, height }: DOMRect): Target => {
+  const { across, above, direction } = resting[view.width < view.height ? 'small' : 'large'];
+  const spot: Spot = { x: left + across * width, y: top - above * height };
+  return {
+    tip: view.toWorld(spot, clearOfGlass),
+    direction,
+    jaws: unit([direction[2], 0, -direction[0]]),
+    grip: grips.open,
+  };
 };
 
 const around = (radius: number, along: number): readonly Vector[] =>

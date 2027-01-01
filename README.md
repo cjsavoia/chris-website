@@ -73,7 +73,7 @@ switches and the footer around it. These fields are optional:
 | Field     | What it does                                                                           |
 | --------- | -------------------------------------------------------------------------------------- |
 | `menu`    | Puts the page in the menu, under this name and at this place                           |
-| `robot`   | Stands the robot behind the page, with its tool switch and copyright line              |
+| `robot`   | Stands the robot behind the page, with its tool and speed switches                     |
 | `scripts` | Loads the `browser.ts` of the folders named here; `robot` draws the page's one drawing |
 
 ### Add a link
@@ -121,21 +121,22 @@ The joints never turn faster than on
 
 `shared/robot/` stands that robot on a page:
 
-| File          | What it does                                                            |
-| ------------- | ----------------------------------------------------------------------- |
-| `browser.ts`  | Has it draw the one drawing on a page                                   |
-| `robot.ts`    | Starts it on a page, which tells it what to draw                        |
-| `stand.ts`    | Chooses the arm, the tools and the rules                                |
-| `routine.ts`  | Decides the next move: fetch a drawing, etch it, or pull the page along |
-| `places.ts`   | Turns places on the page into targets for the robot                     |
-| `writing.ts`  | Writes the name on the front page                                       |
-| `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws          |
-| `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges       |
+| File          | What it does                                                        |
+| ------------- | ------------------------------------------------------------------- |
+| `browser.ts`  | Has it draw the one drawing on a page                               |
+| `robot.ts`    | Starts it on a page, which tells it what to draw                    |
+| `stand.ts`    | Chooses the arm, the tools and the rules                            |
+| `routine.ts`  | Decides the next move, such as fetching a drawing or going to a tap |
+| `places.ts`   | Turns places on the page into targets for the robot                 |
+| `writing.ts`  | Writes the name on the front page                                   |
+| `mount.ts`    | Draws the gripper or the laser on the arm, and closes the jaws      |
+| `renderer.ts` | Draws it all, as a scan made of points or a drawing made of edges   |
 
 The settings, in the search bar, can show the links as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
-The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle.
-The topics fold into the settings once the page scrolls.
+The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle,
+unless the robot is too slow to get there in time. The topics fold into the settings once the page scrolls, and on a
+phone also when the settings open.
 
 The settings are in `shared/settings/`. Every page has them at the top right, and Link Picks has them in its search bar.
 The address keeps the ones that were changed, such as `/picks?layout=grid&view=light&topic=space`, so a refresh, a

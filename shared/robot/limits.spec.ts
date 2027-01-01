@@ -3,6 +3,7 @@ import { createGauge } from '../../robot/gauge.ts';
 import { expectWithinLimits } from '../../robot/limits.ts';
 import { look, type View } from './camera.ts';
 import type { Etching } from './etching.ts';
+import { besideScreen } from './places.ts';
 import { createRoutine, type Scene } from './routine.ts';
 import { type Choosable, standRobot, tools } from './stand.ts';
 
@@ -57,7 +58,7 @@ const cardsOn = ({ width, height, small, across }: Screen): readonly Etching[] =
 const watch = (screen: Screen, first: Choosable, speed: number) => {
   const view = viewOf(screen);
   const cards = cardsOn(screen);
-  const robot = standRobot(view, first);
+  const robot = standRobot(first, besideScreen(view));
   const gauge = createGauge(robot);
   const move = createRoutine(robot, first);
   const other = first === 'laser' ? 'gripper' : 'laser';
@@ -97,7 +98,7 @@ test('the gripper brings every drawing on every screen, at any speed', () => {
     for (const screen of screens) {
       const cards = cardsOn(screen);
       const view = viewOf(screen);
-      const move = createRoutine(standRobot(view, 'gripper'), 'gripper');
+      const move = createRoutine(standRobot('gripper', besideScreen(view)), 'gripper');
       const scene = { view, tool: 'gripper', speed, handle: undefined, hurry: 1.7 } as const;
       for (let time = 0; time < cards.length * secondsEach; time += frame) {
         move({ ...scene, picked: cards.find(({ isDone }) => !isDone()), calm: false }, frame);

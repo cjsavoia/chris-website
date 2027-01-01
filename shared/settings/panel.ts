@@ -2,11 +2,16 @@ import { must } from '../must.ts';
 
 export type Panel = { readonly opener: HTMLButtonElement; readonly isOpen: () => boolean };
 
-export const enablePanel = (holder: HTMLElement): Panel => {
+export const enablePanel = (holder: HTMLElement, toggled?: () => void): Panel => {
   const opener = must(holder, '.opener', HTMLButtonElement);
   const settings = must(holder, '.settings', HTMLElement);
   const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
-  const open = (wanted: boolean) => opener.setAttribute('aria-expanded', String(wanted));
+  const open = (wanted: boolean) => {
+    if (wanted !== isOpen()) {
+      opener.setAttribute('aria-expanded', String(wanted));
+      toggled?.();
+    }
+  };
 
   opener.addEventListener('click', () => open(!isOpen()));
   settings.addEventListener('click', ({ target }) => {
