@@ -69,6 +69,25 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'shared/robot/beam.ts',
+    from: 'Math.min(hypotenuseOf(inLens), lensRadius)',
+    to: 'hypotenuseOf(inLens) * 4',
+    caughtBy: 'the laser steers its beam through the lens, and never from beside it',
+  },
+  {
+    file: 'robot/rope.ts',
+    from: 'clear(obstacles);',
+    to: '',
+    caughtBy:
+      "the laser's cable keeps its length, bends gently and stays off the arm, on a desktop",
+  },
+  {
+    file: 'robot/rope.ts',
+    from: 'const sticking = 0.1;',
+    to: 'const sticking = 0;',
+    caughtBy: "the laser's cable comes to rest after the arm does, on a phone",
+  },
+  {
+    file: 'shared/robot/beam.ts',
     from: "beam.toggleAttribute('hidden', !last);",
     to: "beam.removeAttribute('hidden');",
     caughtBy: 'the laser beam goes out when a drawing is done',
