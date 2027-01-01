@@ -24,14 +24,17 @@ type Room = {
 };
 export type Written<Kind extends Name> = { readonly name: Kind; readonly box: Box };
 
-const looks: Record<Look, { readonly size: number; readonly weight: number }> = {
-  place: { size: 12, weight: 500 },
-  neighborhood: { size: 15, weight: 600 },
-  town: { size: 13, weight: 500 },
-  street: { size: 11, weight: 500 },
+type Style = { readonly size: number; readonly weight: number; readonly spacing: number };
+const looks: Record<Look, Style> = {
+  place: { size: 12, weight: 500, spacing: 0 },
+  neighborhood: { size: 11, weight: 600, spacing: 2 },
+  town: { size: 10, weight: 500, spacing: 2 },
+  street: { size: 11, weight: 400, spacing: 0 },
 };
+const isArea = (look: Look): boolean => look === 'neighborhood' || look === 'town';
+const shownAs = ({ text, look }: Name): string => (isArea(look) ? text.toUpperCase() : text);
 const gap = 7;
-const halo = 4;
+const halo = 5;
 const air = 3;
 const shifted = 1.15;
 
@@ -57,8 +60,8 @@ const boxesFor = ({ at, look, turn = 0 }: Name, width: number): readonly Box[] =
     top: at.y - high / 2,
     bottom: at.y + high / 2,
   });
-  if (look === 'neighborhood' || look === 'town') {
-    const box = around(width, tall);
+  if (isArea(look)) {
+    const box = around(width + 2 * gap, tall);
     return [0, -1, 1].map((step) => ({
       ...box,
       top: box.top + step * tall * shifted,
@@ -78,15 +81,16 @@ const boxesFor = ({ at, look, turn = 0 }: Name, width: number): readonly Box[] =
   ];
 };
 
-const write = (pen: Pen, { ink, page }: Inks, { text, strength, turn = 0 }: Name, box: Box) => {
+const write = (pen: Pen, { ink, page }: Inks, name: Name, box: Box) => {
+  const text = shownAs(name);
   pen.save();
   pen.translate((box.left + box.right) / 2, (box.top + box.bottom) / 2);
-  pen.rotate(turn);
+  pen.rotate(name.turn ?? 0);
   pen.strokeStyle = page;
   pen.fillStyle = ink;
   pen.globalAlpha = 0.9;
   pen.strokeText(text, 0, 0);
-  pen.globalAlpha = strength;
+  pen.globalAlpha = name.strength;
   pen.fillText(text, 0, 0);
   pen.restore();
 };
@@ -109,12 +113,12 @@ export const writeNames = <Kind extends Name>(
     if (written.some(isTwin)) {
       continue;
     }
-    const { size, weight } = looks[name.look];
+    const { size, weight, spacing } = looks[name.look];
     pen.font = `${weight} ${size}px ${fontFamily}`;
+    pen.letterSpacing = `${spacing}px`;
     const isOnMap = name.at.x >= 0 && name.at.x <= room.width;
-    const isArea = name.look === 'neighborhood' || name.look === 'town';
-    const box = boxesFor(name, pen.measureText(name.text).width)
-      .map((candidate) => (isArea && isOnMap ? pulledIn(candidate, room) : candidate))
+    const box = boxesFor(name, pen.measureText(shownAs(name)).width)
+      .map((candidate) => (isArea(name.look) && isOnMap ? pulledIn(candidate, room) : candidate))
       .find(
         (candidate) =>
           isInside(candidate, room) &&

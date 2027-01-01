@@ -143,7 +143,7 @@ def read_groups(job):
     found = []
     if "type=division" in key:
         for box, shape, kind, names, people in rows_of(key, size, groups, ("class", "names", "population")):
-            if ((kind in TOWNS and people) or kind == VILLAGE) and tiles_in(box, tiles["main"], LAYERS["main"]["size"]):
+            if kind in (*TOWNS, VILLAGE) and tiles_in(box, tiles["main"], LAYERS["main"]["size"]):
                 found.append((kind, name_of(names), round(box[0], 4), round(box[1], 4), people or 0))
     elif "type=place" in key:
         for box, _, addresses in rows_of(key, size, groups, ("addresses",)):
@@ -179,10 +179,10 @@ def nearest_to(place, towns):
     return min(distances, default=(math.inf, None))
 
 
-def villages_alone(places, towns, villages):
+def nearest_if_alone(places, towns, smaller):
     alone = [place for place in places if nearest_to(place, towns)[0] > TOWN_NEARBY]
-    nearest = [nearest_to(place, villages) for place in alone]
-    return {village for far, village in nearest if far < VILLAGE_NEARBY}
+    nearest = [nearest_to(place, smaller) for place in alone]
+    return {town for far, town in nearest if far < VILLAGE_NEARBY}
 
 
 def spots_to_name(line):
@@ -314,7 +314,8 @@ def main():
         files += [(key, int(size)) for key, size in re.findall(r"<Key>([^<]+)</Key>.*?<Size>(\d+)</Size>", listing)]
     with ThreadPoolExecutor(12) as pool:
         groups = [group for found in pool.map(lambda file: find_groups(file, tiles), files) for group in found]
-    water, roads, towns, villages, addresses = defaultdict(list), [], set(), set(), {}
+    water, roads, addresses = defaultdict(list), [], {}
+    towns, small_towns, villages = set(), set(), set()
     with ProcessPoolExecutor(5, mp_context=get_context("spawn")) as pool:
         for found in pool.map(read_groups, [(group, tiles) for group in groups]):
             for kind, *about in found:
@@ -324,13 +325,14 @@ def main():
                 elif kind == "road":
                     roads.append(about)
                 elif kind in TOWNS:
-                    towns.add(tuple(about))
+                    (towns if about[-1] else small_towns).add(tuple(about))
                 elif kind == VILLAGE:
                     villages.add(tuple(about))
                 else:
                     addresses[about[1], about[2]] = about[0]
         areas = [(name, float(east), float(north)) for name, north, east in re.findall(NEIGHBORHOOD, content)]
-        towns |= villages_alone(places, [*towns, *areas], villages)
+        towns |= nearest_if_alone(places, [*towns, *areas], small_towns)
+        towns |= nearest_if_alone(places, [*towns, *areas], villages)
         named = [index for index, road in enumerate(roads) if road[0] == "near"]
         chosen, labels, streets_of = streets_with_a_reason(places, landmarks, [(roads[index][3], roads[index][4], roads[index][2]) for index in named], addresses)
         chosen = {named[index] for index in chosen}

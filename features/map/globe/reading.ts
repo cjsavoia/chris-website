@@ -8,7 +8,7 @@ import type { Standing } from './towers.ts';
 const earth = 6371;
 const kilometers = { placesFrom: 9.5, placesFirst: 4 } as const;
 const shortest = 2;
-const quiet = { town: 0.62, neighborhood: 0.75, street: 0.66, tower: 0.7 } as const;
+const quiet = { town: 0.6, neighborhood: 0.82, street: 0.6, tower: 0.85 } as const;
 
 const streetNames = (camera: Camera, labels: Labels): readonly Name[] =>
   labels.streets(camera).flatMap(({ text, ends }): readonly Name[] => {
@@ -56,7 +56,7 @@ export const readingOrder = <Target>(
     )
     .flatMap(({ text, at, kind }): readonly Name[] => {
       const spot = camera.toScreen(at);
-      const strength = kind === 'town' ? quiet.town : isPlacesFirst ? quiet.neighborhood : 1;
+      const strength = quiet[kind];
       return spot ? [{ text, at: spot, look: kind, strength }] : [];
     });
   return [

@@ -147,22 +147,23 @@ Google has no way for a site to add a list to someone's saved places, so the fil
 
 It needs no map service, no key and no library. `features/map/globe/` draws it:
 
-| File          | What it does                                                               |
-| ------------- | -------------------------------------------------------------------------- |
-| `camera.ts`   | Looks at the Earth from a low orbit, and leans in closer to the ground     |
-| `ridges.ts`   | Draws the mountains as thin lines, one for each step in latitude, in WebGL |
-| `shaders.ts`  | Lifts those lines by how high the land is                                  |
-| `span.ts`     | Finds the part of the Earth in view, so that the rest is never drawn       |
-| `close.ts`    | Draws the coasts around a region                                           |
-| `tiles.ts`    | Loads the streets and the water in view                                    |
-| `streets.ts`  | Draws them as thin lines, in WebGL                                         |
-| `towers.ts`   | Stands a tower on each city, taller with more places, and on each place    |
-| `labels.ts`   | Has the names of neighborhoods, towns and streets                          |
-| `reading.ts`  | Puts areas first from far away, and places first from close by             |
-| `names.ts`    | Writes the names that have room, the most important ones first             |
-| `flight.ts`   | Plans the turn from one city to the next, rising over the way between them |
-| `touch.ts`    | Tells a drag, a pinch and a press apart                                    |
-| `traveler.ts` | Keeps where the visitor is                                                 |
+| File              | What it does                                                               |
+| ----------------- | -------------------------------------------------------------------------- |
+| `camera.ts`       | Looks at the Earth from a low orbit, and leans in closer to the ground     |
+| `ridges.ts`       | Draws the mountains as thin lines, one for each step in latitude, in WebGL |
+| `shaders.ts`      | Lifts those lines by how high the land is                                  |
+| `span.ts`         | Finds the part of the Earth in view, so that the rest is never drawn       |
+| `close.ts`        | Draws the coasts around a region                                           |
+| `tiles.ts`        | Loads the streets and the water in view                                    |
+| `streets.ts`      | Draws them as thin lines, in WebGL                                         |
+| `towers.ts`       | Stands a tower on each city, taller with more places, and on each place    |
+| `labels.ts`       | Has the names of neighborhoods, towns and streets                          |
+| `street-names.ts` | Loads the names of the streets, only when a visitor is close               |
+| `reading.ts`      | Puts areas first from far away, and places first from close by             |
+| `names.ts`        | Writes the names that have room, areas in spaced capitals                  |
+| `flight.ts`       | Plans the turn from one city to the next, rising over the way between them |
+| `touch.ts`        | Tells a drag, a pinch and a press apart                                    |
+| `traveler.ts`     | Keeps where the visitor is                                                 |
 
 The laser builds the towers, and the gripper turns the Earth by its edge.
 

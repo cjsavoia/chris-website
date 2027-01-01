@@ -86,4 +86,16 @@ export const mistakes: readonly Mistake[] = [
     to: '',
     caughtBy: 'on a phone, a link to a place shows its card over the globe',
   },
+  {
+    file: 'features/map/globe/names.ts',
+    from: '(isArea(look) ? text.toUpperCase() : text)',
+    to: 'text',
+    caughtBy: 'areas are in spaced capitals, and places are not',
+  },
+  {
+    file: 'features/map/content.sql',
+    from: "('Providence', 'Federal Hill', 41.8",
+    to: "('Providence', 'Federal Hill', 48.8",
+    caughtBy: 'every neighborhood is in its city',
+  },
 ];

@@ -15,12 +15,38 @@ export type Labels = {
 };
 
 const earth = 6371;
-const kilometers = { street: 6, neighborhood: 32, town: 90 } as const;
+const kilometers = { street: 6, neighborhood: 32, town: 500 } as const;
 const seen = 2.2;
-const ofItsOwn = 1.3;
+const nearPlace = { neighborhood: 1.3, town: 8 } as const;
+const biggestTowns = 8;
 
 const isNear = (one: Vector, other: Vector, distance: number): boolean =>
   dot(one, other) > Math.cos(distance);
+
+const createNearest = (labels: Readonly<Record<Label['kind'], readonly Label[]>>) => {
+  const found = new WeakMap<Vector, readonly Label[]>();
+  const nearestOf = (kind: Label['kind'], place: Vector): readonly Label[] => {
+    let [best, closest]: [Label | undefined, number] = [
+      undefined,
+      Math.cos(nearPlace[kind] / earth),
+    ];
+    for (const label of labels[kind]) {
+      const closeness = dot(label.at, place);
+      if (closeness > closest) {
+        [best, closest] = [label, closeness];
+      }
+    }
+    return best ? [best] : [];
+  };
+  return (place: Vector): readonly Label[] => {
+    const known = found.get(place) ?? [
+      ...nearestOf('neighborhood', place),
+      ...nearestOf('town', place),
+    ];
+    found.set(place, known);
+    return known;
+  };
+};
 
 export const createLabels = (
   index: Index,
@@ -54,26 +80,27 @@ export const createLabels = (
   const near = ({ away, axes }: Camera, farthest: number, labels: readonly Label[]) =>
     away * earth > farthest ? [] : labels.filter(({ at }) => isNear(at, axes.towards, away * seen));
 
+  const nearestTo = createNearest({ neighborhood: neighborhoods, town: towns });
+  const withPlacesFirst = (labels: readonly Label[], places: readonly Vector[]) => {
+    const counts = new Map(labels.map((label) => [label, 0]));
+    for (const nearest of places.flatMap(nearestTo)) {
+      const count = counts.get(nearest);
+      if (count !== undefined) {
+        counts.set(nearest, count + 1);
+      }
+    }
+    return [...counts].toSorted(([, one], [, other]) => other - one);
+  };
+
   return {
     around: (camera, places) => {
-      const parts = near(camera, kilometers.neighborhood, neighborhoods);
-      const counts = new Map(parts.map((part) => [part, 0]));
-      for (const place of places) {
-        const [nearest] = parts.toSorted((one, other) => dot(other.at, place) - dot(one.at, place));
-        if (nearest && isNear(nearest.at, place, ofItsOwn / earth)) {
-          counts.set(nearest, (counts.get(nearest) ?? 0) + 1);
-        }
-      }
-      const first = parts.toSorted(
-        (one, other) => (counts.get(other) ?? 0) - (counts.get(one) ?? 0),
+      const parts = withPlacesFirst(near(camera, kilometers.neighborhood, neighborhoods), places);
+      const around = withPlacesFirst(near(camera, kilometers.town, towns), places).filter(
+        ([{ at }]) => !parts.some(([part]) => isNear(part.at, at, nearPlace.neighborhood / earth)),
       );
-      const hasParts = first.length > 0;
-      return [
-        ...first,
-        ...near(camera, kilometers.town, towns).filter(
-          ({ at }) => !(hasParts && first.some((part) => isNear(part.at, at, ofItsOwn / earth))),
-        ),
-      ];
+      const withPlaces = around.filter(([, count]) => count > 0);
+      const others = around.filter(([, count]) => count === 0).slice(0, biggestTowns);
+      return [...parts, ...withPlaces, ...others].map(([label]) => label);
     },
     streets: ({ away, axes }) => {
       if (away * earth > kilometers.street) {

@@ -23,7 +23,6 @@ const farFromTowns: readonly string[] = [
   'Cliff House Restaurant',
   'Flattop Mountain',
   'Hazel Mountain Chocolate',
-  'Montréal-Pierre Elliott Trudeau International Airport',
   'Mt Etna',
   'The WhistlePig Pavilion',
   'White Mountains',
