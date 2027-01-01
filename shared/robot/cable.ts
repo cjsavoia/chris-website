@@ -18,17 +18,17 @@ import type { Part } from './mesh.ts';
 import type { Shape } from './renderer.ts';
 
 const radius = 0.008;
-const slidingPart = 1.9;
+const slidingPart = 1.54;
 const baseLoop = 1.15;
-const wristLoop = { shortest: 0.74, longest: 1, stretch: 1.3, spare: 0.1 } as const;
+const wristLoop = { shortest: 0.48, longest: 0.82, stretch: 1.06, spare: 0.1 } as const;
 const pieceLength = 0.025;
 const goldenAngle = 2.4;
 const still = 0.015;
 const [upperArm, forearm, flange] = [2, 3, 6];
 
 const spots = {
-  port: { link: flange, place: [0.175, 0, 0.077], direction: [1, 0, 0] },
-  forearmFront: { link: forearm, place: [-0.42, 0.108, 0.046], direction: [-0.94, 0.342, 0] },
+  port: { link: flange, place: [0.126, 0, 0.002], direction: [0, 0, -1] },
+  forearmFront: { link: forearm, place: [-0.42, 0.108, 0.046], direction: [-0.819, 0.574, 0] },
   forearmBack: { link: forearm, place: [-0.28, 0.098, 0.046], direction: [0.809, 0.588, 0] },
   upperArmTop: { link: upperArm, place: [-0.64, 0.112, 0.2215], direction: [-0.999, 0.052, 0] },
   upperArmBottom: { link: upperArm, place: [-0.24, 0.1, 0.2215], direction: [0.998, 0.07, 0] },
@@ -49,7 +49,7 @@ const bodies = [
 ] as const;
 
 const loops = [
-  { name: 'atWrist', from: 'port', to: 'forearmFront', pieces: 28 },
+  { name: 'atWrist', from: 'port', to: 'forearmFront', pieces: 26 },
   { name: 'atElbow', from: 'forearmBack', to: 'upperArmTop', pieces: 40 },
   { name: 'atBase', from: 'upperArmBottom', to: 'floor', pieces: 36 },
 ] as const;
