@@ -108,5 +108,5 @@ export const mapOf = (first: Group, group?: Group): Html => html`
           <p class="found" role="status"></p>
         </div>${card}
       </div>
-      <p class="credit"><small>Kinds of food and drink © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>.</small></p>
+      <p class="credit"><small>Streets, water and kinds of food © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>.</small></p>
     `;

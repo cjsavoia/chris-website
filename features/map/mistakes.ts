@@ -8,6 +8,19 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a press on the globe opens the city there, also after a turn and a zoom',
   },
   {
+    file: 'features/map/globe/camera.ts',
+    from: '[ground, 1], [under, -1]',
+    to: '[ground, 0]',
+    caughtBy: 'a spot stays under the finger while a visitor zooms, 900 times',
+  },
+  {
+    file: 'features/map/covering.ts',
+    from: 'bottom - card.getBoundingClientRect().top',
+    to: '0',
+    caughtBy:
+      'on a phone, a picked place is between the search and its card, and the robot makes room',
+  },
+  {
     file: 'features/map/listing.ts',
     from: 'wanted.words.every((word) => words.includes(word))',
     to: 'wanted.words.some((word) => words.includes(word))',

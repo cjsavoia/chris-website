@@ -9,7 +9,7 @@ import {
   shapeVertex,
   waterFragment,
 } from './street-shaders.ts';
-import { createTiles, type Layer, layers, type Tile } from './tiles.ts';
+import { createTiles, type Index, type Layer, layers, type Tile } from './tiles.ts';
 
 export type Streets = {
   readonly picture: HTMLCanvasElement;
@@ -18,10 +18,11 @@ export type Streets = {
 
 const earth = 6_371_000;
 const shownFrom = {
-  main: { none: 110_000, all: 60_000 },
-  near: { none: 17_000, all: 10_000 },
+  main: { none: 70_000, all: 35_000 },
+  near: { none: 17_000, all: 11_000 },
 } as const;
 const fadeIn = 350;
+const fine = { least: 0.5, from: 40_000, to: 7000 } as const;
 const pixelsPerRow = 5;
 const bits = { water: 1, covered: 2 } as const;
 const sharpest = 3;
@@ -47,13 +48,13 @@ const cameraOver = (matrix: readonly number[], tile: Tile) => {
   };
 };
 
-export const createStreets = (arrived: () => void): Streets | undefined => {
+export const createStreets = (catalog: Index, arrived: () => void): Streets | undefined => {
   const picture = document.createElement('canvas');
   const gl = picture.getContext('webgl2', { stencil: true, preserveDrawingBuffer: true });
   if (!gl) {
     return;
   }
-  const tiles = createTiles(arrived);
+  const tiles = createTiles(catalog, arrived);
   const prepare = () => ({
     road: createProgram(gl, roadVertex, roadFragment),
     eraser: createProgram(gl, roadVertex, eraserFragment),
@@ -100,6 +101,10 @@ export const createStreets = (arrived: () => void): Streets | undefined => {
     gl.uniform2f(at('turn'), Math.sin(latitude), Math.cos(latitude));
     gl.uniform2f(at('halfSize'), camera.width / 2, camera.height / 2);
     gl.uniform1f(at('scale'), camera.scale);
+    gl.uniform1f(
+      at('fine'),
+      fine.least + (1 - fine.least) * share(camera.away * earth, fine.from, fine.to),
+    );
     gl.uniform1f(at('nearest'), camera.away * 0.1);
     gl.uniform3fv(at('ink'), partsOf(ink));
     gl.uniform1f(at('clear'), clearnessOf(camera, layer) * share(now - since, 0, fadeIn));

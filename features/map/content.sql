@@ -1240,3 +1240,53 @@ insert into place (area, name, kind, latitude, longitude, town, cuisine, note, c
 
 insert into place (area, name, kind, latitude, longitude, town, cuisine, note, closed) values
   ('Singapore', 'Singapore', 'Work', 1.35208, 103.81984, null, null, null, false);
+
+insert into neighborhood (area, name, latitude, longitude) values
+  ('Providence', 'Federal Hill', 41.8215, -71.4262),
+  ('Providence', 'Downtown', 41.8242, -71.4125),
+  ('Providence', 'West End', 41.8135, -71.43),
+  ('Providence', 'College Hill', 41.829, -71.4025),
+  ('Providence', 'Fox Point', 41.8205, -71.3965),
+  ('Providence', 'Wayland', 41.8305, -71.388),
+  ('Providence', 'Jewelry District', 41.8175, -71.4085),
+  ('Providence', 'Olneyville', 41.8169, -71.4433),
+  ('Providence', 'Smith Hill', 41.8335, -71.4215),
+  ('Providence', 'Mount Pleasant', 41.837, -71.45),
+  ('Providence', 'Elmwood', 41.801, -71.424),
+  ('Providence', 'Hope', 41.848, -71.398),
+  ('Providence', 'Silver Lake', 41.808, -71.456),
+  ('Paris', 'Le Marais', 48.8594, 2.36),
+  ('Paris', 'Montmartre', 48.8875, 2.34),
+  ('Paris', 'Pigalle', 48.8815, 2.335),
+  ('Paris', 'Latin Quarter', 48.8486, 2.346),
+  ('Paris', 'Saint-Germain-des-Prés', 48.8544, 2.3337),
+  ('Paris', 'Bastille', 48.8533, 2.372),
+  ('Paris', 'Oberkampf', 48.8645, 2.377),
+  ('Paris', 'Canal Saint-Martin', 48.8725, 2.3655),
+  ('Paris', 'Belleville', 48.8717, 2.3851),
+  ('Paris', 'Montparnasse', 48.842, 2.324),
+  ('Paris', 'Sentier', 48.8682, 2.3486),
+  ('Paris', 'Opéra', 48.8715, 2.332),
+  ('Paris', 'Champs-Élysées', 48.87, 2.306),
+  ('Paris', 'Trocadéro', 48.863, 2.287),
+  ('Paris', 'Invalides', 48.857, 2.313),
+  ('Paris', 'Eiffel Tower', 48.8565, 2.2975),
+  ('Paris', 'Les Halles', 48.8624, 2.3453),
+  ('Paris', 'Louvre', 48.862, 2.336),
+  ('Paris', 'Batignolles', 48.8864, 2.3215),
+  ('Paris', 'Ternes', 48.879, 2.293),
+  ('Paris', 'Ménilmontant', 48.868, 2.39),
+  ('Paris', 'Denfert-Rochereau', 48.833, 2.331),
+  ('Paris', 'Bercy', 48.8375, 2.38),
+  ('Paris', 'Passy', 48.8575, 2.281);
+
+insert into landmark_street (area, name) values
+  ('Providence', 'Atwells Avenue'),
+  ('Providence', 'Benefit Street'),
+  ('Providence', 'Thayer Street'),
+  ('Providence', 'Wickenden Street'),
+  ('Paris', 'Avenue des Champs-Élysées'),
+  ('Paris', 'Boulevard Saint-Germain'),
+  ('Paris', 'Rue de Rivoli'),
+  ('Paris', 'Rue des Martyrs'),
+  ('Paris', 'Rue Mouffetard');

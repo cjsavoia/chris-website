@@ -24,12 +24,13 @@ layout(location = 1) in float kind;
 uniform vec2 halfSize;
 uniform float scale;
 uniform float nearest;
+uniform float fine;
 uniform bool isInside;
 out float strength;
 const float meter = 1.0 / 6371000.0;
-const float widths[7] = float[](0.0, 0.0, 14.0, 12.0, 10.0, 7.0, 4.0);
-const float thinnest[7] = float[](0.0, 1.1, 1.7, 1.4, 1.1, 0.8, 0.7);
-const float strengths[7] = float[](0.0, 0.85, 1.0, 0.85, 0.66, 0.42, 0.34);
+const float widths[6] = float[](0.0, 0.0, 12.0, 11.0, 9.0, 8.0);
+const float thinnest[6] = float[](0.0, 1.1, 1.3, 1.1, 0.9, 1.1);
+const float strengths[6] = float[](0.0, 0.85, 0.75, 0.55, 0.4, 0.85);
 
 void main() {
   int index = int(kind);
@@ -49,15 +50,15 @@ void main() {
   bool isFirst = gl_VertexID < 2;
   vec4 here = isFirst ? one : other;
   float real = widths[index] * meter * scale / here.w * 0.5;
-  float wide = isInside ? real - 0.45 : max(thinnest[index] * 0.5, real + 0.45);
-  if (isInside && real * 2.0 < thinnest[index] + 1.6) {
+  float wide = isInside ? real - 0.45 : max(thinnest[index] * fine * 0.5, real + 0.45 * fine);
+  if (isInside && real * 2.0 < thinnest[index] + 1.0) {
     return;
   }
   float side = gl_VertexID % 2 == 0 ? -1.0 : 1.0;
   float cap = isFirst ? -1.0 : 1.0;
   vec2 shift = vec2(-along.y, along.x) * side * wide + along * cap * wide * 0.7;
   gl_Position = here + vec4(shift / halfSize * here.w, 0.0, 0.0);
-  strength = strengths[index];
+  strength = strengths[index] * mix(0.55, 1.0, fine);
 }`;
 
 export const roadFragment = `#version 300 es

@@ -4,7 +4,7 @@ import type { Standing } from './towers.ts';
 
 const easyToTouch = { tower: 22, name: 6 } as const;
 
-export type Labeled<Target> = Name & { readonly target: Target };
+export type Labeled<Target> = Name & { readonly target?: Target };
 
 const distanceTo = ({ foot, tip }: Standing<unknown>, { x, y }: Spot): number => {
   const [across, down] = [tip.x - foot.x, tip.y - foot.y];

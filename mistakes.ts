@@ -70,6 +70,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'Scan is dark and Drawing is light',
   },
   {
+    file: 'shared/base.css',
+    from: 'touch-action: manipulation;',
+    to: '',
+    caughtBy: 'quick taps on a button never zoom /map',
+  },
+  {
     file: 'settings/remember.ts',
     from: 'option.value === readAddress(option.name)',
     to: 'option.defaultChecked',

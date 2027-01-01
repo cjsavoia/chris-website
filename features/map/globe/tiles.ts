@@ -15,6 +15,12 @@ export type Tile = {
   readonly kinds: Uint8Array;
   readonly since: number;
 };
+export type Index = {
+  readonly near: readonly string[];
+  readonly main: readonly string[];
+  readonly towns: readonly (readonly [string, number, number, number])[];
+  readonly streets: readonly (readonly [string, number, number, number, number])[];
+};
 export type Tiles = {
   readonly seenBy: (camera: Camera, layer: Layer) => readonly Tile[];
 };
@@ -58,18 +64,15 @@ export const readLines = (file: Uint8Array) => {
   return { ends: new Int16Array(ends), kinds: new Uint8Array(kinds) };
 };
 
-export const createTiles = (arrived: () => void): Tiles => {
-  const found = new Map<string, Tile | undefined>();
-  let names: ReadonlyMap<string, readonly string[]> = new Map();
-  const readIndex = async () => {
-    const file = await load(`${folder}/index.json`);
-    if (file) {
-      names = new Map(Object.entries(JSON.parse(new TextDecoder().decode(file))));
-      arrived();
-    }
-  };
-  void readIndex();
+export const loadIndex = async (): Promise<Index> => {
+  const file = await load(`${folder}/index.json`);
+  return file
+    ? JSON.parse(new TextDecoder().decode(file))
+    : { near: [], main: [], towns: [], streets: [] };
+};
 
+export const createTiles = (index: Index, arrived: () => void): Tiles => {
+  const found = new Map<string, Tile | undefined>();
   const fetchTile = async (layer: Layer, name: string) => {
     const key = `${layer.name}/${name}`;
     found.set(key, undefined);
@@ -87,7 +90,7 @@ export const createTiles = (arrived: () => void): Tiles => {
       const { longitude, latitude } = positionOf(axes.towards);
       const tall = (away * seen) / radians + layer.size / 2;
       const wide = (away * seen) / radians / Math.cos(latitude * radians) + layer.size / 2;
-      return (names.get(layer.name) ?? []).flatMap((name) => {
+      return index[layer.name].flatMap((name) => {
         const [column = 0, row = 0] = name.split('_').map(Number);
         const isSeen =
           Math.abs((column + 0.5) * layer.size - longitude) < wide &&

@@ -1,6 +1,6 @@
 import { fileOf } from '../features/map/file.ts';
-import { filePath } from '../features/map/file-path.ts';
-import { type Group, groups } from '../features/map/groups.ts';
+import { filePath, neighborhoodsPath } from '../features/map/file-path.ts';
+import { type Group, groups, neighborhoods } from '../features/map/groups.ts';
 import { pictureOf } from '../features/map/picture.ts';
 import { mapOf } from '../features/map/view.ts';
 import { addressOf, countOf } from '../features/map/words.ts';
@@ -19,6 +19,12 @@ export const page: Page = {
   description: 'A map of the places work and curiosity have taken Chris Savoia.',
   main: mapOf(first),
   menu: { name: 'Map', place: 4 },
+  file: {
+    path: neighborhoodsPath,
+    content: JSON.stringify(
+      neighborhoods.map(({ name, longitude, latitude }) => [name, longitude, latitude]),
+    ),
+  },
 };
 
 const pageOf = (group: Group): Page => ({

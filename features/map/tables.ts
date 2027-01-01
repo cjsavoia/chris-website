@@ -30,6 +30,40 @@ export const area = pgTable(
   ],
 );
 
+export const landmarkStreet = pgTable(
+  'landmark_street',
+  {
+    area: text()
+      .notNull()
+      .references(() => area.name),
+    name: text().notNull(),
+  },
+  ({ name, area: within }) => [
+    primaryKey({ columns: [within, name] }),
+    check('landmark_street_must_have_a_name', sql`${name} ~ '\\S'`),
+  ],
+);
+
+export const neighborhood = pgTable(
+  'neighborhood',
+  {
+    area: text()
+      .notNull()
+      .references(() => area.name),
+    name: text().notNull(),
+    latitude: doublePrecision().notNull(),
+    longitude: doublePrecision().notNull(),
+  },
+  ({ name, area: within, latitude, longitude }) => [
+    primaryKey({ columns: [within, name] }),
+    check('neighborhood_must_have_a_name', sql`${name} ~ '\\S'`),
+    check(
+      'neighborhood_must_be_on_earth',
+      sql`${latitude} between -90 and 90 and ${longitude} between -180 and 180`,
+    ),
+  ],
+);
+
 export const place = pgTable(
   'place',
   {

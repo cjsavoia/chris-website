@@ -30,8 +30,8 @@
 
 .globe .bar {
   position: absolute;
-  bottom: 7rem;
-  left: 2rem;
+  top: 0.75rem;
+  right: 2.5rem;
   display: flex;
 }
 
@@ -82,9 +82,6 @@
   }
 
   .globe .bar {
-    top: 0.75rem;
     right: 1.25rem;
-    bottom: auto;
-    left: auto;
   }
 }

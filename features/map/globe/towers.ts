@@ -9,6 +9,7 @@ export type Tower<Target> = {
   readonly count: number;
   readonly isLit: boolean;
   readonly isPicked: boolean;
+  readonly isPlace: boolean;
   readonly text: string;
   readonly target: Target;
 };
@@ -31,9 +32,14 @@ const rings = [
   [14, 0.5],
 ] as const;
 
+const standingUp = (zoom: number): number =>
+  0.5 + 1.7 * Math.min(Math.max(Math.log(zoom / 900) / Math.log(5), 0), 1);
+
 const heightOf = ({ count, isPicked }: Tower<unknown>, zoom: number): number => {
   const height = base + Math.sqrt(isPicked ? Math.max(count, picked) : count) * perRoot;
-  return zoom > closeUpFrom ? (height * 2.2) / zoom : height / Math.max(zoom, 1) ** 0.75;
+  return zoom > closeUpFrom
+    ? (height * (isPicked ? 2.2 : standingUp(zoom))) / zoom
+    : height / Math.max(zoom, 1) ** 0.75;
 };
 
 export const tipOf = (camera: Camera, tower: Tower<unknown>, grown = 1): Spot | undefined =>

@@ -82,7 +82,7 @@ test('a place shows its note, opens in both maps and has its own link', async ({
     (await place.getByRole('link', { name: 'Apple Maps' }).getAttribute('href')) ?? '',
   );
   expect(apple.searchParams.get('query')).toBe('The Hot Club');
-  expect(apple.searchParams.get('center')).toBe('41.817,-71.402');
+  expect(apple.searchParams.get('center')).toBe('41.81725,-71.40166');
   const google = place.getByRole('link', { name: 'Google Maps' });
   await expect(google).toHaveAttribute('href', /query=The%20Hot%20Club%2C%20Providence$/);
   await page.reload();
@@ -123,7 +123,7 @@ test('a city and a place can be shared, and a city exported', async ({ page, req
     .getAttribute('href');
   const places = await (await request.get(file ?? '')).text();
   expect(places.match(/<Placemark>/g)).toHaveLength(25);
-  expect(places).toContain('<coordinates>-71.402,41.817</coordinates>');
+  expect(places).toContain('<coordinates>-71.40166,41.81725</coordinates>');
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'The Hot Club' }).click();
   await page.locator('[data-picked]').getByRole('button', { name: 'Share' }).click();

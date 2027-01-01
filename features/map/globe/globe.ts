@@ -1,27 +1,22 @@
 import type { Vector } from '../../../robot/matrix.ts';
 import type { Spot } from '../../../shared/robot/camera.ts';
-import { chosen, whenChosen } from '../../../shared/settings/switches.ts';
+import { whenChosen } from '../../../shared/settings/switches.ts';
 import { aimCamera, type Camera } from './camera.ts';
-import { closeUpFrom, drawCloseUp } from './close.ts';
+import { closeUpFrom } from './close.ts';
 import type { Stop } from './flight.ts';
-import { type Inks, type Pen, type Written, writeNames } from './names.ts';
-import type { Ridges } from './ridges.ts';
+import { boxOf, drawGround, type Ground, inksOf } from './ground.ts';
+import { type Box, type Pen, type Written, writeNames } from './names.ts';
+import { readingOrder } from './reading.ts';
 import { rimOf } from './rim.ts';
 import { crowdOf, middleOf, positionOf, reachOf } from './sphere.ts';
-import { clearnessOf, type Streets } from './streets.ts';
 import { type Labeled, targetAt } from './targets.ts';
-import { layers } from './tiles.ts';
 import { enableTouch } from './touch.ts';
 import { drawTowers, type Standing, type Tower, tipOf } from './towers.ts';
 import { createTraveler } from './traveler.ts';
-import type { World } from './world.ts';
 
-type Subject<Target> = {
+type Subject<Target> = Ground & {
   readonly canvas: HTMLCanvasElement;
   readonly pen: Pen;
-  readonly world: World;
-  readonly ridges: Ridges;
-  readonly streets: Streets | undefined;
   readonly covered: () => number;
   readonly isPhone: () => boolean;
   readonly towers: () => readonly Tower<Target>[];
@@ -45,20 +40,15 @@ const closest = { alone: 3000, crowd: 6000, picked: 9000 } as const;
 const room = { city: 0.74, wide: 0.55, onPhone: 0.52 } as const;
 const sharpest = 3;
 const nearest = 24_000;
+const inCityFrom = 100;
 const doubleTapZoom = 2.5;
-const pixelsPerName = { close: 28, far: 62 } as const;
-
-const inksOf = (canvas: HTMLElement): Inks => {
-  const { color, outlineColor } = getComputedStyle(canvas);
-  const { backgroundColor: page } = getComputedStyle(document.body);
-  return { ink: color, page, beam: outlineColor };
-};
+const pixelsPerName = 62;
 
 export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
-  const { canvas, pen, world, ridges, streets, covered, isPhone, towers, built, choose, moved } =
-    subject;
+  const { canvas, pen, covered, isPhone, towers, built, choose, moved } = subject;
   const traveler = createTraveler(home, { moved, landed: moved });
   let [width, height] = [0, 0];
+  let taken: Box | undefined;
   let isWaiting = false;
   let standing: readonly Standing<Target>[] = [];
   let written: readonly Written<Labeled<Target>>[] = [];
@@ -78,28 +68,13 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     const isClose = now.zoom > closeUpFrom;
     pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
     pen.clearRect(0, 0, width, height);
-    if (isClose) {
-      const clear = streets ? clearnessOf(now, layers.main) : 0;
-      if (clear < 1) {
-        drawCloseUp(pen, now, world, inks.ink, 1 - clear);
-      }
-      if (streets && clear > 0) {
-        streets.draw(now, inks.ink);
-        pen.drawImage(streets.picture, 0, 0, width, height);
-      }
-    } else {
-      ridges.draw(now, { ...inks, isDark: chosen().view !== 'light' });
-      pen.drawImage(ridges.picture, 0, 0, width, height);
-    }
+    drawGround(pen, now, subject, inks);
+    const isBuilt = built() >= towers().length;
+    canvas.toggleAttribute('data-in-city', now.zoom > inCityFrom && isBuilt);
     standing = drawTowers(pen, now, towers(), built(), inks);
-    const names = standing.map(({ tower: { text, isLit, target }, tip }) => ({
-      text,
-      target,
-      at: tip,
-      strong: isLit || !isClose,
-    }));
-    const most = Math.round(width / pixelsPerName[isClose ? 'close' : 'far']);
-    written = writeNames(pen, inks, names, { width, height, most });
+    const names = readingOrder(now, standing, subject.labels);
+    const most = isClose ? names.length : Math.round(width / pixelsPerName);
+    written = writeNames(pen, inks, names, { width, height, most, taken: taken ? [taken] : [] });
   };
 
   const repaint = () => {
@@ -139,7 +114,9 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     pinch: (scale, spot) => zoomAt(spot, scale, moveTo),
     doubleTap: (spot) => zoomAt(spot, doubleTapZoom, flyTo),
     tap: (spot) => {
-      paint();
+      if (isWaiting) {
+        paint();
+      }
       const target = targetAt(standing, written, spot);
       choose(target);
       return Boolean(target);
@@ -155,6 +132,7 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     isMoving: traveler.isMoving,
     fit: () => {
       [width, height] = [canvas.clientWidth, canvas.clientHeight];
+      taken = boxOf(canvas, canvas.nextElementSibling);
       const sharpness = Math.min(devicePixelRatio, sharpest);
       canvas.width = Math.round(width * sharpness);
       canvas.height = Math.round(height * sharpness);

@@ -9,6 +9,7 @@ import { chosen } from '../../shared/settings/switches.ts';
 import { buildOnto } from './building.ts';
 import { createCard } from './card.ts';
 import { type Choice, choiceAt } from './choice.ts';
+import { coveredBy } from './covering.ts';
 import { startEarth } from './earth.ts';
 import type { Globe } from './globe/globe.ts';
 import { fillHeader } from './header.ts';
@@ -23,6 +24,7 @@ import { countOf, slugOf } from './words.ts';
 const list = must(document, '.areas', HTMLElement);
 const search = must(document, '.find', HTMLElement);
 const stage = must(document, '.globe', HTMLElement);
+const canvas = must(stage, 'canvas', HTMLCanvasElement);
 const header = must(document, '.chosen', HTMLElement);
 const found = must(document, '.found', HTMLElement);
 const input = must(search, 'input', HTMLInputElement);
@@ -39,7 +41,7 @@ let arm: Arm | undefined;
 
 const isCity = () => choice?.areas.length === 1;
 const towers = () => towersFor(listing, choice, pointed ?? picked);
-const building = buildOnto(must(stage, 'canvas', HTMLCanvasElement), () => globe, towers);
+const building = buildOnto(canvas, () => globe, towers);
 
 const redraw = () => {
   if (arm && chosen().tool === 'laser') {
@@ -55,14 +57,6 @@ const card = createCard(must(document, '.map', HTMLElement), () => {
   setHash('');
   globe?.repaint();
 });
-
-const covered = () => {
-  if (!(picked && small.matches)) {
-    return 0;
-  }
-  const { bottom } = must(stage, 'canvas', HTMLCanvasElement).getBoundingClientRect();
-  return Math.max(bottom + scrollY - picked.item.getBoundingClientRect().top, 0);
-};
 
 const pick = (place: Place) => {
   card.open(place);
@@ -186,7 +180,7 @@ globe = await startEarth(stage, {
   towers,
   building,
   isPhone: () => small.matches,
-  covered,
+  covered: () => coveredBy(canvas, picked?.item),
   choose: openOnGlobe,
   moved: () => arm?.wake(),
 });

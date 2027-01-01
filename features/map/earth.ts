@@ -1,9 +1,13 @@
 import { must } from '../../shared/must.ts';
+import { load } from '../../shared/robot/load.ts';
 import type { Building } from './building.ts';
+import { neighborhoodsPath } from './file-path.ts';
 import { createGlobe, type Globe } from './globe/globe.ts';
+import { createLabels } from './globe/labels.ts';
 import { loadRelief } from './globe/relief.ts';
 import { createRidges } from './globe/ridges.ts';
 import { createStreets } from './globe/streets.ts';
+import { loadIndex } from './globe/tiles.ts';
 import type { Tower } from './globe/towers.ts';
 import { loadWorld } from './globe/world.ts';
 
@@ -36,13 +40,15 @@ export const startEarth = async <Target>(
     stage.hidden = true;
     return;
   }
+  const [index, neighborhoods] = await Promise.all([loadIndex(), load(neighborhoodsPath)]);
   let globe: Globe | undefined;
   globe = createGlobe({
     canvas,
     pen,
     world,
     ridges: createRidges(picture, gl, relief),
-    streets: createStreets(() => globe?.repaint()),
+    streets: createStreets(index, () => globe?.repaint()),
+    labels: createLabels(index, neighborhoods),
     covered,
     isPhone,
     towers,

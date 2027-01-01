@@ -110,6 +110,9 @@ position is easy to miss.
 Every area has a page, such as `/map/providence`, and so does every country with more than one. After adding an area,
 run `npm run pictures` and commit its picture. A test fails if you forget.
 
+If a place is somewhere new, get its streets too, with [uv](https://docs.astral.sh/uv/): `uv run features/map/streets.py`.
+It makes the streets of every place again, in about ten minutes.
+
 A company, a military base or a town visited for work has the kind `Work`. The rows are public, so a place never
 says what the work was or where anyone lives.
 
@@ -142,7 +145,9 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 | `ridges.ts`   | Draws the mountains as thin lines, one for each step in latitude, in WebGL |
 | `shaders.ts`  | Lifts those lines by how high the land is                                  |
 | `span.ts`     | Finds the part of the Earth in view, so that the rest is never drawn       |
-| `close.ts`    | Draws the ground near a city                                               |
+| `close.ts`    | Draws the coasts around a region                                           |
+| `tiles.ts`    | Loads the streets and the water in view                                    |
+| `streets.ts`  | Draws them as thin lines, in WebGL                                         |
 | `towers.ts`   | Stands a tower on each city, taller with more places, and on each place    |
 | `names.ts`    | Writes the names that have room, the most important ones first             |
 | `flight.ts`   | Plans the turn from one city to the next, rising over the way between them |
@@ -150,6 +155,10 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 | `traveler.ts` | Keeps where the visitor is                                                 |
 
 The laser builds the towers, and the gripper turns the Earth by its edge.
+
+`images/streets/` holds the main roads around every place in squares of a quarter of a degree, and all streets near it
+in smaller ones. They come from OpenStreetMap by way of [Overture Maps](https://overturemaps.org), under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/). A visitor only loads the squares in view.
 
 `world.svg` holds one path of straight lines in thousandths of a degree, with more detail near the places. It is
 made from [world-atlas](https://github.com/topojson/world-atlas) and

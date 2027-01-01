@@ -1,5 +1,5 @@
 {
-  "id": "914fb211-9508-4867-8b90-2d57a51ff852",
+  "id": "2942c0f0-2810-49cd-b226-dfe1376c41fd",
   "prevId": "63348292-a6f2-4fe4-ba5e-7c0a8396ab6a",
   "version": "7",
   "dialect": "postgresql",
@@ -326,6 +326,126 @@
         "area_must_be_within_something": {
           "name": "area_must_be_within_something",
           "value": "\"area\".\"within\" ~ '\\S'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.landmark_street": {
+      "name": "landmark_street",
+      "schema": "",
+      "columns": {
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "landmark_street_area_area_name_fk": {
+          "name": "landmark_street_area_area_name_fk",
+          "tableFrom": "landmark_street",
+          "tableTo": "area",
+          "columnsFrom": [
+            "area"
+          ],
+          "columnsTo": [
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "landmark_street_area_name_pk": {
+          "name": "landmark_street_area_name_pk",
+          "columns": [
+            "area",
+            "name"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "landmark_street_must_have_a_name": {
+          "name": "landmark_street_must_have_a_name",
+          "value": "\"landmark_street\".\"name\" ~ '\\S'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.neighborhood": {
+      "name": "neighborhood",
+      "schema": "",
+      "columns": {
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "neighborhood_area_area_name_fk": {
+          "name": "neighborhood_area_area_name_fk",
+          "tableFrom": "neighborhood",
+          "tableTo": "area",
+          "columnsFrom": [
+            "area"
+          ],
+          "columnsTo": [
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "neighborhood_area_name_pk": {
+          "name": "neighborhood_area_name_pk",
+          "columns": [
+            "area",
+            "name"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "neighborhood_must_have_a_name": {
+          "name": "neighborhood_must_have_a_name",
+          "value": "\"neighborhood\".\"name\" ~ '\\S'"
+        },
+        "neighborhood_must_be_on_earth": {
+          "name": "neighborhood_must_be_on_earth",
+          "value": "\"neighborhood\".\"latitude\" between -90 and 90 and \"neighborhood\".\"longitude\" between -180 and 180"
         }
       },
       "isRLSEnabled": false
