@@ -1,6 +1,6 @@
+import { enablePanel } from '../../settings/panel.ts';
 import { calm, small } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
-import { enablePanel } from '../../shared/settings/panel.ts';
 import { zapInto, zapOut } from './zap.ts';
 
 const roomToUnfold = 64;
@@ -55,7 +55,10 @@ export const foldTopics = (search: HTMLElement) => {
     }
   };
 
-  const { opener, isOpen } = enablePanel(search, toggle);
+  const { opener, isOpen } = enablePanel(search, {
+    closedBy: '[data-topic], [download]',
+    toggled: toggle,
+  });
 
   const scroll = (isAway: boolean) => {
     const wasFolded = isFolded();

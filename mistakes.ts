@@ -1,10 +1,12 @@
 import { mistakes as links } from './features/links/mistakes.ts';
 import type { Mistake } from './shared/mistake.ts';
 import { mistakes as robot } from './shared/robot/mistakes.ts';
+import { mistakes as program } from './shared/robot/program-mistakes.ts';
 
 export const mistakes: readonly Mistake[] = [
   ...links,
   ...robot,
+  ...program,
   {
     file: 'features/links/heading.css',
     from: 'font-size: 10vw;',
@@ -66,7 +68,7 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'Scan is dark and Drawing is light',
   },
   {
-    file: 'shared/settings/start.ts',
+    file: 'settings/remember.ts',
     from: 'option.value === readAddress(option.name)',
     to: 'option.defaultChecked',
     caughtBy: 'the address keeps the settings that were changed',
@@ -114,9 +116,21 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'on a phone, a button opens the menu',
   },
   {
-    file: 'shared/settings/browser.ts',
-    from: 'address.searchParams.set(option.name, option.value);',
+    file: 'settings/remember.ts',
+    from: 'address.searchParams.set(input.name, input.value);',
     to: '',
     caughtBy: 'the settings stay from page to page, in the address and nowhere else',
+  },
+  {
+    file: 'shared/settings/settings.ts',
+    from: "option('laser', 'Laser'), option('gripper', 'Gripper')",
+    to: "option('gripper', 'Gripper'), option('laser', 'Laser')",
+    caughtBy: 'the laser is the usual tool on every page with a robot',
+  },
+  {
+    file: 'settings/view.ts',
+    from: 'index === 0',
+    to: 'index === 1',
+    caughtBy: 'any site can describe its own settings, and the first option is the usual one',
   },
 ];

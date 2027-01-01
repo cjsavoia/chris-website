@@ -5,6 +5,17 @@ float nearness(vec3 world) {
 }
 `;
 
+const makeWay = `uniform sampler2D words;
+uniform highp vec2 screen;
+float shownBehindWords(float chance) {
+  float near = texture(words, vec2(gl_FragCoord.x, screen.y - gl_FragCoord.y) / screen).a;
+  return step(near, chance);
+}
+float fadedBehindWords() {
+  return 1.0 - texture(words, vec2(gl_FragCoord.x, screen.y - gl_FragCoord.y) / screen).a;
+}
+`;
+
 export const solidVertex = `#version 300 es
 layout(location = 0) in vec3 place;
 uniform mat4 pose;
@@ -31,6 +42,7 @@ uniform float size;
 uniform float sweep;
 uniform vec3 ink;
 ${nearness}out float strength;
+out float stays;
 void main() {
   vec4 world = pose * vec4(place, 1.0);
   vec3 normal = mat3(pose) * facing;
@@ -42,16 +54,18 @@ void main() {
   strength *= nearness(world.xyz);
   gl_Position = view * world;
   gl_PointSize = size * (0.75 + 0.5 * chance);
+  stays = fract(chance * 7.31);
 }`;
 
 export const pointFragment = `#version 300 es
 precision highp float;
 in float strength;
+in float stays;
 uniform vec3 ink;
 uniform float fade;
-out vec4 result;
+${makeWay}out vec4 result;
 void main() {
-  result = vec4(ink, clamp(strength * fade, 0.0, 1.0));
+  result = vec4(ink, clamp(strength * fade, 0.0, 1.0) * shownBehindWords(stays));
 }`;
 
 export const lineVertex = `#version 300 es
@@ -94,7 +108,7 @@ precision highp float;
 in float strength;
 uniform vec3 ink;
 uniform float fade;
-out vec4 result;
+${makeWay}out vec4 result;
 void main() {
-  result = vec4(ink, fade * strength);
+  result = vec4(ink, min(fade * strength, 1.0) * fadedBehindWords());
 }`;

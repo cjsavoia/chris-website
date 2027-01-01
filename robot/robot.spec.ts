@@ -36,7 +36,7 @@ for (const [name, tool] of Object.entries({ gripper, laser, pen })) {
       const gauge = createGauge(robot);
       for (const target of everywhere) {
         for (let time = 0; time < 0.7; time += frame) {
-          robot.moveTowards(target, frame, 6);
+          robot.moveTowards(target, frame, { speed: 6 });
           gauge.read(tool, frame);
         }
       }
@@ -52,7 +52,7 @@ test('the tool never passes 5 m/s, even with joints that could go faster', () =>
   const robot = createRobot({ model, tool: gripper, speed: 1, rules, start });
   const gauge = createGauge(robot);
   for (let time = 0; time < 1; time += frame) {
-    robot.moveTowards(towards([0.9, -0.9, 1.4]), frame, 6);
+    robot.moveTowards(towards([0.9, -0.9, 1.4]), frame, { speed: 6 });
     gauge.read(gripper, frame);
   }
   expect(gauge.peaks.tip).toBeCloseTo(5);

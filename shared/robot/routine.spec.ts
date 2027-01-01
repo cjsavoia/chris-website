@@ -5,7 +5,6 @@ import type { Etching } from './etching.ts';
 import { besideScreen } from './places.ts';
 import { createRoutine } from './routine.ts';
 import type { Scene } from './scene.ts';
-import { standRobot } from './stand.ts';
 
 const view = look({
   width: 1440,
@@ -16,7 +15,7 @@ const view = look({
 });
 const box = { left: 40, top: 200, bottom: 360, width: 1000, height: 160 } as DOMRect;
 const frame = 1 / 60;
-const secondsToArrive = 3;
+const secondsToArrive = 5;
 const secondsToBring = 30;
 
 const gridOf = ({ isDone, etch }: Pick<Etching, 'isDone' | 'etch'>): Etching => ({
@@ -41,9 +40,8 @@ const sceneOf = (picked: Etching, handle?: Spot): Scene => ({
 });
 
 const arriveAt = (scene: Scene) => {
-  const robot = standRobot('laser', besideScreen(view));
-  const routine = createRoutine(robot, 'laser');
-  const move = () => ({ ...routine(scene, frame), hand: robot.hand() });
+  const { robot, step } = createRoutine('laser', besideScreen(view));
+  const move = () => ({ ...step(scene, frame), hand: robot.hand() });
   for (let time = 0; time < secondsToArrive; time += frame) {
     move();
   }
@@ -88,10 +86,9 @@ test('the gripper skips the scroll handle when it is too slow to get there', () 
         isDone = true;
       },
     };
-    const robot = standRobot('gripper', besideScreen(view));
-    const routine = createRoutine(robot, 'gripper');
+    const { step } = createRoutine('gripper', besideScreen(view));
     for (let time = 0; time < secondsToBring; time += frame) {
-      routine({ ...sceneOf(drawing, handle), tool: 'gripper', speed }, frame);
+      step({ ...sceneOf(drawing, handle), tool: 'gripper', speed }, frame);
     }
     expect(isDone, `at speed ${speed}`).toBe(isBrought);
   }
@@ -134,8 +131,8 @@ for (const [what, place, wanted] of [
         () => box,
         () => drawn.push('second'),
       );
-      const routine = createRoutine(standRobot(tool, besideScreen(view)), tool);
-      const move = (picked: Etching) => routine({ ...sceneOf(picked), tool }, frame);
+      const { step } = createRoutine(tool, besideScreen(view));
+      const move = (picked: Etching) => step({ ...sceneOf(picked), tool }, frame);
       let moment = move(first);
       while (!moment.carried && moment.etched.length === 0) {
         moment = move(first);

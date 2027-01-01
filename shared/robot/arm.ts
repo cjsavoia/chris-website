@@ -10,7 +10,7 @@ import { besideScreen, edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
 import { createRoutine } from './routine.ts';
 import type { Scene } from './scene.ts';
-import { standRobot } from './stand.ts';
+import { createWords } from './words.ts';
 import { frameWriting, penIn, restBy } from './writing.ts';
 
 export type Wish = Omit<Scene, 'view' | 'writing'> & {
@@ -31,8 +31,9 @@ const faintest = { small: 0.2, large: 0.45 } as const;
 const toolDetail = { gripper: 5, laser: 1.5 } as const;
 const sweepSpeed = 1.1;
 const sweepEnd = 3;
-const slowestFrame = 0.1;
+const slowestFrame = 0.25;
 const longEnoughToFinish = 9;
+const stepsToFinish = 8;
 
 const loadParts = async (density: number): Promise<Parts | undefined> => {
   const loadModel = async (name: keyof typeof models, detail: number) => {
@@ -71,6 +72,11 @@ const frameView = (canvas: HTMLCanvasElement, small: boolean, name?: HTMLElement
   });
 };
 
+const spotOf = (view: View, tip: Vector): string => {
+  const { x, y } = view.toScreen(tip);
+  return `${Math.round(x)} ${Math.round(y)}`;
+};
+
 export const createArm = async ({ picture, beam, wish, name }: Place): Promise<Arm | undefined> => {
   const { small } = wish();
   const parts = await loadParts(small ? pointsPerSquareMeter.small : pointsPerSquareMeter.large);
@@ -85,9 +91,8 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   let view = frameView(picture, small, name);
   const writing = Boolean(name);
   const first = wish().tool;
-  const start = name ? restBy(view, name.getBoundingClientRect()) : besideScreen(view);
-  const robot = standRobot(first, start);
-  const routine = createRoutine(robot, first);
+  const start = name ? restBy(view, name.getBoundingClientRect(), first) : besideScreen(view);
+  const { robot, step } = createRoutine(first, start);
   const wires = new Map<Etching, Float32Array>();
   const cable = createCable(parts.laser);
   let sweep = 0;
@@ -112,12 +117,27 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const wireFor = (showsPen: boolean, carried: Etching | undefined, flange: Matrix) =>
     showsPen ? penIn(flange) : carried && carry(carried, flange);
 
+  const secondsSince = (now: number, calm: boolean): number =>
+    calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
+
+  const advance = (seconds: number) => {
+    const wanted = wish();
+    return { ...wanted, ...step({ view, writing, ...wanted }, seconds) };
+  };
+
+  const moveOn = (seconds: number) => {
+    let moment = advance(seconds);
+    for (let taken = 1; moment.calm && !moment.resting && taken < stepsToFinish; taken += 1) {
+      moment = advance(longEnoughToFinish);
+    }
+    return moment;
+  };
+
   const frame = (now: number): void => {
-    const { calm, style, ...wanted } = wish();
-    const seconds = calm ? longEnoughToFinish : Math.min((now - last) / 1000, slowestFrame);
+    const seconds = secondsSince(now, wish().calm);
     last = now;
     sweep += seconds * sweepSpeed;
-    const { tool, carried, etched, resting } = routine({ view, calm, writing, ...wanted }, seconds);
+    const { tool, carried, etched, resting, style, small: isSmall } = moveOn(seconds);
     const links = robot.links();
     const { tip, grip } = robot.hand();
     const flange = links.at(-1) ?? spin(0);
@@ -127,10 +147,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
     render?.({
       view,
       shapes: [
-        ...parts.arm.flatMap((part, index) => {
-          const pose = links[index];
-          return pose ? [{ part, pose }] : [];
-        }),
+        ...parts.arm.map((part, index) => ({ part, pose: links[index] ?? spin(0) })),
         ...mount(held, parts[held], links, grip),
         ...(fiber?.shapes ?? []),
       ],
@@ -139,10 +156,12 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
       ink: inkOf(picture),
       sweep,
       tip,
-      faintest: wanted.small ? faintest.small : faintest.large,
+      words: words(view),
+      faintest: isSmall ? faintest.small : faintest.large,
     });
     showBeam(beam, isPen ? [] : raysFrom(view, robot.hand(), etched));
     awake = !resting || sweep < sweepEnd || fiber?.isStill === false;
+    picture.dataset.rest = awake ? '' : spotOf(view, tip);
     if (awake) {
       requestAnimationFrame(frame);
     }
@@ -151,10 +170,13 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
   const wake = () => {
     if (!awake) {
       awake = true;
+      picture.dataset.rest = '';
       last = performance.now();
       requestAnimationFrame(frame);
     }
   };
+
+  const words = createWords(wake);
 
   const fit = () => {
     view = frameView(picture, wish().small, name);

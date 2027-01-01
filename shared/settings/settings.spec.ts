@@ -13,20 +13,36 @@ test('the settings stay from page to page, in the address and nowhere else', asy
   context,
 }) => {
   await page.goto('/');
-  await choose(page, 'Laser');
+  await choose(page, 'Gripper');
   await choose(page, 'Drawing, light');
-  await expect(page).toHaveURL('/?tool=laser&view=light');
+  await expect(page).toHaveURL('/?tool=gripper&view=light');
   await page.getByRole('link', { name: 'Bookmarks' }).click();
-  await expect(page).toHaveURL('/bookmarks?tool=laser&view=light');
+  await expect(page).toHaveURL('/bookmarks?tool=gripper&view=light');
   await choose(page, 'Grid');
   await page.getByRole('link', { name: 'Legal' }).click();
-  await expect(page).toHaveURL('/legal?view=light&tool=laser&layout=grid');
+  await expect(page).toHaveURL('/legal?view=light&tool=gripper&layout=grid');
   await isLight(page);
   await choose(page, 'Scan, dark');
   await page.getByRole('link', { name: 'Chris Savoia' }).click();
-  await expect(page).toHaveURL('/?layout=grid&tool=laser');
+  await expect(page).toHaveURL('/?layout=grid&tool=gripper');
   await isDark(page);
   expect(await context.storageState()).toEqual({ cookies: [], origins: [] });
+});
+
+test('the laser is the usual tool on every page with a robot, and an address can ask for the gripper', async ({
+  page,
+}) => {
+  await turnOffGraphics(page);
+  for (const path of ['/', '/bookmarks', '/contact']) {
+    for (const [address, tool] of [
+      [path, 'laser'],
+      [`${path}?tool=gripper`, 'gripper'],
+    ] as const) {
+      await page.goto(address);
+      await expect(page.locator('[name="tool"]').first()).toHaveValue('laser');
+      await expect(page.locator('[name="tool"]:checked'), address).toHaveValue(tool);
+    }
+  }
 });
 
 test('a page offers only the settings that do something there, the view first', async ({
@@ -81,7 +97,7 @@ test('the speed of the robot is a slider without units that stays from page to p
   await page.reload();
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(slider).toHaveValue('0');
-  await expect(page.locator('.switches')).toHaveText(/Laser\s*Speed\s*$/);
+  await expect(page.locator('.switches')).toHaveText(/Gripper\s*Speed\s*$/);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Bookmarks' }).click();
   await expect(page).toHaveURL('/bookmarks?speed=0');

@@ -9,6 +9,7 @@ import {
   solidFragment,
   solidVertex,
 } from './shaders.ts';
+import type { Words } from './words.ts';
 
 export type Style = 'drawing' | 'scan';
 export type Shape = { readonly part: Part; readonly pose: Matrix };
@@ -22,6 +23,7 @@ type Picture = {
   readonly sweep: number;
   readonly tip: Vector;
   readonly faintest: number;
+  readonly words: Words;
 };
 type Program = {
   readonly use: () => void;
@@ -80,6 +82,20 @@ const batchFrom = (
   return { array, count: faces?.length ?? values.length / width };
 };
 
+const textureFor = (gl: WebGL2RenderingContext) => {
+  let shown: number | undefined;
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return ({ image, version }: Words) => {
+    if (version !== shown) {
+      shown = version;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    }
+  };
+};
+
 export const createRenderer = (
   canvas: HTMLCanvasElement,
   parts: readonly Part[],
@@ -107,6 +123,7 @@ export const createRenderer = (
       },
     ]),
   );
+  const showWords = textureFor(gl);
   const wires = new Map<Float32Array, Batch>();
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.POLYGON_OFFSET_FILL);
@@ -161,6 +178,7 @@ export const createRenderer = (
 
   return (picture) => {
     const { view, shapes, wire, style } = picture;
+    showWords(picture.words);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     programs.solid.use();

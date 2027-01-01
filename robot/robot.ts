@@ -10,22 +10,33 @@ import {
   type Vector,
 } from './matrix.ts';
 import type { Joints, Model } from './model.ts';
-import { distanceBetween, ease, type Hand, partWay, type Target } from './motion.ts';
+import {
+  distanceBetween,
+  ease,
+  type Hand,
+  type Pace,
+  type Position,
+  partWay,
+  type Target,
+} from './motion.ts';
 import type { Rule } from './rules.ts';
 import type { Tool } from './tools.ts';
 
-export type Robot = {
+export type RobotState = {
   readonly hand: () => Target;
   readonly joints: () => Joints;
   readonly links: () => readonly Matrix[];
-  readonly linksAt: (target: Target) => readonly Matrix[];
+  readonly linksAt: (position: Position) => readonly Matrix[];
+  readonly tool: () => Tool;
   readonly toolSpeed: () => number;
-  readonly distanceTo: (target: Target) => number;
-  readonly moveTowards: (target: Target, seconds: number, pace?: number) => number;
+  readonly distanceTo: (position: Position) => number;
+};
+export type Robot = RobotState & {
+  readonly moveTowards: (target: Target, seconds: number, pace?: Partial<Pace>) => number;
   readonly setSpeed: (share: number) => void;
   readonly changeTool: (tool: Tool) => void;
 };
-type Setup = {
+export type Setup = {
   readonly model: Model;
   readonly tool: Tool;
   readonly speed: number;
@@ -38,6 +49,7 @@ const rounds = 6;
 const guesses = 9;
 const shortestStep = 0.001;
 const still: Vector = [0, 0, 0];
+const atRest = { velocity: still, turning: { direction: still, jaws: still } } as const;
 
 const turnBetween = (from: number, to: number): number =>
   Math.abs(Math.atan2(Math.sin(to - from), Math.cos(to - from)));
@@ -47,7 +59,7 @@ export const createRobot = ({ model, tool: first, speed, rules, start }: Setup):
   let tool = first;
   let toolSpeed = toolSpeeds.fastest;
 
-  const safely = (target: Target): Target => {
+  const safely = <Aim extends Position>(target: Aim): Aim => {
     let aim = target;
     for (let round = 0; round < rounds; round += 1) {
       for (const rule of rules) {
@@ -57,7 +69,7 @@ export const createRobot = ({ model, tool: first, speed, rules, start }: Setup):
     return aim;
   };
 
-  const jointsAt = ({ tip, direction, jaws }: Target): Joints => {
+  const jointsAt = ({ tip, direction, jaws }: Position): Joints => {
     const place = add(tip, direction, -tool.length);
     const [base, shoulder, elbow, wrist1, wrist2] = solve(lengths, { place, direction });
     const unrolled = poses(lengths, [base, shoulder, elbow, wrist1, wrist2, 0]);
@@ -66,7 +78,7 @@ export const createRobot = ({ model, tool: first, speed, rules, start }: Setup):
     return [base, shoulder, elbow, wrist1, wrist2, roll];
   };
 
-  let hand: Hand = { ...safely(start), velocity: still };
+  let hand: Hand = { ...safely(start), ...atRest };
   let joints = jointsAt(hand);
 
   const isAllowed = (next: Target, seconds: number): boolean =>
@@ -91,15 +103,23 @@ export const createRobot = ({ model, tool: first, speed, rules, start }: Setup):
     return furthest;
   };
 
-  const step = (target: Target, seconds: number, pace: number): Hand => {
+  const step = (target: Target, seconds: number, pace: Pace): Hand => {
     const wanted = ease(hand, target, seconds, pace);
     const whole = safely(wanted);
     if (isAllowed(whole, seconds)) {
-      return { ...whole, velocity: wanted.velocity };
+      return { ...whole, velocity: wanted.velocity, turning: wanted.turning };
     }
     const next = furthestAllowed(wanted, seconds);
-    const velocity = add(still, minus(next.tip, hand.tip), 1 / Math.max(seconds, shortestStep));
-    return { ...next, velocity };
+    const speedTo = (to: Vector, from: Vector): Vector =>
+      add(still, minus(to, from), 1 / Math.max(seconds, shortestStep));
+    return {
+      ...next,
+      velocity: speedTo(next.tip, hand.tip),
+      turning: {
+        direction: speedTo(next.direction, hand.direction),
+        jaws: speedTo(next.jaws, hand.jaws),
+      },
+    };
   };
 
   const setSpeed = (share: number) => {
@@ -112,12 +132,17 @@ export const createRobot = ({ model, tool: first, speed, rules, start }: Setup):
     hand: () => hand,
     joints: () => joints,
     links: () => poses(lengths, joints),
-    linksAt: (target) => poses(lengths, jointsAt(safely(target))),
+    linksAt: (position) => poses(lengths, jointsAt(safely(position))),
+    tool: () => tool,
     toolSpeed: () => toolSpeed,
-    distanceTo: (target) => distanceBetween(hand, target),
-    moveTowards: (target, seconds, pace = 1) => {
+    distanceTo: (position) => distanceBetween(hand, position),
+    moveTowards: (
+      target,
+      seconds,
+      { speed: share = 1, acceleration = Number.POSITIVE_INFINITY } = {},
+    ) => {
       const safe = safely(target);
-      hand = step(safe, seconds, pace);
+      hand = step(safe, seconds, { speed: share, acceleration });
       joints = jointsAt(hand);
       return distanceBetween(hand, safe);
     },

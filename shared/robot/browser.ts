@@ -20,6 +20,7 @@ const arm = await startRobot(
 if (arm) {
   drawing = await loadEtching(holder);
   arm.wake();
+  addEventListener('scroll', arm.wake, { passive: true });
   document.addEventListener('pointerdown', ({ target, clientX: x, clientY: y }) => {
     if (!(target instanceof Element && target.closest('.look'))) {
       tapped = { x, y };

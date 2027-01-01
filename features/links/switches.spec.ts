@@ -33,21 +33,21 @@ test('Scan is dark and Drawing is light, whatever the device prefers', async ({ 
 test('a button in the search bar opens the settings, and a pick closes them', async ({ page }) => {
   await page.goto('/bookmarks');
   const opener = page.getByRole('button', { name: 'Settings' });
-  const laser = page.locator('[value="laser"]');
+  const gripper = page.locator('[value="gripper"]');
   await expect(opener).toBeVisible();
   const [bar, button] = [await measure(page.getByRole('searchbox')), await measure(opener)];
   expect(button.left).toBeGreaterThan((bar.left + bar.right) / 2);
   expect(button.right).toBeCloseTo(bar.right, 1);
-  await expect(laser).toBeHidden();
+  await expect(gripper).toBeHidden();
   await opener.click();
   await page.keyboard.press('Escape');
-  await expect(laser).toBeHidden();
+  await expect(gripper).toBeHidden();
   await opener.click();
   await page.getByRole('heading', { name: 'Bookmarks' }).click();
-  await expect(laser).toBeHidden();
-  await choose(page, 'Laser');
-  await expect(laser).toBeHidden();
-  await expect(laser).toBeChecked();
+  await expect(gripper).toBeHidden();
+  await choose(page, 'Gripper');
+  await expect(gripper).toBeHidden();
+  await expect(gripper).toBeChecked();
 });
 
 test('every bar curves around its chosen pill with the same gap on each side', async ({ page }) => {
@@ -85,7 +85,7 @@ test('each switch is a pair of equal halves, with its label outside', async ({ p
   const panel = await measure(page.locator('.settings'));
   for (const [name, options] of [
     ['Layout', ['List', 'Grid']],
-    ['Tool', ['Gripper', 'Laser']],
+    ['Tool', ['Laser', 'Gripper']],
     ['View', ['Scan, dark', 'Drawing, light']],
   ] as const) {
     const group = page.getByRole('radiogroup', { name });

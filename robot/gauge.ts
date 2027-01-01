@@ -1,6 +1,6 @@
 import { add, axisOf, hypotenuseOf, minus, originOf, spin, type Vector } from './matrix.ts';
 import { type Joints, type Model, ur10g1750 } from './model.ts';
-import type { Robot } from './robot.ts';
+import type { RobotState } from './robot.ts';
 import type { Tool } from './tools.ts';
 
 const inDegrees = (angle: number): number => (angle * 180) / Math.PI;
@@ -9,7 +9,7 @@ const turnBetween = (from: number, to: number): number =>
 const fromStraight = (angle: number): number =>
   inDegrees(Math.asin(Math.min(1, Math.abs(Math.sin(angle)))));
 
-export const createGauge = (robot: Robot, { lengths }: Model = ur10g1750) => {
+export const createGauge = (robot: RobotState, { lengths }: Model = ur10g1750) => {
   let before: { readonly tool: Tool; readonly tip: Vector; readonly joints: Joints } | undefined;
   const joints = [0, 0, 0, 0, 0, 0];
   const peaks = { tip: 0, joints };

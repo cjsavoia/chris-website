@@ -8,8 +8,14 @@ const raysAtOnce = 7;
 const lensRadius = 0.04;
 const mirrorsBehindLens = 0.11;
 
-const throughLens = (view: View, { tip, direction }: Lens, to: Spot): Spot => {
-  const mirrors = add(tip, direction, -mirrorsBehindLens);
+const mirrorsOf = ({ tip, direction }: Lens): Vector => add(tip, direction, -mirrorsBehindLens);
+
+export const angleOff = (view: View, lens: Lens, to: Spot): number =>
+  Math.acos(dot(lens.direction, unit(minus(view.toWorld(to), mirrorsOf(lens)))));
+
+const throughLens = (view: View, lens: Lens, to: Spot): Spot => {
+  const { tip, direction } = lens;
+  const mirrors = mirrorsOf(lens);
   const beam = minus(view.toWorld(to), mirrors);
   const inLens = minus(add(mirrors, beam, mirrorsBehindLens / dot(beam, direction)), tip);
   const aside = Math.min(hypotenuseOf(inLens), lensRadius);

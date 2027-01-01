@@ -6,7 +6,7 @@ import type { Etching } from './etching.ts';
 import { besideScreen } from './places.ts';
 import { createRoutine } from './routine.ts';
 import type { Scene } from './scene.ts';
-import { type Choosable, standRobot, tools } from './stand.ts';
+import { type Choosable, tools } from './stand.ts';
 
 const slowest = 0.25;
 const frame = 1 / 60;
@@ -60,9 +60,8 @@ const cardsOn = ({ width, height, small, across }: Screen): readonly Etching[] =
 const watch = (screen: Screen, first: Choosable, speed: number) => {
   const view = viewOf(screen);
   const cards = cardsOn(screen);
-  const robot = standRobot(first, besideScreen(view));
+  const { robot, step } = createRoutine(first, besideScreen(view));
   const gauge = createGauge(robot);
-  const move = createRoutine(robot, first);
   const other = first === 'laser' ? 'gripper' : 'laser';
   for (let time = 0; time < seconds; time += frame) {
     const scrolling = time % 6 > 4.5;
@@ -76,7 +75,7 @@ const watch = (screen: Screen, first: Choosable, speed: number) => {
       hurry: 1.7,
       calm: false,
     };
-    gauge.read(tools[move(scene, frame).tool], frame);
+    gauge.read(tools[step(scene, frame).tool], frame);
   }
   return gauge;
 };
@@ -100,10 +99,10 @@ test('the gripper brings every drawing on every screen, at any speed', () => {
     for (const screen of screens) {
       const cards = cardsOn(screen);
       const view = viewOf(screen);
-      const move = createRoutine(standRobot('gripper', besideScreen(view)), 'gripper');
+      const { step } = createRoutine('gripper', besideScreen(view));
       const scene = { view, tool: 'gripper', speed, handle: undefined, hurry: 1.7 } as const;
       for (let time = 0; time < cards.length * secondsEach; time += frame) {
-        move({ ...scene, picked: cards.find(({ isDone }) => !isDone()), calm: false }, frame);
+        step({ ...scene, picked: cards.find(({ isDone }) => !isDone()), calm: false }, frame);
       }
       const missing = cards.filter(({ isDone }) => !isDone());
       expect(missing, `${screen.width} wide at speed ${speed}`).toHaveLength(0);
