@@ -40,15 +40,7 @@ test('a visitor saves a contact card with a picture, and no phone number', async
   }
   expect(file).not.toMatch(/^(TEL|ADR)/m);
   const [, picture = ''] = card.find((line) => line.startsWith('PHOTO'))?.split(':') ?? [];
-  await page.goto('about:blank');
-  const size = await page.evaluate((data) => {
-    const image = new Image();
-    image.src = `data:image/jpeg;base64,${data}`;
-    return image.decode().then(
-      () => [image.naturalWidth, image.naturalHeight],
-      ({ message }) => message,
-    );
-  }, picture);
-  expect(size).toEqual([400, 400]);
-  expect(Buffer.from(picture, 'base64').includes('Exif')).toBe(false);
+  const wanted = await readFile('features/contact/headshot.jpg');
+  expect(Buffer.from(picture, 'base64').equals(wanted)).toBe(true);
+  expect(wanted.includes('Exif')).toBe(false);
 });
