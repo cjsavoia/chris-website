@@ -9,21 +9,18 @@ export const solidVertex = `#version 300 es
 layout(location = 0) in vec3 place;
 uniform mat4 pose;
 uniform mat4 view;
+${nearness}out float strength;
 void main() {
-  gl_Position = view * pose * vec4(place, 1.0);
-}`;
-
-export const solidFragment = `#version 300 es
-precision highp float;
-out vec4 result;
-void main() {
-  result = vec4(0.0);
+  vec4 world = pose * vec4(place, 1.0);
+  strength = nearness(world.xyz);
+  gl_Position = view * world;
 }`;
 
 export const pointVertex = `#version 300 es
 layout(location = 0) in vec3 place;
 layout(location = 1) in vec3 facing;
 layout(location = 2) in float chance;
+layout(location = 3) in float finish;
 uniform mat4 pose;
 uniform mat4 view;
 uniform vec3 eye;
@@ -31,6 +28,7 @@ uniform float size;
 uniform float sweep;
 uniform vec3 ink;
 ${nearness}out float strength;
+const float shine[4] = float[](0.1, 0.75, 1.4, 1.9);
 void main() {
   vec4 world = pose * vec4(place, 1.0);
   vec3 normal = mat3(pose) * facing;
@@ -38,7 +36,7 @@ void main() {
   float lit = max(dot(normal, normalize(vec3(-0.5, -0.45, 0.74))), 0.0);
   float shade = ink.r > 0.5 ? lit : 1.0 - lit;
   float edge = sweep - world.z - chance * 0.05;
-  strength = (0.2 + 0.5 * shade + 0.85 * rim) * step(0.0, edge) + 0.9 * exp(-abs(edge) * 34.0) * step(0.0, edge);
+  strength = shine[int(finish)] * (0.2 + 0.5 * shade + 0.85 * rim) * step(0.0, edge) + 0.9 * exp(-abs(edge) * 34.0) * step(0.0, edge);
   strength *= nearness(world.xyz);
   gl_Position = view * world;
   gl_PointSize = size * (0.75 + 0.5 * chance);
@@ -65,6 +63,7 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform vec2 screen;
 uniform float size;
+uniform float sweep;
 ${nearness}out float strength;
 void main() {
   vec4 start = pose * vec4(from, 1.0);
@@ -80,12 +79,13 @@ void main() {
   vec4 place = atEnd ? b : a;
   vec2 shift = vec2(-along.y, along.x) * side + along * (atEnd ? 0.5 : -0.5);
   place.xy += shift * size / screen * place.w;
-  strength = nearness(atEnd ? end.xyz : start.xyz);
+  vec3 world = atEnd ? end.xyz : start.xyz;
+  strength = nearness(world) * step(world.z, sweep);
   bool shown = always > 0.5 || seenOne * seenTwo <= 0.0;
   gl_Position = shown ? place : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
-export const lineFragment = `#version 300 es
+export const flatFragment = `#version 300 es
 precision highp float;
 in float strength;
 uniform vec3 ink;

@@ -1,14 +1,7 @@
 import type { Matrix, Vector } from '../../robot/matrix.ts';
 import type { View } from './camera.ts';
-import type { Part } from './mesh.ts';
-import {
-  lineFragment,
-  lineVertex,
-  pointFragment,
-  pointVertex,
-  solidFragment,
-  solidVertex,
-} from './shaders.ts';
+import type { Finish, Part } from './mesh.ts';
+import { flatFragment, lineVertex, pointFragment, pointVertex, solidVertex } from './shaders.ts';
 
 export type Style = 'drawing' | 'scan';
 export type Shape = { readonly part: Part; readonly pose: Matrix };
@@ -27,7 +20,23 @@ type Program = {
   readonly use: () => void;
   readonly at: (name: string) => WebGLUniformLocation | null;
 };
+type Layer = 'solid' | 'seams' | Finish | Style;
 type Batch = { readonly array: WebGLVertexArrayObject; readonly count: number };
+
+const everywhere = 10;
+const slack = { sealed: { slope: 6, depth: 3000 }, plain: { slope: 1.5, depth: 4 } } as const;
+const looks: Readonly<Record<Style, readonly (readonly [Layer, number])[]>> = {
+  drawing: [
+    ['rubber', 0.85],
+    ['dark', 0.07],
+    ['blue', 0.2],
+    ['drawing', 0.95],
+  ],
+  scan: [
+    ['scan', 0.95],
+    ['seams', 0.6],
+  ],
+};
 
 const programFrom = (gl: WebGL2RenderingContext, sources: readonly [string, string]): Program => {
   const program = gl.createProgram();
@@ -82,59 +91,75 @@ export const createRenderer = (
   if (!gl) {
     return;
   }
+  const solid = programFrom(gl, [solidVertex, flatFragment]);
+  const line = programFrom(gl, [lineVertex, flatFragment]);
   const programs = {
-    solid: programFrom(gl, [solidVertex, solidFragment]),
+    solid,
+    rubber: solid,
+    dark: solid,
+    metal: solid,
+    blue: solid,
     scan: programFrom(gl, [pointVertex, pointFragment]),
-    drawing: programFrom(gl, [lineVertex, lineFragment]),
+    seams: line,
+    drawing: line,
   };
   const lines = (edges: Float32Array) => batchFrom(gl, edges, [3, 3, 3, 3, 1], { perLine: true });
+  const patch = ({ places, patches }: Part, finish: Finish) =>
+    batchFrom(gl, places, [3], { faces: patches[finish] });
   const batches = new Map(
     parts.map((part) => [
       part,
       {
         solid: batchFrom(gl, part.places, [3], { faces: part.faces }),
-        scan: batchFrom(gl, part.points, [3, 3, 1]),
+        rubber: patch(part, 'rubber'),
+        dark: patch(part, 'dark'),
+        metal: patch(part, 'metal'),
+        blue: patch(part, 'blue'),
+        scan: batchFrom(gl, part.points, [3, 3, 1, 1]),
+        seams: lines(part.seams),
         drawing: lines(part.edges),
       },
     ]),
   );
   const wires = new Map<Float32Array, Batch>();
   gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.POLYGON_OFFSET_FILL);
-  gl.polygonOffset(1.5, 4);
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const drawBatch = (kind: 'solid' | Style, { array, count }: Batch, pose: Matrix) => {
-    gl.uniformMatrix4fv(programs[kind].at('pose'), false, pose);
+  const drawBatch = (layer: Layer, { array, count }: Batch, pose: Matrix) => {
+    gl.uniformMatrix4fv(programs[layer].at('pose'), false, pose);
     gl.bindVertexArray(array);
-    if (kind === 'solid') {
-      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-    } else if (kind === 'scan') {
+    if (layer === 'scan') {
       gl.drawArrays(gl.POINTS, 0, count);
-    } else {
+    } else if (layer === 'drawing' || layer === 'seams') {
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    } else {
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
     }
   };
 
-  const drawShapes = (kind: 'solid' | Style, shapes: readonly Shape[]) => {
+  const drawShapes = (layer: Layer, shapes: readonly Shape[]) => {
     for (const { part, pose } of shapes) {
       const batch = batches.get(part);
-      if (batch) {
-        drawBatch(kind, batch[kind], pose);
+      if (batch && batch[layer].count > 0) {
+        const { slope, depth } = part.patches.rubber.length > 0 ? slack.sealed : slack.plain;
+        gl.polygonOffset(slope, depth);
+        drawBatch(layer, batch[layer], pose);
       }
     }
   };
 
-  const prepare = (kind: Style, { view, ink, sweep, tip, faintest }: Picture) => {
-    const program = programs[kind];
+  const prepare = (layer: Layer, { view, ink, style, sweep, tip, faintest }: Picture) => {
+    const program = programs[layer];
     program.use();
     gl.uniformMatrix4fv(program.at('view'), false, view.matrix);
     gl.uniform3fv(program.at('eye'), view.eye);
     gl.uniform3fv(program.at('ink'), ink);
     gl.uniform2f(program.at('screen'), canvas.width, canvas.height);
-    gl.uniform1f(program.at('size'), view.sharpness * (kind === 'scan' ? 1 : 1.2));
-    gl.uniform1f(program.at('sweep'), sweep);
+    gl.uniform1f(program.at('size'), view.sharpness * (layer === 'scan' ? 1 : 1.2));
+    gl.uniform1f(program.at('sweep'), style === 'scan' ? sweep : everywhere);
     gl.uniform3fv(program.at('tip'), tip);
     gl.uniform1f(program.at('faintest'), faintest);
     return program;
@@ -143,24 +168,25 @@ export const createRenderer = (
   const drawWire = (picture: Picture, { weight, edges, pose }: Wire) => {
     const batch = wires.get(edges) ?? lines(edges);
     wires.set(edges, batch);
-    const program = prepare('drawing', picture);
+    const program = prepare('drawing', { ...picture, sweep: everywhere });
     gl.uniform1f(program.at('fade'), 1);
     gl.uniform1f(program.at('size'), weight * picture.view.sharpness);
     drawBatch('drawing', batch, pose);
   };
 
   return (picture) => {
-    const { view, shapes, wire, style } = picture;
+    const { shapes, wire, style } = picture;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    programs.solid.use();
-    gl.uniformMatrix4fv(programs.solid.at('view'), false, view.matrix);
+    prepare('solid', picture);
     gl.colorMask(false, false, false, false);
     drawShapes('solid', shapes);
     gl.colorMask(true, true, true, true);
     gl.depthMask(false);
-    gl.uniform1f(prepare(style, picture).at('fade'), 0.95);
-    drawShapes(style, shapes);
+    for (const [layer, strength] of looks[style]) {
+      gl.uniform1f(prepare(layer, picture).at('fade'), strength);
+      drawShapes(layer, shapes);
+    }
     if (wire) {
       drawWire(picture, wire);
     }
