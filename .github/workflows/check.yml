@@ -29,7 +29,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        browser: [chrome, safari]
+        part: [1, 2, 3]
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
@@ -44,11 +45,11 @@ jobs:
       - run: npm ci
       - name: Get any browser newer than the image
         run: npx playwright install chromium webkit
-      - run: npm test -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
+      - run: npm test -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}/3
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results-${{ matrix.part }}
+          name: test-results-${{ matrix.browser }}-${{ matrix.part }}
           path: test-results/
   check:
     if: ${{ always() && !github.event.pull_request.draft }}

@@ -35,7 +35,7 @@ npm run dev
 | `npm run pictures` | Takes the picture each city and country shows when it is shared |
 
 Tests run in Chrome and in Safari's engine. One that never opens a page, such as the robot's motion, or whose file ends
-in `.chrome.spec.ts` runs in Chrome only. GitHub splits the tests over four machines.
+in `.chrome.spec.ts` runs in Chrome only. GitHub splits the tests over six machines, three for each browser.
 
 The robot and the globe's land move in every test but are not drawn, because drawing them took most of the time. A test
 that looks at them says `test.use({ isDrawn: true })`, and fails with a reminder when it forgets.
