@@ -30,31 +30,6 @@ const waysOut: Record<string, (page: Page) => Promise<unknown>> = {
 
 test.beforeEach(({ page }) => page.setViewportSize({ width: 390, height: 844 }));
 
-for (const [name, leave] of Object.entries(waysOut)) {
-  test(`${name} leads from a city back to the same list and the same globe`, async ({ page }) => {
-    await page.goto('/map');
-    await isStill(page);
-    await zoomIn(page).click();
-    await isStill(page);
-    const before = await drawn(page);
-    await page.locator('.areas').getByRole('button', { name: 'Big US cities' }).click();
-    const row = page.locator('.areas > li', { hasText: 'Nashville' });
-    await row.evaluate((one) => one.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    const scroll = await page.evaluate(() => scrollY);
-    expect(scroll).toBeGreaterThan(200);
-    await row.getByRole('heading', { level: 2 }).click();
-    await expect(page).toHaveURL('/map/nashville');
-    await leave(page);
-    await expect(page).toHaveURL('/map');
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll);
-    await expect(row).toBeInViewport();
-    if (!name.includes('country')) {
-      await expect(row).toHaveAttribute('data-from');
-    }
-    await expect.poll(() => drawn(page)).toBe(before);
-  });
-}
-
 test('zooming all the way out of a city leads back to everywhere', async ({ page }) => {
   await page.goto('/map/providence');
   for (let step = 0; step < 14 && page.url().endsWith('/providence'); step++) {
@@ -76,26 +51,6 @@ test('the search bar leads up to the city and its country, and leaves the place 
   await expect(page.locator('[data-picked]')).toHaveCount(0);
   await steps(page).getByRole('link', { name: 'United States', exact: true }).click();
   await expect(page).toHaveURL('/map/united-states');
-});
-
-test('two taps on plus go from a city to its streets, and two on minus bring the same view back', async ({
-  page,
-}) => {
-  await page.goto('/map/providence');
-  await page.waitForLoadState('networkidle');
-  await isStill(page);
-  const before = await pixels(page);
-  await zoomIn(page).click();
-  await zoomIn(page).click();
-  await isStill(page);
-  expect(await pixels(page)).not.toEqual(before);
-  expect(zoomStep ** 2).toBeGreaterThan(8);
-  await zoomOut(page).click();
-  await zoomOut(page).click();
-  await isStill(page);
-  const after = await pixels(page);
-  const changed = after.filter((part, at) => Math.abs(part - (before[at] ?? 0)) > 64);
-  expect(changed.length / after.length).toBeLessThan(0.002);
 });
 
 test('the robot leaves when a visitor picks a city, and stays away', async ({ page }) => {
@@ -130,4 +85,53 @@ test('a place found by searching opens in its city, and back leads to the same s
   await expect(page).toHaveURL('/map');
   await expect(search).toHaveValue('hot club');
   await expect(page.getByRole('link', { name: 'The Hot Club' })).toBeVisible();
+});
+
+test.describe(() => {
+  test.use({ isDrawn: true });
+
+  for (const [name, leave] of Object.entries(waysOut)) {
+    test(`${name} leads from a city back to the same list and the same globe`, async ({ page }) => {
+      await page.goto('/map');
+      await isStill(page);
+      await zoomIn(page).click();
+      await isStill(page);
+      const before = await drawn(page);
+      await page.locator('.areas').getByRole('button', { name: 'Big US cities' }).click();
+      const row = page.locator('.areas > li', { hasText: 'Nashville' });
+      await row.evaluate((one) => one.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const scroll = await page.evaluate(() => scrollY);
+      expect(scroll).toBeGreaterThan(200);
+      await row.getByRole('heading', { level: 2 }).click();
+      await expect(page).toHaveURL('/map/nashville');
+      await leave(page);
+      await expect(page).toHaveURL('/map');
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll);
+      await expect(row).toBeInViewport();
+      if (!name.includes('country')) {
+        await expect(row).toHaveAttribute('data-from');
+      }
+      await expect.poll(() => drawn(page)).toBe(before);
+    });
+  }
+
+  test('two taps on plus go from a city to its streets, and two on minus bring the same view back', async ({
+    page,
+  }) => {
+    await page.goto('/map/providence');
+    await page.waitForLoadState('networkidle');
+    await isStill(page);
+    const before = await pixels(page);
+    await zoomIn(page).click();
+    await zoomIn(page).click();
+    await isStill(page);
+    expect(await pixels(page)).not.toEqual(before);
+    expect(zoomStep ** 2).toBeGreaterThan(8);
+    await zoomOut(page).click();
+    await zoomOut(page).click();
+    await isStill(page);
+    const after = await pixels(page);
+    const changed = after.filter((part, at) => Math.abs(part - (before[at] ?? 0)) > 64);
+    expect(changed.length / after.length).toBeLessThan(0.002);
+  });
 });

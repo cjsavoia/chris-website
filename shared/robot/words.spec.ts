@@ -9,7 +9,7 @@ import {
   stopTime,
 } from './alone.ts';
 
-test.use({ bypassCSP: true });
+test.use({ bypassCSP: true, isDrawn: true });
 
 const leastContrast = 4.5;
 const betweenLooks = 150;

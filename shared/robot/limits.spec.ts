@@ -104,8 +104,9 @@ test('the gripper brings every drawing on every screen, at any speed', () => {
       const view = viewOf(screen);
       const { step } = createRoutine('gripper', besideScreen(view));
       const scene = { view, room, tool: 'gripper', speed, handle: undefined, hurry: 1.7 } as const;
-      for (let time = 0; time < cards.length * secondsEach; time += frame) {
-        step({ ...scene, picked: cards.find(({ isDone }) => !isDone()), calm: false }, frame);
+      const next = () => cards.find(({ isDone }) => !isDone());
+      for (let time = 0; next() && time < cards.length * secondsEach; time += frame) {
+        step({ ...scene, picked: next(), calm: false }, frame);
       }
       const missing = cards.filter(({ isDone }) => !isDone());
       expect(missing, `${screen.width} wide at speed ${speed}`).toHaveLength(0);

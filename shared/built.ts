@@ -15,3 +15,8 @@ export const robotPages = mainPages.filter((path) => contentOf(path).includes('c
 export const pagesWithHeading = mainPages.filter((path) =>
   contentOf(path).includes('<small>by <a href="/">'),
 );
+export const limits: Partial<Record<string, number>> = Object.assign(
+  {},
+  ...globSync('features/*/limits.json').map((file) => JSON.parse(readFileSync(file, 'utf8'))),
+);
+export const sizedPages = Object.keys(limits);

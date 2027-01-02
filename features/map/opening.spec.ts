@@ -6,6 +6,8 @@ import { farthest, home, origin } from './globe/home.ts';
 import { onSphere } from './globe/sphere.ts';
 import { focusAt, standTowers, type Tower } from './globe/towers.ts';
 
+test.use({ isDrawn: true });
+
 const phone = { width: 390, height: 425, isPhone: true, above: 160 };
 const cities = {
   Boston: { longitude: -71.06, latitude: 42.36 },
@@ -42,41 +44,24 @@ const redPixels = (page: Page) =>
     ).length;
   });
 
-const watchOpening = async (page: Page, isTouched: boolean) => {
+const openWithoutRobot = async (page: Page) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.route('**/models/*.bin', () => {});
-  await page.addInitScript((touches) => {
-    const countRed = (globe: HTMLCanvasElement): number => {
-      const { width, height } = globe;
-      const pixels = globe.getContext('2d')?.getImageData(0, 0, width, height).data ?? [];
-      let count = 0;
-      for (let at = 0; at < pixels.length; at += 4) {
-        count += Number((pixels[at] ?? 0) > 200 && (pixels[at + 1] ?? 255) < 110);
-      }
-      return count;
-    };
-    let start = 0;
-    const look = setInterval(() => {
-      const globe = document.querySelector<HTMLCanvasElement>('.globe canvas[data-still]');
-      const count = globe ? countRed(globe) : 0;
-      if (globe && start === 0) {
-        start = performance.now();
-        document.body.dataset.first = String(count);
-        if (touches) {
-          dispatchEvent(new Event('pointerdown'));
-        }
-      } else if (count > 1000) {
-        document.body.dataset.opened = String(performance.now() - start);
-        clearInterval(look);
-      }
-    }, 100);
-  }, isTouched);
+  await page.addInitScript(() => {
+    const { setTimeout: wait } = window;
+    const isLong = (delay: number) => delay >= 1000;
+    Object.assign(window, {
+      setTimeout: (act: () => void, delay = 0) =>
+        isLong(delay) ? addEventListener('patience-is-over', act) : wait(act, delay),
+    });
+  });
   await page.goto('/map');
-  const body = page.locator('body');
-  await expect(body).toHaveAttribute('data-opened', /\d/, { timeout: 10_000 });
-  await expect(body).toHaveAttribute('data-first', '0');
-  return Number(await body.getAttribute('data-opened'));
+  await expect(canvas(page)).toHaveAttribute('data-still');
+  expect(await redPixels(page)).toBe(0);
 };
+const dispatch = (page: Page, event: string) =>
+  page.evaluate((name) => dispatchEvent(new Event(name)), event);
+const expectEveryDot = (page: Page) => expect.poll(() => redPixels(page)).toBeGreaterThan(1000);
 
 test('the globe opens over the East Coast, with Boston in clear view', () => {
   for (const frame of [phone, { width: 1000, height: 900, isPhone: false }]) {
@@ -100,11 +85,15 @@ test('the laser reaches Boston first, and cities far away later', () => {
 });
 
 test('the dots wait for the laser, and are all there if it never comes', async ({ page }) => {
-  expect(await watchOpening(page, false)).toBeGreaterThan(1000);
+  await openWithoutRobot(page);
+  await dispatch(page, 'patience-is-over');
+  await expectEveryDot(page);
 });
 
 test('a touch on the globe finishes the opening at once', async ({ page }) => {
-  expect(await watchOpening(page, true)).toBeLessThan(1000);
+  await openWithoutRobot(page);
+  await dispatch(page, 'pointerdown');
+  await expectEveryDot(page);
 });
 
 test('with less motion, every dot is there from the start', async ({ page }) => {

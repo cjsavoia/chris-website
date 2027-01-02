@@ -34,7 +34,11 @@ npm run dev
 | `npm run check`    | Both, exactly as GitHub runs them                               |
 | `npm run pictures` | Takes the picture each city and country shows when it is shared |
 
-Tests that never open a page, such as the robot's motion, run in Chrome only. The rest also run in Safari's engine.
+Tests run in Chrome and in Safari's engine. One that never opens a page, such as the robot's motion, or whose file ends
+in `.chrome.spec.ts` runs in Chrome only. GitHub splits the tests over four machines.
+
+The robot and the globe's land move in every test but are not drawn, because drawing them took most of the time. A test
+that looks at them says `test.use({ isDrawn: true })`, and fails with a reminder when it forgets.
 
 After changing the tests, run `npm run test:breaks`. It breaks copies of the site on purpose and expects a
 test to fail each time.

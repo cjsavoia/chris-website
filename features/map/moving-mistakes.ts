@@ -76,6 +76,12 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the dots wait for the laser, and are all there if it never comes',
   },
   {
+    file: 'features/map/opening.ts',
+    from: "['pointerdown', 'wheel', 'scroll']",
+    to: "['wheel', 'scroll']",
+    caughtBy: 'a touch on the globe finishes the opening at once',
+  },
+  {
     file: 'features/map/layout.css',
     from: 'top: calc(var(--least) - var(--tall));',
     to: 'top: auto;',
@@ -116,7 +122,7 @@ export const mistakes: readonly Mistake[] = [
     file: 'features/map/globe/fit.ts',
     from: '(isInView && !isHalfway(camera))',
     to: 'isInView',
-    caughtBy: 'no city opens halfway between its land and its streets, on a phone',
+    caughtBy: 'no city opens halfway between its land and its streets, on a desktop',
   },
   {
     file: 'features/map/globe/streets.ts',

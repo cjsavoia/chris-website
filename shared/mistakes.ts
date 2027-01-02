@@ -11,7 +11,7 @@ export const mistakes: readonly Mistake[] = [
     file: 'shared/base.css',
     from: 'justify-content: space-between;',
     to: '',
-    caughtBy: '/ ends with the copyright and a small legal link in the bottom corners',
+    caughtBy: '/ fits every screen, down to the small legal link, and counts the visit once',
   },
   {
     file: 'worker.ts',
@@ -29,25 +29,27 @@ export const mistakes: readonly Mistake[] = [
     file: 'public/_headers',
     from: ' https://cloudflareinsights.com;',
     to: ';',
-    caughtBy: '/ counts each visit once',
+    caughtBy: '/ fits every screen, down to the small legal link, and counts the visit once',
   },
   {
     file: 'public/_headers',
     from: ' https://static.cloudflareinsights.com;',
     to: ';',
-    caughtBy: '/no-such-page counts each visit once',
+    caughtBy:
+      '/no-such-page fits every screen, down to the small legal link, and counts the visit once',
   },
   {
     file: 'shared/base.css',
     from: 'margin: 0;',
     to: 'margin: 0;\n  min-width: 25rem;',
-    caughtBy: '/ fits every screen',
+    caughtBy: '/ fits every screen, down to the small legal link, and counts the visit once',
   },
   {
     file: 'shared/base.css',
     from: '  padding-block: 1.75rem;',
     to: '  padding-block: 40rem 0;',
-    caughtBy: '/no-such-page fits every screen',
+    caughtBy:
+      '/no-such-page fits every screen, down to the small legal link, and counts the visit once',
   },
   {
     file: 'shared/base.css',
@@ -83,13 +85,13 @@ export const mistakes: readonly Mistake[] = [
     file: 'public/_headers',
     from: '  X-Content-Type-Options: nosniff\n',
     to: '',
-    caughtBy: '/ is sent with security headers',
+    caughtBy: 'every page is sent with security headers',
   },
   {
     file: 'public/_headers',
     from: '  X-Frame-Options: DENY\n',
     to: '',
-    caughtBy: '/ is sent with security headers',
+    caughtBy: 'every page is sent with security headers',
   },
   {
     file: 'worker.ts',
@@ -107,7 +109,7 @@ export const mistakes: readonly Mistake[] = [
     file: 'shared/page.ts',
     from: '/share-robot.png',
     to: '/missing.png',
-    caughtBy: '/ can be shared and found',
+    caughtBy: 'every page can be shared and found',
   },
   {
     file: 'build.ts',
@@ -150,5 +152,11 @@ export const mistakes: readonly Mistake[] = [
     from: 'index === 0',
     to: 'index === 1',
     caughtBy: 'any site can describe its own settings, and the first option is the usual one',
+  },
+  {
+    file: 'shared/page.ts',
+    from: 'href="/gripper-180.png"',
+    to: 'href="/gripper-181.png"',
+    caughtBy: 'every file and address that a page uses is there',
   },
 ];

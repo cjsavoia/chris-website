@@ -3,7 +3,7 @@ import { robotPages } from '../built.ts';
 import { expect, test } from '../test.ts';
 import { allowMotion, type Box, forgetWords, readPixels, showOnlyRobot } from './alone.ts';
 
-test.use({ bypassCSP: true });
+test.use({ bypassCSP: true, isDrawn: true });
 
 type Content = Box & { readonly name: string; readonly isOpaque: boolean };
 
