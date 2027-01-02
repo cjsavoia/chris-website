@@ -136,6 +136,14 @@ keep it small and square, without location or camera details.
 5. For a big city, add the names people use for its parts to `neighborhood`, and check them in a second source. Add the
    few small streets that everyone knows to `landmark_street`.
 
+To make a place a favorite, add its city and name to `favorite`:
+
+```sql
+insert into favorite (area, name, top) values ('Providence', 'Al Forno Restaurant', 1);
+```
+
+Favorites get a star and come first in their city's list. `top` orders the best three, and is `null` for the rest.
+
 The map shows only highways, state routes, main roads and water. A smaller street shows only with a place on it, or when
 it is in `landmark_street`. `naming.spec.ts` fails when a place has no street or no name of a neighborhood or town near
 it, and when a small street is there without a reason. Another test fails when a place is far from the rest of its area,

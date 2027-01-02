@@ -127,4 +127,10 @@ export const mistakes: readonly Mistake[] = [
     to: '#ff6a3c',
     caughtBy: 'every two colors on the map are easy to tell apart, also for a color-blind visitor',
   },
+  {
+    file: 'features/map/groups.ts',
+    from: 'const others = inside.filter((one) => !one.isFavorite);',
+    to: 'const others = inside;',
+    caughtBy: 'favorites come first in a city, and only once',
+  },
 ];

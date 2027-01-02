@@ -6,7 +6,7 @@ import { database } from './database.ts';
 
 test('every change to a table has its migration', async () => {
   const tables = await Promise.all(
-    globSync('features/*/tables.ts').map((file) => import(`../../${file}`)),
+    globSync('features/*/*tables.ts').map((file) => import(`../../${file}`)),
   );
   const latest = globSync('shared/database/migrations/meta/*_snapshot.json').sort().at(-1) ?? '';
   const missing = await generateMigration(
@@ -156,6 +156,21 @@ const refused = [
     row: 'a place with the name its chain gives a branch',
     insert: sql`insert into place (area, name, kind, latitude, longitude, description, copies) values ('Paris', 'A - Paris', 'Sights', 48.9, 2.3, 'Square', 'Name')`,
     because: 'place_name_must_be_what_people_call_it',
+  },
+  {
+    row: 'a favorite that is not a place',
+    insert: sql`insert into favorite (area, name) values ('Paris', 'A')`,
+    because: 'favorite_must_be_a_place',
+  },
+  {
+    row: 'a favorite in fourth place',
+    insert: sql`insert into favorite (area, name, top) values ('Providence', 'Al Forno Restaurant', 4)`,
+    because: 'favorite_must_be_in_the_top_three',
+  },
+  {
+    row: 'two favorites in first place',
+    insert: sql`insert into favorite (area, name, top) values ('Paris', 'Eiffel Tower', 1), ('Paris', 'Luxembourg Gardens', 1)`,
+    because: 'favorite_must_not_share_its_top_spot',
   },
   {
     row: 'the same place twice',

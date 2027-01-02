@@ -28,6 +28,13 @@ const oneOf: Record<Place['kind'], string> = {
 };
 const big = 15;
 
+const star = html` <svg class="star" viewBox="0 0 12 12" role="img" aria-label="Favorite"><path d="m6 .8 1.6 3.4 3.7.5-2.7 2.5.7 3.7L6 9.1l-3.3 1.8.7-3.7L.7 4.7l3.7-.5z"/></svg>`;
+
+const besideKind = ({ neighborhood, town, isFavorite }: Place): Html | string => {
+  const part = isFavorite ? (neighborhood ?? town) : town;
+  return part ? html`<span${isFavorite ? '' : { markup: ' class="town"' }}> · ${part}</span>` : '';
+};
+
 const onGoogleMaps = ({ name, area: within, town, street, locality }: Place): string => {
   const around = street ? [street, locality] : [town ?? within];
   const words = [...new Set([name, ...around])].join(', ');
@@ -35,15 +42,15 @@ const onGoogleMaps = ({ name, area: within, town, street, locality }: Place): st
 };
 
 const placeItem = (one: Place): Html => {
-  const { name, kind, town, cuisine, description, note, latitude, longitude } = one;
+  const { name, kind, cuisine, description, note, latitude, longitude } = one;
   const { shown, text } = copiedFrom(one);
   return html`
               <li data-kind="${kind}" data-shade="${shadeOf[kind]}" data-at="${`${longitude},${latitude}`}" data-copies="${one.copies}" data-shown="${shown}" data-copied="${text}">
-                <a href="${onGoogleMaps(one)}" target="_blank" rel="noopener">${name}</a>
+                <a href="${onGoogleMaps(one)}" target="_blank" rel="noopener">${name}${one.isFavorite ? star : ''}</a>
                 <span class="where">${whereOf(one)
                   .filter((part) => part !== home)
                   .join(', ')}</span>
-                <small><span class="brief">${cuisine ?? oneOf[kind]}${town ? html`<span class="town"> · ${town}</span>` : ''}</span><span class="about">${cuisine ? foodIcon(cuisine) : ''}${description ?? ''}</span></small>${
+                <small><span class="brief">${cuisine ?? oneOf[kind]}${besideKind(one)}</span><span class="about">${cuisine ? foodIcon(cuisine) : ''}${description ?? ''}</span></small>${
                   note
                     ? html`
                 <p>${note}</p>`

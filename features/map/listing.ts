@@ -92,7 +92,7 @@ const readArea = (item: HTMLElement): Area => {
           shown: one.dataset.shown ?? '',
           text: one.dataset.copied ?? '',
         },
-        name: one.dataset.town ?? must(one, 'a', HTMLElement).textContent,
+        name: one.dataset.town ?? must(one, 'a', HTMLElement).textContent.trim(),
         isTown: one.dataset.town !== undefined,
       });
     }
