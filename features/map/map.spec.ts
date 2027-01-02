@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
+import { groups } from './groups.ts';
 
+const countIn = (name: string) => groups.find((one) => one.name === name)?.places.length ?? 0;
 const item = (page: Page, name: string) =>
   page.locator('.areas > li').filter({
     has: page.getByRole('heading', { name, level: 2, exact: true, includeHidden: true }),
@@ -30,9 +32,9 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   await item(page, 'Paris').getByRole('heading').click();
   await expect(page).toHaveURL('/map/paris');
   await expect(page).toHaveTitle('Paris · Map by Chris Savoia');
-  await expect(chosen(page)).toContainText('France · 65 places');
+  await expect(chosen(page)).toContainText(`France · ${countIn('Paris')} places`);
   await expect(search(page)).toHaveValue('Paris');
-  await expect(kinds(page).first()).toHaveText('All 65');
+  await expect(kinds(page).first()).toHaveText(`All ${countIn('Paris')}`);
   await expect(page.getByRole('button', { name: /^Work/ })).toBeHidden();
   await page.getByRole('button', { name: /^Stays/ }).click();
   await expect(page).toHaveURL('/map/paris?kind=stays');
@@ -52,7 +54,7 @@ test('a country is found by name, lists its cities, and passes the kind on', asy
   await search(page).fill('italy');
   await search(page).press('Enter');
   await expect(page).toHaveURL('/map/italy');
-  await expect(chosen(page)).toContainText('51 places');
+  await expect(chosen(page)).toContainText(`${countIn('Italy')} places`);
   const cities = page.locator('.areas > li').filter({ visible: true });
   await expect(cities).toHaveCount(8);
   await page.getByRole('button', { name: /^Food/ }).click();
@@ -122,7 +124,7 @@ test('a city and a place can be shared, and a city exported', async ({ page, req
     .getByRole('link', { name: 'Google My Maps' })
     .getAttribute('href');
   const places = await (await request.get(file ?? '')).text();
-  expect(places.match(/<Placemark>/g)).toHaveLength(25);
+  expect(places.match(/<Placemark>/g)).toHaveLength(countIn('Providence'));
   expect(places).toContain('<coordinates>-71.40166,41.81725</coordinates>');
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'The Hot Club' }).click();
