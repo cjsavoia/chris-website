@@ -1,6 +1,9 @@
 import type { Locator } from '@playwright/test';
 import { choose } from '../../shared/settings/choose.ts';
+import { expectSettings } from '../../shared/settings/expect-settings.ts';
 import { expect, test } from '../../shared/test.ts';
+
+expectSettings('/bookmarks', ['View', 'Layout', 'Tool', 'Speed']);
 
 const measure = (part: Locator) =>
   part.evaluate((element) => {

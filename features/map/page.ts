@@ -1,9 +1,9 @@
-import { neighborhoodsPath } from '../features/map/file-path.ts';
-import { type Group, groups, neighborhoods } from '../features/map/groups.ts';
-import { pictureOf } from '../features/map/picture.ts';
-import { mapOf } from '../features/map/view.ts';
-import { addressOf, countOf, shortOf } from '../features/map/words.ts';
-import type { Page } from '../shared/page.ts';
+import type { Page, Pages } from '../../shared/page.ts';
+import { neighborhoodsPath } from './file-path.ts';
+import { type Group, groups, neighborhoods } from './groups.ts';
+import { pictureOf } from './picture.ts';
+import { mapOf } from './view.ts';
+import { addressOf, countOf, shortOf } from './words.ts';
 
 const shared = { robot: true, hasOwnHeading: true, scripts: ['map'] } as const;
 
@@ -12,7 +12,7 @@ if (!first) {
   throw new Error('The map has no places.');
 }
 
-export const page: Page = {
+const everywhere: Page = {
   ...shared,
   title: 'Map · Chris Savoia',
   description: 'A map of the places Chris Savoia tells friends about.',
@@ -34,6 +34,7 @@ const pageOf = (group: Group): Page => ({
   picture: pictureOf(group.name),
 });
 
-export const under: ReadonlyMap<string, Page> = new Map(
-  groups.map((group) => [addressOf(group.name), pageOf(group)]),
-);
+export const pages: Pages = new Map([
+  ['/map', everywhere],
+  ...groups.map((group) => [addressOf(group.name), pageOf(group)] as const),
+]);

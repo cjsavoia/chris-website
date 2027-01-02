@@ -1,21 +1,16 @@
 import { globSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { home, otherHosts } from './addresses.ts';
+import { contentOf, everyPage, mainPages } from './built.ts';
 import { expect, test, turnOffGraphics } from './test.ts';
 
 const missingPage = '/no-such-page';
-const everyPage = globSync('dist/**/*.html')
-  .map((file) => file.replace(/^dist|\.html$/g, ''))
-  .filter((path) => path !== '/404' && !path.startsWith('/downloads/'))
-  .map((path) => path.replace(/^\/index$/, '/'));
-const samples = ['/map/providence', '/map/italy'];
-const pages = globSync('pages/*.ts')
-  .map((file) => `/${basename(file, '.ts')}`)
-  .filter((path) => path !== '/404')
-  .map((path) => path.replace(/^\/index$/, '/'))
-  .concat(samples);
+const limits: Partial<Record<string, number>> = Object.assign(
+  {},
+  ...globSync('features/*/limits.json').map((file) => JSON.parse(readFileSync(file, 'utf8'))),
+);
+const pages = [...new Set([...mainPages, ...Object.keys(limits)])];
 const phones = [
   [320, 426],
   [360, 555],
@@ -27,16 +22,11 @@ const screenWidths = [768, 1024, 1440, 1920];
 const edge = 40;
 const smallestTap = 36;
 const usualLimit = 33;
-const kilobyteLimits: Partial<Record<string, number>> = {
-  '/map': 130,
-  '/map/providence': 55,
-  '/map/italy': 55,
-};
 
 const kilobytesOf = (path: string): number => {
   const file = (address: string) => readFileSync(`dist/${address}`);
-  const page = file(`${path === '/' ? 'index' : path}.html`);
-  const parts = page.toString().matchAll(/(?:href|src)="(?<address>\/[^"]+\.(?:css|js))"/g);
+  const page = contentOf(path);
+  const parts = page.matchAll(/(?:href|src)="(?<address>\/[^"]+\.(?:css|js))"/g);
   const files = [page, ...[...parts].map(({ groups }) => file(groups?.address ?? ''))];
   return files.reduce((total, content) => total + gzipSync(content).length, 0) / 1000;
 };
@@ -147,7 +137,7 @@ for (const path of pages) {
 
   test(`${path} is a small download`, () => {
     expect(kilobytesOf(path), 'Load less, or raise the limit on purpose.').toBeLessThan(
-      kilobyteLimits[path] ?? usualLimit,
+      limits[path] ?? usualLimit,
     );
   });
 }

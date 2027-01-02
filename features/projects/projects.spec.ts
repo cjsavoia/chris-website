@@ -4,8 +4,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { drawingIn, list } from '../../shared/cards/cards-page.ts';
 import { database } from '../../shared/database/database.ts';
 import { choose } from '../../shared/settings/choose.ts';
+import { expectSettings } from '../../shared/settings/expect-settings.ts';
 import { expect, test } from '../../shared/test.ts';
 import { website } from './tables.ts';
+
+expectSettings('/projects', ['View', 'Layout', 'Tool', 'Speed']);
 
 const websites = await database.select().from(website);
 const phone = { width: 390, height: 664 };

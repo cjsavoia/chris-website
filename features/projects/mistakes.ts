@@ -2,7 +2,7 @@ import type { Mistake } from '../../shared/mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
-    file: 'pages/projects.ts',
+    file: 'features/projects/page.ts',
     from: "scripts: ['cards']",
     to: 'scripts: []',
     caughtBy: 'a visitor searches the websites, which have no topics',
