@@ -3,15 +3,21 @@ import { createController } from '../../robot/program.ts';
 import type { Spot } from './camera.ts';
 import { type Cell, type Outputs, toolInHand } from './cell.ts';
 import { logic, rest } from './program.ts';
-import { isOnScreen, type Moment, type Scene } from './scene.ts';
+import { canFinish, isOnScreen } from './room.ts';
+import type { Moment, Scene } from './scene.ts';
 import { type Choosable, standWith } from './stand.ts';
 
 const settled = { metersPerSecond: 0.02, after: 0.2 } as const;
 
 const withStarted = (scene: Scene, { carried, etched }: Cell): Scene => {
-  const drawing = carried ?? etched?.drawing;
-  const canFinish = drawing && !drawing.focus && !drawing.isDone() && isOnScreen(scene, drawing);
-  return canFinish ? { ...scene, picked: drawing } : scene;
+  if (carried) {
+    return !carried.isDone() && isOnScreen(scene.room, carried.box())
+      ? { ...scene, picked: carried }
+      : scene;
+  }
+  const drawing = etched?.drawing;
+  const isHalfway = drawing && !drawing.focus && canFinish(scene.room, drawing);
+  return isHalfway ? { ...scene, picked: drawing } : scene;
 };
 
 const placeAt = (spot: Spot | undefined, before: Cell['scrollBar']): Cell['scrollBar'] =>

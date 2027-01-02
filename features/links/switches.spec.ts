@@ -1,6 +1,9 @@
 import type { Locator } from '@playwright/test';
 import { choose } from '../../shared/settings/choose.ts';
+import { expectSettings } from '../../shared/settings/expect-settings.ts';
 import { expect, test } from '../../shared/test.ts';
+
+expectSettings('/bookmarks', ['View', 'Layout', 'Tool', 'Speed']);
 
 const measure = (part: Locator) =>
   part.evaluate((element) => {
@@ -14,7 +17,7 @@ test('Scan is dark and Drawing is light, whatever the device prefers', async ({ 
     page.evaluate(() => {
       const { colorScheme } = getComputedStyle(document.documentElement);
       const { backgroundColor } = getComputedStyle(document.body);
-      const link = document.querySelector('.bookmarks a') ?? document.body;
+      const link = document.querySelector('.cards a') ?? document.body;
       return [colorScheme.includes('only'), backgroundColor, getComputedStyle(link).color];
     });
   await page.goto('/bookmarks');
@@ -125,7 +128,7 @@ test('on a phone, the topics grow into the settings and back', async ({ page }) 
   const opener = page.getByRole('button', { name: 'Settings' });
   const topics = page.getByRole('group', { name: 'Topics' });
   const puzzles = topics.getByRole('button', { name: 'Puzzles' });
-  const list = page.locator('.bookmarks');
+  const list = page.locator('.cards');
   const top = (await measure(list)).top;
   const closed = await measure(topics);
   await expect(puzzles).not.toBeInViewport({ ratio: 1 });

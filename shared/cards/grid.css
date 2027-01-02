@@ -1,0 +1,96 @@
+body:has([data-layouts]):has([value="grid"]:checked) main {
+  --robot-side: max(24vw, 18rem);
+
+  .cards {
+    --gap: 0.75rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: var(--gap);
+    margin: 1rem var(--robot-side) 3rem 0;
+  }
+
+  .cards li:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--gap);
+    align-items: start;
+    min-height: 0;
+    padding: 1rem;
+    border: var(--bar-line) solid var(--line);
+    border-radius: calc(var(--bar) / 2);
+    background: color-mix(in srgb, var(--page) 86%, transparent);
+  }
+
+  .cards li > div {
+    display: grid;
+    gap: 0.25rem;
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+    align-content: start;
+    height: 100%;
+    padding: 0;
+  }
+
+  .cards a {
+    font-size: var(--body);
+    letter-spacing: -0.01em;
+  }
+
+  .cards p {
+    max-width: none;
+    margin: 0;
+    font-size: var(--small);
+    line-height: 1.35;
+  }
+
+  .cards small {
+    align-self: end;
+  }
+
+  .cards .site {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cards .site span {
+    display: none;
+  }
+
+  .cards .drawing {
+    order: -1;
+    width: 100%;
+  }
+
+  @media (hover: hover) {
+    .cards li:hover {
+      border-color: var(--ink);
+    }
+  }
+
+  .cards li:focus-within {
+    border-color: var(--ink);
+  }
+
+  @media (width >= 60rem) {
+    .find:not([hidden]) {
+      width: auto;
+      min-width: fit-content;
+      margin-right: calc(var(--robot-side) - 0.75rem);
+    }
+  }
+
+  @media (width < 60rem) {
+    .cards {
+      --gap: 0.5rem;
+
+      grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr));
+      margin: 0 0 5rem;
+    }
+
+    .cards li:not([hidden]) {
+      padding: 0.75rem;
+    }
+  }
+}

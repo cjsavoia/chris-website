@@ -1,0 +1,106 @@
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li:not([hidden]) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) 21rem;
+  gap: 4rem;
+  align-items: center;
+  min-height: 19rem;
+}
+
+.cards a {
+  scroll-margin-top: 8rem;
+  color: inherit;
+  font-size: var(--link);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+.cards a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.cards p {
+  margin: 0.5rem 0 0.25rem;
+  text-wrap: pretty;
+}
+
+.cards :is(p, small) {
+  color: var(--quiet);
+}
+
+.cards .topic {
+  position: relative;
+  z-index: 1;
+  margin: -0.75rem -0.5rem -0.75rem 0;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+}
+
+.cards .topic:enabled {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cards .topic:enabled:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.cards .drawing {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cards .drawing:disabled {
+  pointer-events: none;
+}
+
+.export {
+  width: fit-content;
+  margin: 3rem 0 0;
+}
+
+.export[data-waiting] {
+  opacity: 0;
+}
+
+@media (width < 60rem) {
+  .cards li:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-content: center;
+    min-height: 25rem;
+  }
+
+  .cards a {
+    text-wrap: balance;
+  }
+
+  .cards li > div {
+    padding-right: 2.5rem;
+  }
+
+  .cards p {
+    max-width: min(17rem, 72vw);
+  }
+
+  .cards .drawing {
+    width: 62%;
+    max-width: 22rem;
+  }
+}

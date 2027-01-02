@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-17",
   "build": {
     "command": "npm run build && npm run typecheck",
-    "watch_dir": ["features", "pages", "public", "shared"]
+    "watch_dir": ["features", "public", "robot", "settings", "shared"]
   },
   "main": "worker.ts",
   "assets": {

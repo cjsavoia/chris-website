@@ -1,5 +1,5 @@
+import { drawingIn, list, picked } from '../../shared/cards/cards-page.ts';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
-import { drawingIn, list, picked } from './links-page.ts';
 
 test('a visitor finds links that open securely in a new tab, each with its site, a summary and a drawing', async ({
   page,
@@ -79,7 +79,7 @@ test('on a phone, the robot picks the link in the middle as the page scrolls', a
   await expect(drawingIn(page, 'Anki')).toHaveCount(1);
 });
 
-test('on a computer, the robot draws every link on the screen, but not one that peeks in', async ({
+test('on a computer, the robot draws every link that is fully on the screen, and no other', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 950 });
@@ -92,10 +92,12 @@ test('on a computer, the robot draws every link on the screen, but not one that 
         item.scrollIntoView({ block: 'center' });
         scrollBy(0, 110);
       });
-    for (const name of ['Umami', 'The Science of Scientific Writing', 'AP Stylebook']) {
+    for (const name of ['The Science of Scientific Writing', 'AP Stylebook']) {
       await expect(drawingIn(page, name), `${name}, ${tool}`).toHaveCount(1);
     }
-    await expect(drawingIn(page, 'Anki')).toHaveCount(0);
+    for (const name of ['Umami', 'Anki']) {
+      await expect(drawingIn(page, name), `${name}, ${tool}`).toHaveCount(0);
+    }
   }
 });
 
@@ -148,4 +150,14 @@ test('the robot’s makers get their copyright lines and terms, one tap away', a
     const terms = await page.getByRole('link', { name }).getAttribute('href');
     expect(await (await request.get(terms ?? '')).text()).toContain(words);
   }
+});
+
+test('summaries and website names are quieter than titles', async ({ page }) => {
+  await page.goto('/bookmarks');
+  const first = page.locator('.cards > li').first();
+  const colorOf = (selector: string) =>
+    first.locator(selector).evaluate((element) => getComputedStyle(element).color);
+  const title = await colorOf('a');
+  expect(await colorOf('p')).not.toBe(title);
+  expect(await colorOf('.site')).not.toBe(title);
 });

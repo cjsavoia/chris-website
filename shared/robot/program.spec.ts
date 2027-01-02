@@ -16,10 +16,11 @@ const view = look({
   pixelsPerMeter: 790,
   foot: { x: 1240, y: 1026 },
 });
-const drawingThat = (isDone: boolean): Etching => ({
+const drawingThat = (isDone: boolean, top = 200, isStarted = isDone): Etching => ({
   lines: [],
-  box: () => ({ left: 600, top: 200, width: 200, height: 150 }) as DOMRect,
+  box: () => ({ left: 600, top, bottom: top + 150, width: 200, height: 150 }) as DOMRect,
   corner: () => ({ x: 800, y: 275 }),
+  isStarted: () => isStarted,
   isDone: () => isDone,
   finish: () => undefined,
   clear: () => undefined,
@@ -42,6 +43,7 @@ const cellWith = ({ scene, inHand = 'gripper', wanted = 'gripper', ...rest }: Gi
     robot,
     scene: {
       view,
+      room: { height: 900, bottom: 900 },
       tool: wanted,
       speed: 1,
       picked: done,
@@ -103,6 +105,29 @@ for (const [name, { runs, waits }] of Object.entries(cases)) {
     expect(nameOf(waits)).not.toBe(name);
   });
 }
+
+test('the robot never starts a drawing that is partly off the screen, but finishes one', () => {
+  const pinned = { right: 1440, bottom: 80 };
+  for (const [top, room] of [
+    [-10, { height: 900, bottom: 900 }],
+    [760, { height: 900, bottom: 900 }],
+    [60, { height: 900, bottom: 900, pinned }],
+    [700, { height: 900, bottom: 800 }],
+  ] as const) {
+    for (const hand of [{}, laser]) {
+      const [fresh, halfway] = [drawingThat(false, top), drawingThat(false, top, true)];
+      expect(nameOf({ ...hand, scene: { room, picked: fresh } }), `at ${top}`).toBe('rest');
+      expect(nameOf({ ...hand, scene: { room, picked: halfway } })).not.toBe('rest');
+    }
+  }
+});
+
+test('a drawing that is too tall for the screen starts when its middle is there', () => {
+  const picked = drawingThat(false, 20);
+  const room = { height: 120, bottom: 120 };
+  expect(nameOf({ ...laser, scene: { room, picked } })).toBe('etchDrawing');
+  expect(nameOf({ ...laser, scene: { room: { ...room, bottom: 90 }, picked } })).toBe('rest');
+});
 
 test('a program runs its lines in order, and starts again for something new', () => {
   const there = lookingAt(view, done, centerOf(view, done));

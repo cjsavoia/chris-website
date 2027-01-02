@@ -1,0 +1,196 @@
+.areas,
+.areas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts h3 > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.areas li > a {
+  text-decoration: none;
+}
+
+.areas > li > a {
+  display: block;
+  padding: 0.5rem 0;
+}
+
+.areas[data-shows="city"] > li > a,
+.areas .same,
+.areas[data-shows="country"] .land,
+.areas:not([data-parted]) > [data-heading],
+.areas [data-heading]:has([hidden]),
+.areas:not([data-shows="everywhere"]) > [data-country]:not([data-shows="found"] > [data-named]) {
+  display: none;
+}
+
+.areas[data-shows="everywhere"] > [data-unlisted] {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .areas[data-parted] > [data-folded] {
+    display: none;
+  }
+}
+
+.parts {
+  padding-bottom: 1.5rem;
+}
+
+.parts h3 {
+  scroll-margin: 6rem 0 1rem;
+  margin: 1.5rem 0 0.25rem;
+  color: var(--quiet);
+  font-weight: 500;
+  font-size: var(--small);
+}
+
+.parts h3:not(:has(.spot)),
+.areas[data-shows="city"] h3 ~ ul .town,
+.parts h3:has(.spot) ~ ul .town,
+.areas .parts h3.alone,
+.parts section:not(:has(:is(li, .spot):not([hidden]))) {
+  display: none;
+}
+
+.areas[data-shows="city"] h3:not(.alone) {
+  display: block;
+}
+
+.spot[data-shade="slate"] {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.4375rem;
+  border-radius: 50%;
+  background: var(--slate);
+}
+
+.areas ul li:not([hidden]) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.4375rem 0;
+  scroll-margin: 6rem 0 1rem;
+}
+
+.areas ul li > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.areas ul small {
+  margin-left: auto;
+}
+
+.where,
+.about,
+[data-picked] .brief {
+  display: none;
+}
+
+.areas ul p {
+  flex-basis: 100%;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.areas:is([data-shows="country"], [data-shows="everywhere"]) > li > a {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.5625rem 0;
+}
+
+.areas > li > a small {
+  white-space: nowrap;
+}
+
+.areas:is([data-shows="country"], [data-shows="everywhere"]) h2 {
+  font-size: var(--body);
+  letter-spacing: -0.01em;
+}
+
+.areas[data-shows="everywhere"] [data-country] h2 {
+  color: var(--quiet);
+}
+
+.areas[data-shows="everywhere"] > [data-inner] > a {
+  padding-left: 1rem;
+}
+
+.areas[data-shows="everywhere"] > [data-inner] small span:first-child {
+  display: none;
+}
+
+.areas [data-from] h2::before {
+  display: inline-block;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--beam);
+  vertical-align: middle;
+  content: "";
+}
+
+[data-shade] {
+  --shade: var(--beam);
+}
+
+[data-shade="amber"] {
+  --shade: var(--amber);
+}
+
+[data-shade="ink"] {
+  --shade: var(--ink);
+}
+
+[data-shade="slate"] {
+  --shade: var(--slate);
+}
+
+[data-shade="stone"] {
+  --shade: var(--stone);
+}
+
+.pill[data-shade]::before,
+[data-picked] > small:not(:has(.food))::before {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.4375rem;
+  border: 0.3125rem solid var(--shade);
+  border-radius: 50%;
+  content: "";
+}
+
+.pill[data-shade="stone"]::before,
+[data-picked][data-shade="stone"] > small::before {
+  border-width: 0.1875rem;
+}
+
+.foods {
+  display: none;
+}
+
+.about .food {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.4rem;
+}
+
+.pill[data-shade][aria-pressed="true"]::before {
+  outline: 1px solid var(--page);
+}

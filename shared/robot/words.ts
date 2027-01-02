@@ -72,7 +72,7 @@ export const createWords = (changed: () => void) => {
     lines = undefined;
     requestAnimationFrame(changed);
   };
-  new ResizeObserver(forget).observe(document.body);
+  new ResizeObserver(() => requestAnimationFrame(forget)).observe(document.body);
   new MutationObserver(forget).observe(must(document, 'main', HTMLElement), {
     attributeFilter: ['hidden'],
     subtree: true,

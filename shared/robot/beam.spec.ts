@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { hypotenuseOf, minus, type Vector } from '../../robot/matrix.ts';
+import { room } from './alone.ts';
 import { angleOff } from './beam.ts';
 import { look, type Spot, type View } from './camera.ts';
 import { drawingSize, type Etching } from './etching.ts';
@@ -13,8 +14,8 @@ const mostSeconds = 60;
 const calm = { speed: 0.6, acceleration: 6, share: 0.02 } as const;
 const scannerField = (20 * Math.PI) / 180;
 const outsideField = 0.02;
-const words = 'features/intro/images/chris-savoia.svg';
-const links = 'features/links/images';
+const [words = ''] = globSync('features/*/images/chris-savoia.svg');
+const others = globSync('features/*/images/{akins-laws,anki,ap-style}.svg').sort();
 
 type Line = { readonly from: Spot; readonly to: Spot; readonly start: number };
 
@@ -57,6 +58,7 @@ const drawingIn = (file: string, left: number, top: number, width: number): Etch
     box: () => ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect,
     corner: () => at(0),
     ahead: (more) => at(share + more),
+    isStarted: () => share > 0,
     isDone: () => share >= 1,
     finish: () => undefined,
     clear: () => undefined,
@@ -82,8 +84,8 @@ const etchAll = (view: View, drawings: readonly Etching[], writing: boolean) => 
       break;
     }
     const from = robot.hand().tip;
-    const scene = { view, picked, writing, handle: undefined, hurry: 1, speed: 1, calm: false };
-    const { etched } = step({ ...scene, tool: 'laser' }, frame);
+    const scene = { view, room, picked, writing, handle: undefined, speed: 1, calm: false };
+    const { etched } = step({ ...scene, tool: 'laser', hurry: 1 }, frame);
     const moved = minus(robot.hand().tip, from);
     meters += etched.length && hypotenuseOf(moved);
     speeds.push(hypotenuseOf(moved) / frame);
@@ -119,9 +121,8 @@ for (const [width, height, small] of [
     const pixelsPerMeter = height * (small ? 0.8 : 0.88);
     const foot = { x: width * (small ? 0.96 : 0.86), y: height * 1.14 };
     const view = look({ width, height, sharpness: 1, pixelsPerMeter, foot });
-    const files = readdirSync(links).filter((file) => file.endsWith('.svg'));
     const drawings = [0.55, 0.15, 0.5].map((down, index) =>
-      drawingIn(`${links}/${files[index]}`, left, height * down, across),
+      drawingIn(others[index] ?? '', left, height * down, across),
     );
     etchAll(view, drawings, false);
   });

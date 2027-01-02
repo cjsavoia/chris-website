@@ -2,6 +2,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
+  globSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -10,7 +11,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { mistakes } from './mistakes.ts';
 import type { Mistake } from './shared/mistake.ts';
 
 type Report = {
@@ -38,7 +38,7 @@ const makeMistake = (folder: string, { file, from, to }: Mistake): void => {
   const path = join(folder, file);
   const content = readFileSync(path, 'utf8');
   if (!content.includes(from)) {
-    throw new Error(`${file} no longer contains ${from}. Update this mistake in mistakes.ts.`);
+    throw new Error(`${file} no longer contains ${from}. Update the mistake that says so.`);
   }
   writeFileSync(path, content.replace(from, to));
 };
@@ -73,6 +73,14 @@ const testCopy = async (
     rmSync(folder, { recursive: true, force: true });
   }
 };
+
+const mistakes: readonly Mistake[] = (
+  await Promise.all(
+    globSync('{features,shared}/**/*mistakes.ts')
+      .sort()
+      .map(async (file): Promise<{ mistakes: readonly Mistake[] }> => import(`./${file}`)),
+  )
+).flatMap((found) => found.mistakes);
 
 const allNames = [...new Set(mistakes.map(({ caughtBy }) => caughtBy))];
 if ((await testCopy(firstPort, allNames)).stats.unexpected > 0) {

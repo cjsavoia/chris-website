@@ -1,0 +1,39 @@
+[data-heading] {
+  border-top: 1px solid var(--line);
+}
+
+[data-heading] small {
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+[data-heading] svg {
+  width: 0.625rem;
+  margin-left: 0.375rem;
+}
+
+[data-heading] button {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1rem 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: var(--part);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-heading]:nth-child(2) {
+  border-top: 0;
+}
+
+[data-heading] [aria-expanded="true"] svg {
+  rotate: 180deg;
+}

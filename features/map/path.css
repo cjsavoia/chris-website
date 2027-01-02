@@ -1,0 +1,81 @@
+.steps:not([hidden]) {
+  position: absolute;
+  inset: 0 5.125rem 0 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.words:has(input:focus) .steps {
+  display: none;
+}
+
+.words:has(.steps:not([hidden])) input:not(:focus) {
+  color: transparent;
+}
+
+.steps a {
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.steps > a {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.625rem;
+}
+
+.find[data-compact] .steps svg {
+  width: 0.5rem;
+}
+
+.steps p {
+  display: flex;
+  flex: 1;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  height: var(--bar);
+  margin: 0;
+  overflow: hidden;
+  line-height: var(--bar);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.steps p > * {
+  order: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.steps p > :last-child {
+  order: 0;
+  font-weight: 500;
+}
+
+.steps p > a:not(:last-child) {
+  color: var(--quiet);
+}
+
+.steps p > a:not(:last-child)::after {
+  padding: 0 0.5rem;
+  content: "›" / "";
+}
+
+.find[data-compact]:has([data-shade="amber"][aria-pressed="true"]) .opener::after {
+  background: var(--amber);
+}
+
+.find[data-compact]:has([data-shade="ink"][aria-pressed="true"]) .opener::after {
+  background: var(--ink);
+}
+
+.find[data-compact]:has([data-shade="slate"][aria-pressed="true"]) .opener::after {
+  background: var(--slate);
+}
+
+.find[data-compact]:has([data-shade="stone"][aria-pressed="true"]) .opener::after {
+  background: var(--stone);
+}

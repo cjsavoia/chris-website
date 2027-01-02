@@ -12,23 +12,31 @@ export type Page = {
   readonly hasOwnHeading?: true;
   readonly scripts?: readonly string[];
   readonly unlisted?: true;
+  readonly picture?: { readonly path: string; readonly description: string };
   readonly file?: { readonly path: string; readonly content: string };
 };
 export type Pages = ReadonlyMap<string, Page>;
 
 const siteName = 'Chris Savoia';
+const usualPicture = {
+  path: '/share-robot.png',
+  description: 'A Universal Robots arm with a laser, etching the name Chris Savoia.',
+} as const;
 
-const listing = (address: string, { title, description }: Page): Html => html`
+const listing = (
+  address: string,
+  { title, description, picture = usualPicture }: Page,
+): Html => html`
     <link rel="canonical" href="${address}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="${siteName}">
     <meta property="og:url" content="${address}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
-    <meta property="og:image" content="${home}/share-robot.png">
+    <meta property="og:image" content="${home}${picture.path}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="A Universal Robots arm with a laser, etching the name Chris Savoia.">
+    <meta property="og:image:alt" content="${picture.description}">
     <meta name="twitter:card" content="summary_large_image">`;
 
 const owner: Html = {
@@ -42,8 +50,15 @@ const owner: Html = {
     })}</script>`,
 };
 
+const markOf = (path: string, current: string): Html | '' => {
+  if (path === current) {
+    return { markup: ' aria-current="page"' };
+  }
+  return path !== '/' && current.startsWith(`${path}/`) ? { markup: ' aria-current="true"' } : '';
+};
+
 const linkTo = (path: string, name: string, current: string): Html => html`
-        <a class="pill" href="${path}"${path === current ? { markup: ' aria-current="page"' } : ''}>${name}</a>`;
+        <a class="pill" href="${path}"${markOf(path, current)}>${name}</a>`;
 
 const linksTo = (pages: Pages, current: string): Html =>
   html`${[...pages]

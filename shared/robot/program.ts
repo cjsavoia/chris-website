@@ -1,11 +1,11 @@
 import { changeTool, follow, move, program, set, wait, when } from '../../robot/program.ts';
 import {
-  allDrawn,
   appearing,
   drawingToBring,
   drawingToEtch,
   nameToEtch,
   nameToWrite,
+  nothingToDraw,
   scrolling,
   tapped,
   wrongDrawing,
@@ -114,5 +114,5 @@ export const logic = [
   when(nameToEtch, etchName),
   when(drawingToEtch, etchDrawing),
   when(drawingToBring, bringDrawing),
-  when(allDrawn, rest),
+  when(nothingToDraw, rest),
 ];

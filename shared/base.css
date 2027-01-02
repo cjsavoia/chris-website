@@ -1,3 +1,21 @@
+@property --amber {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --slate {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --stone {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 @font-face {
   font-family: "Inter Tight";
   font-weight: 100 900;
@@ -7,16 +25,24 @@
 
 :root {
   --ink: light-dark(#111111, #f2f2f0);
+  --above-panel: 12.5rem;
   --page: light-dark(#f4f4f2, #050505);
   --quiet: light-dark(#6b6b67, #858581);
   --line: light-dark(#d0d0cc, #333331);
   --beam: light-dark(#d8361b, #ff5a3c);
+  --amber: light-dark(#d99a1c, #e8b23c);
+  --slate: light-dark(#3f6a92, #6f9ac2);
+  --stone: light-dark(#8a8279, #9a9189);
   --face: "Inter Tight", system-ui, sans-serif;
   --body: 1rem;
   --small: 0.8125rem;
   --tiny: 0.6875rem;
   --link: 1.8125rem;
+  --part: 1.375rem;
   --headline: 3.5rem;
+  --leave: 0.7s;
+  --swap: 0.28s;
+  --up: -12.4rem;
   color-scheme: light dark;
 }
 
@@ -68,6 +94,10 @@ h1 {
 
 a {
   color: inherit;
+}
+
+:is(a, button, summary, input, label) {
+  touch-action: manipulation;
 }
 
 body > footer {

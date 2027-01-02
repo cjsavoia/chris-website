@@ -1,17 +1,12 @@
-import { globSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
 import type { Page } from '@playwright/test';
+import { robotPages } from '../built.ts';
 import { expect, test } from '../test.ts';
 import { allowMotion, type Box, forgetWords, readPixels, showOnlyRobot } from './alone.ts';
 
-test.use({ bypassCSP: true });
+test.use({ bypassCSP: true, isDrawn: true });
 
 type Content = Box & { readonly name: string; readonly isOpaque: boolean };
 
-const paths = globSync('pages/*.ts')
-  .filter((file) => readFileSync(file, 'utf8').includes('robot: true'))
-  .map((file) => basename(file, '.ts'))
-  .map((name) => (name === 'index' ? '/' : `/${name}`));
 const screens = [
   { width: 320, height: 568 },
   { width: 1440, height: 900 },
@@ -100,7 +95,7 @@ const visit = async (page: Page, path: string, tool: string): Promise<string> =>
   return rest;
 };
 
-for (const path of paths) {
+for (const path of robotPages) {
   test(`${path} keeps its words clear of the laser`, async ({ page }) => {
     await visit(page, path, 'laser');
   });
@@ -108,7 +103,7 @@ for (const path of paths) {
   test(`${path} keeps its words clear of the gripper, also after a tap`, async ({ page }) => {
     const rest = await visit(page, path, 'gripper');
     await allowMotion(page);
-    await page.mouse.click(12, 300);
+    await page.mouse.click(12, 12);
     const after = await expectToRestInTheClear(page, 'after a tap');
     const [from, to] = [rest, after].map((spot) => spot.split(' ').map(Number));
     const away = Math.hypot(...(from ?? []).map((place, axis) => place - (to?.[axis] ?? 0)));

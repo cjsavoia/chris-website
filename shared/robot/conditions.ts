@@ -2,11 +2,15 @@ import { hypotenuseOf, minus } from '../../robot/matrix.ts';
 import { type Cell, type Place, toolInHand } from './cell.ts';
 import type { Etching } from './etching.ts';
 import { onHandle, pointingAtHandle } from './places.ts';
+import { canDraw } from './room.ts';
 import { toolFor } from './scene.ts';
 import type { ToolName } from './stand.ts';
 
 const secondsToAppear = 1.7;
 const secondsToScrollBar = 0.45;
+
+const toDraw = ({ room, picked }: Cell['scene']): Etching | undefined =>
+  picked && canDraw(room, picked) ? picked : undefined;
 
 export const appearing = ({ scene, age }: Cell): true | undefined =>
   (scene.writing && age < secondsToAppear) || undefined;
@@ -30,24 +34,21 @@ const isInReach = ({ robot, scene: { view } }: Cell, { spot }: Place, isLaser: b
 export const scrolling = (cell: Cell): Place | undefined => {
   const { scrollBar, carried, scene } = cell;
   const isLaser = toolInHand(cell) === 'laser';
-  const isFree = !carried && (!isLaser || scene.picked?.isDone());
+  const isFree = !carried && (!isLaser || !toDraw(scene));
   return scrollBar && isFree && isInReach(cell, scrollBar, isLaser) ? scrollBar : undefined;
 };
 
-const unfinished = ({ picked }: Cell['scene']): Etching | undefined =>
-  picked?.isDone() ? undefined : picked;
-
 export const nameToWrite = (cell: Cell): Etching | undefined =>
-  toolInHand(cell) === 'pen' ? unfinished(cell.scene) : undefined;
+  toolInHand(cell) === 'pen' ? toDraw(cell.scene) : undefined;
 
 export const nameToEtch = (cell: Cell): Etching | undefined =>
-  cell.scene.writing && toolInHand(cell) === 'laser' ? unfinished(cell.scene) : undefined;
+  cell.scene.writing && toolInHand(cell) === 'laser' ? toDraw(cell.scene) : undefined;
 
 export const drawingToEtch = (cell: Cell): Etching | undefined =>
-  toolInHand(cell) === 'laser' ? unfinished(cell.scene) : undefined;
+  toolInHand(cell) === 'laser' ? toDraw(cell.scene) : undefined;
 
 export const drawingToBring = ({ carried, scene }: Cell): Etching | undefined =>
-  carried ?? unfinished(scene);
+  carried ?? toDraw(scene);
 
-export const allDrawn = ({ scene }: Cell): Etching | undefined =>
-  scene.picked?.isDone() ? scene.picked : undefined;
+export const nothingToDraw = ({ scene }: Cell): Etching | undefined =>
+  toDraw(scene) ? undefined : scene.picked;

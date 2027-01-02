@@ -1,5 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
+export const room = { height: 9999, bottom: 9999 } as const;
+
 export type Box = {
   readonly x: number;
   readonly y: number;
@@ -13,6 +15,13 @@ export const showOnlyRobot = (page: Page, isAlone: boolean) =>
       part.style.visibility = alone ? 'hidden' : '';
     }
   }, isAlone);
+
+export const makeWordsTransparent = (page: Page) =>
+  page.evaluate(() => {
+    for (const part of document.querySelectorAll<HTMLElement>('body > :not(.arm)')) {
+      part.style.opacity = '0';
+    }
+  });
 
 export const allowMotion = async (page: Page) => {
   await page.evaluate(() => {

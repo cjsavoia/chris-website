@@ -1,0 +1,130 @@
+import type { Mistake } from '../../shared/mistake.ts';
+
+export const mistakes: readonly Mistake[] = [
+  {
+    file: 'features/map/food-icons.ts',
+    from: "Italian: 'pasta'",
+    to: "Italian: 'noodles'",
+    caughtBy: 'a card shows what a place serves, and a sight has no food on it',
+  },
+  {
+    file: 'features/map/listing.ts',
+    from: 'wanted.words.every((word) => words.includes(word))',
+    to: 'wanted.words.some((word) => words.includes(word))',
+    caughtBy: 'a visitor finds a place by its words, and the city it is in',
+  },
+  {
+    file: 'features/map/kinds.ts',
+    from: '.filter(({ count }) => count > 0)',
+    to: '',
+    caughtBy: 'a city comes first, then only the kinds it has, and back leads out again',
+  },
+  {
+    file: 'features/map/visits.ts',
+    from: "addEventListener('popstate'",
+    to: "addEventListener('never'",
+    caughtBy: 'a city comes first, then only the kinds it has, and back leads out again',
+  },
+  {
+    file: 'features/map/moves.ts',
+    from: "finder.name(next?.name ?? '', kindIn(next, readAddress('kind')));",
+    to: "finder.name(next?.name ?? '');",
+    caughtBy: 'a country is found by name, lists its cities, and passes the kind on',
+  },
+  {
+    file: 'shared/find/typing.ts',
+    from: 'input.selectionStart === input.selectionEnd',
+    to: 'input.value',
+    caughtBy: 'typing over a city searches everywhere',
+  },
+  {
+    file: 'features/map/card.ts',
+    from: 'latitude},$',
+    to: 'longitude},$',
+    caughtBy: 'a place shows its note, opens in both maps and has its own link',
+  },
+  {
+    file: 'features/map/where.ts',
+    from: '[street, locality, areaOf',
+    to: '[street, areaOf',
+    caughtBy: 'a place says what and where it is, and its street copies the whole address',
+  },
+  {
+    file: 'features/map/card.ts',
+    from: 'shown || label',
+    to: 'shown',
+    caughtBy: 'a place without an address copies its name and where it is',
+  },
+  {
+    file: 'features/map/content.sql',
+    from: "'Eiffel Tower', 'Sights', 48.858",
+    to: "'Eiffel Tower', 'Sights', 38.858",
+    caughtBy: 'every place is close to the rest of its area, and every area has a place or a town',
+  },
+  {
+    file: 'features/map/card.css',
+    from: 'display: block;\n  padding-right: 2rem;',
+    to: '',
+    caughtBy: 'a long name stays clear of the button that closes its card',
+  },
+  {
+    file: 'features/map/globe/names.ts',
+    from: '(isArea(look) ? text.toUpperCase() : text)',
+    to: 'text',
+    caughtBy: 'areas are in spaced capitals, and places are not',
+  },
+  {
+    file: 'features/map/content.sql',
+    from: "('Providence', 'Federal Hill', 41.8",
+    to: "('Providence', 'Federal Hill', 48.8",
+    caughtBy: 'every neighborhood is in its city',
+  },
+  {
+    file: 'features/map/groups.ts',
+    from: '  .where(not(place.closed))\n',
+    to: '',
+    caughtBy: 'a closed place keeps its row, and is nowhere on the site',
+  },
+  {
+    file: 'features/map/globe/sphere.ts',
+    from: 'Math.min(Math.max(latitude, -northernmost), northernmost)',
+    to: 'latitude',
+    caughtBy: 'north stays up, however a visitor turns the globe',
+  },
+  {
+    file: 'features/map/shades.ts',
+    from: "Drinks: 'amber'",
+    to: "Drinks: 'beam'",
+    caughtBy: 'a dot has the color of its kind, as the filters do',
+  },
+  {
+    file: 'features/map/order.ts',
+    from: 'countOf(other) - countOf(one)',
+    to: 'countOf(one) - countOf(other)',
+    caughtBy: 'the list has five parts, and a city never has another one under it',
+  },
+  {
+    file: 'features/map/moves.ts',
+    from: '    history.back();\n',
+    to: '',
+    caughtBy: 'typing over a city searches everywhere, and canceling brings the city back',
+  },
+  {
+    file: 'settings/remember.ts',
+    from: ' + address.hash',
+    to: '',
+    caughtBy: 'every town is a heading with its dot, and a link to it shows it without a card',
+  },
+  {
+    file: 'features/map/visits.ts',
+    from: 'query: state.query,',
+    to: "query: '',",
+    caughtBy: 'a place found by searching opens in its city, and back leads to the same search',
+  },
+  {
+    file: 'shared/base.css',
+    from: '#e8b23c',
+    to: '#ff6a3c',
+    caughtBy: 'every two colors on the map are easy to tell apart, also for a color-blind visitor',
+  },
+];

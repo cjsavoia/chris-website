@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test, turnOffGraphics } from '../test.ts';
 import { choose } from './choose.ts';
+import { expectSettings } from './expect-settings.ts';
 
 const phone = { width: 390, height: 664 };
 const isLight = (page: Page) =>
@@ -45,23 +46,8 @@ test('the laser is the usual tool on every page with a robot, and an address can
   }
 });
 
-test('a page offers only the settings that do something there, the view first', async ({
-  page,
-}) => {
-  for (const [path, names] of [
-    ['/', ['View', 'Tool', 'Speed']],
-    ['/bookmarks', ['View', 'Layout', 'Tool', 'Speed']],
-    ['/legal', ['View']],
-  ] as const) {
-    await page.goto(path);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const labels = page.locator('.switches > :is(span, label)').filter({ visible: true });
-    await expect(labels, path).toHaveText([...names]);
-    await expect(page.getByRole('slider').or(page.getByRole('radiogroup')), path).toHaveCount(
-      names.length,
-    );
-  }
-});
+expectSettings('/', ['View', 'Tool', 'Speed']);
+expectSettings('/legal', ['View']);
 
 test('on a phone, the settings open at the top right and close with Escape or a tap', async ({
   page,

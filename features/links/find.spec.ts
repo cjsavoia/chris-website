@@ -1,5 +1,5 @@
+import { list } from '../../shared/cards/cards-page.ts';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
-import { list } from './links-page.ts';
 
 test.beforeEach(async ({ page }) => {
   await turnOffGraphics(page);

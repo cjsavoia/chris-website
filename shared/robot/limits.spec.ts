@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createGauge } from '../../robot/gauge.ts';
 import { expectWithinLimits } from '../../robot/limits.ts';
+import { room } from './alone.ts';
 import { look, type View } from './camera.ts';
 import type { Etching } from './etching.ts';
 import { besideScreen } from './places.ts';
@@ -36,6 +37,7 @@ const cardAt = (left: number, top: number, wide: number): Etching => {
     box: () =>
       ({ left, top, width: wide, height: wide * 0.75, bottom: top + wide * 0.75 }) as DOMRect,
     corner: () => ({ x: left + wide, y: top + wide * 0.375 }),
+    isStarted: () => share > 0,
     isDone: () => share >= 1,
     finish: () => {
       share = 1;
@@ -68,6 +70,7 @@ const watch = (screen: Screen, first: Choosable, speed: number) => {
     const y = view.height * (0.5 + 0.45 * Math.sin(time * 5));
     const scene: Scene = {
       view,
+      room,
       tool: time > seconds * 0.75 ? other : first,
       speed,
       picked: cards.find(({ isDone }) => !isDone()) ?? cards[0],
@@ -100,9 +103,10 @@ test('the gripper brings every drawing on every screen, at any speed', () => {
       const cards = cardsOn(screen);
       const view = viewOf(screen);
       const { step } = createRoutine('gripper', besideScreen(view));
-      const scene = { view, tool: 'gripper', speed, handle: undefined, hurry: 1.7 } as const;
-      for (let time = 0; time < cards.length * secondsEach; time += frame) {
-        step({ ...scene, picked: cards.find(({ isDone }) => !isDone()), calm: false }, frame);
+      const scene = { view, room, tool: 'gripper', speed, handle: undefined, hurry: 1.7 } as const;
+      const next = () => cards.find(({ isDone }) => !isDone());
+      for (let time = 0; next() && time < cards.length * secondsEach; time += frame) {
+        step({ ...scene, picked: next(), calm: false }, frame);
       }
       const missing = cards.filter(({ isDone }) => !isDone());
       expect(missing, `${screen.width} wide at speed ${speed}`).toHaveLength(0);
