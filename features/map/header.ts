@@ -11,6 +11,10 @@ export const fillHeader = (header: HTMLElement, choice: Choice | undefined) => {
   const { name, around, country, areas } = choice;
   const [before, places] = header.querySelectorAll('small span');
   must(header, 'h2', HTMLElement).textContent = name;
+  header.toggleAttribute(
+    'data-lone',
+    areas.some(({ places: inside }) => inside.some(({ isLone }) => isLone)) && areas.length === 1,
+  );
   if (before && places) {
     places.textContent = countOf(
       countIn(areas.flatMap(({ places: inside }) => inside).filter(isShown)),

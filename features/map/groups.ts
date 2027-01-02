@@ -1,10 +1,11 @@
-import { asc, not, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, isNotNull, not, sql } from 'drizzle-orm';
 import { database } from '../../shared/database/database.ts';
+import { favorite } from './favorite-tables.ts';
 import { inOrder } from './order.ts';
 import { area, country, landmarkStreet, neighborhood, place, town } from './tables.ts';
 import { shortOf } from './words.ts';
 
-export type Place = typeof place.$inferSelect;
+export type Place = typeof place.$inferSelect & { readonly isFavorite: boolean };
 export type Town = typeof town.$inferSelect;
 export type Area = typeof area.$inferSelect;
 export type Group = {
@@ -15,11 +16,19 @@ export type Group = {
   readonly places: readonly Place[];
 };
 
-export const places = await database
-  .select()
+const isFavorite = sql<boolean>`${isNotNull(favorite.name)}`;
+export const places: readonly Place[] = await database
+  .select({ ...getTableColumns(place), isFavorite })
   .from(place)
+  .leftJoin(favorite, and(eq(favorite.area, place.area), eq(favorite.name, place.name)))
   .where(not(place.closed))
-  .orderBy(sql`${place.note} is null`, asc(place.kind), asc(place.name));
+  .orderBy(
+    asc(favorite.top),
+    desc(isFavorite),
+    sql`${place.note} is null`,
+    asc(place.kind),
+    asc(place.name),
+  );
 
 export const towns = await database.select().from(town);
 export const neighborhoods = await database.select().from(neighborhood);
@@ -69,12 +78,14 @@ export const partsOf = (
 ): readonly Part[] => {
   const rest = shortOf(whole);
   const partOf = ({ neighborhood: part, town: near }: Place): string => part ?? near ?? rest;
-  const names = [...new Set([...inside.map(partOf), ...around.map(({ name }) => name)])];
-  return names
+  const favorites = inside.filter((one) => one.isFavorite);
+  const others = inside.filter((one) => !one.isFavorite);
+  const names = [...new Set([...others.map(partOf), ...around.map(({ name }) => name)])];
+  const parts = names
     .map((name) => ({
       name,
       town: around.find((one) => one.name === name),
-      places: inside.filter((one) => partOf(one) === name),
+      places: others.filter((one) => partOf(one) === name),
     }))
     .toSorted(
       (one, other) =>
@@ -82,4 +93,7 @@ export const partsOf = (
         other.places.length - one.places.length ||
         one.name.localeCompare(other.name),
     );
+  return favorites.length > 0
+    ? [{ name: 'Favorites', town: undefined, places: favorites }, ...parts]
+    : parts;
 };

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { aimCamera } from './globe/camera.ts';
 import { fly, type Stop } from './globe/flight.ts';
-import { farthest, home, origin } from './globe/home.ts';
+import { farthest, home } from './globe/home.ts';
 import { onSphere } from './globe/sphere.ts';
 import { focusAt, standTowers, type Tower } from './globe/towers.ts';
 
@@ -16,6 +16,8 @@ const cities = {
 };
 const inCity = 800;
 const canvas = (page: Page) => page.locator('.globe canvas');
+
+const origin = onSphere(cities.Boston);
 
 const towerAt = (at: Tower<string>['at'], isPicked = false): Tower<string> => ({
   at,
@@ -42,42 +44,6 @@ const redPixels = (page: Page) =>
     ).length;
   });
 
-const watchOpening = async (page: Page, isTouched: boolean) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.route('**/models/*.bin', () => {});
-  await page.addInitScript((touches) => {
-    const countRed = (globe: HTMLCanvasElement): number => {
-      const { width, height } = globe;
-      const pixels = globe.getContext('2d')?.getImageData(0, 0, width, height).data ?? [];
-      let count = 0;
-      for (let at = 0; at < pixels.length; at += 4) {
-        count += Number((pixels[at] ?? 0) > 200 && (pixels[at + 1] ?? 255) < 110);
-      }
-      return count;
-    };
-    let start = 0;
-    const look = setInterval(() => {
-      const globe = document.querySelector<HTMLCanvasElement>('.globe canvas[data-still]');
-      const count = globe ? countRed(globe) : 0;
-      if (globe && start === 0) {
-        start = performance.now();
-        document.body.dataset.first = String(count);
-        if (touches) {
-          dispatchEvent(new Event('pointerdown'));
-        }
-      } else if (count > 1000) {
-        document.body.dataset.opened = String(performance.now() - start);
-        clearInterval(look);
-      }
-    }, 100);
-  }, isTouched);
-  await page.goto('/map');
-  const body = page.locator('body');
-  await expect(body).toHaveAttribute('data-opened', /\d/, { timeout: 10_000 });
-  await expect(body).toHaveAttribute('data-first', '0');
-  return Number(await body.getAttribute('data-opened'));
-};
-
 test('the globe opens over the East Coast, with Boston in clear view', () => {
   for (const frame of [phone, { width: 1000, height: 900, isPhone: false }]) {
     const boston = aimCamera({ center: home.center, zoom: home.radius }, frame).toScreen(origin);
@@ -88,29 +54,16 @@ test('the globe opens over the East Coast, with Boston in clear view', () => {
   }
 });
 
-test('the laser reaches Boston first, and cities far away later', () => {
-  const camera = aimCamera({ center: home.center, zoom: home.radius }, phone);
-  const standing = (reach: number) =>
-    standTowers(
-      camera,
-      [cities.Boston, cities.Nashville, cities['San Diego']].map((at) => towerAt(onSphere(at))),
-      { reach, arrived: 1 },
-    ).length;
-  expect([0.05, 0.3, 1].map(standing)).toEqual([1, 2, 3]);
-});
-
-test('the dots wait for the laser, and are all there if it never comes', async ({ page }) => {
-  expect(await watchOpening(page, false)).toBeGreaterThan(1000);
-});
-
-test('a touch on the globe finishes the opening at once', async ({ page }) => {
-  expect(await watchOpening(page, true)).toBeLessThan(1000);
-});
-
-test('with less motion, every dot is there from the start', async ({ page }) => {
-  await page.goto('/map');
-  await expect(canvas(page)).toHaveAttribute('data-still');
-  expect(await redPixels(page)).toBeGreaterThan(1000);
+test('the globe is there at once, with its dots and without a robot', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const tool of ['laser', 'gripper']) {
+    await page.goto(`/map?tool=${tool}`);
+    await expect(canvas(page)).toHaveAttribute('data-still');
+    expect(await redPixels(page)).toBeGreaterThan(1000);
+    await expect(page.locator('.arm')).toHaveCount(0);
+  }
+  await page.getByRole('link', { name: 'Boston' }).first().click();
+  await expect(page).toHaveURL('/map/boston?tool=gripper');
 });
 
 for (const [name, center] of Object.entries(cities)) {
@@ -148,7 +101,6 @@ test('no frame on the way into a city and back is empty', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/map');
   await expect(canvas(page)).toHaveAttribute('data-still');
-  await page.evaluate(() => dispatchEvent(new Event('wheel')));
   const emptiest = (act: () => Promise<unknown>) =>
     Promise.all([
       canvas(page).evaluate(async (globe) => {
@@ -182,10 +134,7 @@ test('no frame on the way into a city and back is empty', async ({ page }) => {
 test('the marker of a picked place shrinks with the map, and stays bigger than the rest', () => {
   const sizes = [400, 3500, 9000].map((zoom) => {
     const camera = aimCamera({ center: cities.Boston, zoom }, phone);
-    const [picked, other] = standTowers(camera, [towerAt(origin, true), towerAt(origin)], {
-      reach: Number.POSITIVE_INFINITY,
-      arrived: 1,
-    });
+    const [picked, other] = standTowers(camera, [towerAt(origin, true), towerAt(origin)], 1);
     expect(picked?.radius).toBeGreaterThan((other?.radius ?? 99) + 1);
     return picked?.radius ?? 0;
   });

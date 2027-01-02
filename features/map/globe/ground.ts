@@ -20,12 +20,11 @@ export const drawGround = (
   camera: Camera,
   { world, ridges, streets }: Ground,
   inks: Inks,
-  reach: number,
 ): void => {
   const { zoom, width, height } = camera;
   const clear = 1 - (streets?.clear(camera) ?? 0);
   if (clear > 0) {
-    ridges.draw(camera, { ...inks, isDark: chosen().view !== 'light' }, { reach, clear });
+    ridges.draw(camera, { ...inks, isDark: chosen().view !== 'light' }, clear);
     pen.drawImage(ridges.picture, 0, 0, width, height);
   }
   const coasts = clear * shareOf(zoom, coastsFrom.none, coastsFrom.all);

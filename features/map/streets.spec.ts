@@ -4,6 +4,7 @@ import { aimCamera } from './globe/camera.ts';
 import { onSphere } from './globe/sphere.ts';
 import { layers, readLines } from './globe/tiles.ts';
 import { places } from './groups.ts';
+import { openingTiles } from './opening-tiles.ts';
 
 const folder = 'features/map/images/streets';
 const fewestLines = 100;
@@ -17,6 +18,16 @@ test('every place is on a map with main roads or water', () => {
   });
   expect(
     missing.map((place) => place.name),
+    'Run `uv run features/map/streets.py`.',
+  ).toEqual([]);
+});
+
+test('every city fills the screen to its edges when it opens', () => {
+  const { main, empty } = JSON.parse(readFileSync(`${folder}/index.json`, 'utf8'));
+  const known = new Set([...main, ...empty]);
+  expect(openingTiles.length).toBeGreaterThan(400);
+  expect(
+    openingTiles.filter((tile) => !known.has(tile)),
     'Run `uv run features/map/streets.py`.',
   ).toEqual([]);
 });

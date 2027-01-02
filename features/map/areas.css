@@ -23,7 +23,6 @@
 .areas .same,
 .areas[data-shows="country"] .land,
 .areas:not([data-parted]) > [data-heading],
-.areas [data-heading]:has([hidden]),
 .areas:not([data-shows="everywhere"]) > [data-country]:not([data-shows="found"] > [data-named]) {
   display: none;
 }
@@ -50,25 +49,15 @@
   font-size: var(--small);
 }
 
-.parts h3:not(:has(.spot)),
-.areas[data-shows="city"] h3 ~ ul .town,
-.parts h3:has(.spot) ~ ul .town,
-.areas .parts h3.alone,
-.parts section:not(:has(:is(li, .spot):not([hidden]))) {
+.parts h3:not(.of-town),
+.areas[data-shows="city"] .town,
+.parts .of-town ~ ul .town,
+.areas .parts h3.alone {
   display: none;
 }
 
 .areas[data-shows="city"] h3:not(.alone) {
   display: block;
-}
-
-.spot[data-shade="slate"] {
-  display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
-  margin-right: 0.4375rem;
-  border-radius: 50%;
-  background: var(--slate);
 }
 
 .areas ul li:not([hidden]) {
@@ -91,9 +80,12 @@
   margin-left: auto;
 }
 
+.areas > li > a small {
+  white-space: nowrap;
+}
+
 .where,
-.about,
-[data-picked] .brief {
+:is(.areas, .slot) [data-picked] > small {
   display: none;
 }
 
@@ -109,10 +101,6 @@
   align-items: baseline;
   justify-content: space-between;
   padding: 0.5625rem 0;
-}
-
-.areas > li > a small {
-  white-space: nowrap;
 }
 
 .areas:is([data-shows="country"], [data-shows="everywhere"]) h2 {
@@ -143,54 +131,10 @@
   content: "";
 }
 
-[data-shade] {
-  --shade: var(--beam);
-}
-
-[data-shade="amber"] {
-  --shade: var(--amber);
-}
-
-[data-shade="ink"] {
-  --shade: var(--ink);
-}
-
-[data-shade="slate"] {
-  --shade: var(--slate);
-}
-
-[data-shade="stone"] {
-  --shade: var(--stone);
-}
-
-.pill[data-shade]::before,
-[data-picked] > small:not(:has(.food))::before {
-  display: inline-block;
-  box-sizing: border-box;
-  width: 0.625rem;
-  height: 0.625rem;
-  margin-right: 0.4375rem;
-  border: 0.3125rem solid var(--shade);
-  border-radius: 50%;
-  content: "";
-}
-
-.pill[data-shade="stone"]::before,
-[data-picked][data-shade="stone"] > small::before {
-  border-width: 0.1875rem;
-}
-
-.foods {
-  display: none;
-}
-
-.about .food {
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-right: 0.5rem;
-  vertical-align: -0.4rem;
-}
-
-.pill[data-shade][aria-pressed="true"]::before {
-  outline: 1px solid var(--page);
+.parts h3:not(.alone) ~ ul [data-town] > a,
+.areas[data-shows="found"] .alone ~ ul [data-town] > a {
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }

@@ -24,20 +24,18 @@ type Subject<Target> = Ground & {
   readonly above: () => number;
   readonly floating: () => readonly Element[];
   readonly towers: () => readonly Tower<Target>[];
-  readonly reach: () => number;
   readonly choose: (target: Target | undefined) => void;
-  readonly moved: () => void;
   readonly out: () => boolean;
 };
 export type Globe = {
   readonly repaint: () => void;
   readonly fit: () => void;
-  readonly show: (places: readonly Vector[], isWide?: boolean) => void;
+  readonly show: (places: readonly Vector[], isWide?: boolean, most?: number) => void;
   readonly focus: (place: Vector, radius?: number) => void;
   readonly stop: () => Stop;
+  readonly pause: () => void;
   readonly goTo: (stop: Stop) => void;
   readonly zoom: (scale: number) => void;
-  readonly find: (place: Vector) => Spot | undefined;
 };
 
 const pickedFrom = 9000;
@@ -49,8 +47,8 @@ const wholeEarth = 4;
 const pixelsPerName = 62;
 
 export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
-  const { canvas, pen, isPhone, above, towers, reach, choose, moved, out } = subject;
-  const traveler = createTraveler(home, { moved, landed: moved });
+  const { canvas, pen, isPhone, above, towers, choose, out } = subject;
+  const traveler = createTraveler(home);
   let [width, height] = [0, 0];
   const shift = createShift(above);
   let [isWaiting, isMoving] = [false, false];
@@ -73,10 +71,10 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     const sharpness = canvas.width / width;
     pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
     pen.clearRect(0, 0, width, height);
-    drawGround(pen, now, subject, inks, reach());
+    drawGround(pen, now, subject, inks);
     const arrived = arrivalAt(now.zoom, cityRadius);
     canvas.toggleAttribute('data-in-city', now.zoom > inCityFrom);
-    standing = standTowers(now, towers(), { reach: reach(), arrived });
+    standing = standTowers(now, towers(), arrived);
     const names = readingOrder(now, standing, subject.labels, arrived);
     const most = now.zoom > closeUpFrom ? names.length : Math.round(width / pixelsPerName);
     written = placeNames(pen, names, {
@@ -165,23 +163,26 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
         advance(performance.now());
       }
     },
-    show: (places, isWide = false) => {
+    show: (places, isWide = false, most = nearest) => {
       [outFrom, cityRadius] = [0, 0];
       if (places.length === 0) {
         flyTo(home);
         return;
       }
       const view = { ...frame(), width: canvas.clientWidth, height: canvas.clientHeight };
-      const { center, radius } = stopOver(places, isWide, { ...view, above: above() });
+      const fit = stopOver(places, isWide, { ...view, above: above() });
+      const stop = { ...fit, radius: Math.min(fit.radius, most) };
+      const { radius } = stop;
       cityRadius = isWide ? 0 : radius;
       outFrom = Math.min(wholeEarth, radius / 2);
-      flyTo({ center, radius });
+      flyTo(stop);
     },
     focus: (place, near = pickedFrom) => {
       const radius = Math.max(traveler.stop().radius, near);
       flyTo({ center: positionOf(place), radius });
     },
     stop: traveler.goal,
+    pause: traveler.pause,
     goTo: flyTo,
     zoom: (scale) => {
       const { center, radius } = traveler.goal();
@@ -189,12 +190,6 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
       if (!isLeaving(next, radius)) {
         flyTo({ center, radius: next });
       }
-    },
-    find: (place) => {
-      const spot = camera().toScreen(place);
-      const { left, top } = canvas.getBoundingClientRect();
-      const isInView = spot && spot.x > 0 && spot.x < width && spot.y > 0 && spot.y < height;
-      return isInView ? { x: left + spot.x, y: top + spot.y } : undefined;
     },
   };
 };

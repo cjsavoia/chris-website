@@ -10,14 +10,16 @@ export const finder = (
   topics: readonly string[],
   last: Html | string = '',
   path?: Html,
-): Html => html`
+): Html => {
+  const switches = switchesWith(last);
+  return html`
       <search class="find" hidden${path ? { markup: ' data-compact' } : ''}>
         <div class="words">
           <input class="bar" type="search" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           <button type="button" aria-label="Clear search" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
           ${opener}${path ?? ''}
         </div>
-        <div class="settings" id="settings">
+        <div class="settings" id="settings">${path ? switches : ''}
         <div class="topics bar" role="group" aria-label="${groups}">
           <p>${['All', ...topics].map(
             (topic) => html`
@@ -26,6 +28,7 @@ export const finder = (
           </p>
           ${arrow('before', 'M7 1 1 7l6 6')}
           ${arrow('after', 'm1 1 6 6-6 6')}
-        </div>${switchesWith(last)}
+        </div>${path ? '' : switches}
         </div>
       </search>`;
+};

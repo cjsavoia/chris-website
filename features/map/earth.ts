@@ -1,6 +1,5 @@
 import { must } from '../../shared/must.ts';
 import { load } from '../../shared/robot/load.ts';
-import type { Building } from './building.ts';
 import { neighborhoodsPath } from './file-path.ts';
 import { zoomStep } from './globe/close.ts';
 import { createGlobe, type Globe } from './globe/globe.ts';
@@ -14,18 +13,16 @@ import { loadWorld } from './globe/world.ts';
 
 type Earth<Target> = {
   readonly towers: () => readonly Tower<Target>[];
-  readonly building: Building;
   readonly isPhone: () => boolean;
   readonly above: () => number;
   readonly floating: () => readonly Element[];
   readonly choose: (target: Target | undefined) => void;
-  readonly moved: () => void;
   readonly out: () => boolean;
 };
 
 export const startEarth = async <Target>(
   stage: HTMLElement,
-  { towers, building, isPhone, above, floating, choose, moved, out }: Earth<Target>,
+  { towers, isPhone, above, floating, choose, out }: Earth<Target>,
 ): Promise<Globe | undefined> => {
   const canvas = must(stage, 'canvas', HTMLCanvasElement);
   const picture = document.createElement('canvas');
@@ -54,9 +51,7 @@ export const startEarth = async <Target>(
     above,
     floating,
     towers,
-    reach: building.reach,
     choose,
-    moved,
     out,
   });
   const [away, closer] = stage.querySelectorAll('button');

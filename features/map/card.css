@@ -23,10 +23,6 @@
   text-wrap: balance;
 }
 
-[data-picked] .about {
-  display: inline;
-}
-
 .copy {
   position: relative;
   z-index: 1;
@@ -54,14 +50,13 @@
   d: path("m1 7 4 4 8-8");
 }
 
-:is(.areas ul, .slot) [data-picked] > small {
-  display: block;
-  margin-top: 0.75rem;
+:is(.areas ul, .slot) [data-picked] .about {
+  margin: 0.75rem 0 0;
   color: var(--ink);
   font-size: var(--body);
 }
 
-:is(.areas, .slot) [data-picked] p {
+:is(.areas, .slot) [data-picked] .note {
   margin-bottom: 0;
   margin-top: 0.75rem;
   padding-left: 0.75rem;

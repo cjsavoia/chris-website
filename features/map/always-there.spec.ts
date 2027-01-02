@@ -7,7 +7,6 @@ import { standTowers, type Tower } from './globe/towers.ts';
 import { parts } from './tables.ts';
 
 const frame = { width: 390, height: 360, isPhone: true };
-const all = { reach: Number.POSITIVE_INFINITY, arrived: 1 };
 const smallestDot = 3;
 const smallestPlace = 5;
 const boston: Position = { longitude: -71.06, latitude: 42.36 };
@@ -50,7 +49,7 @@ test('every city and place has a dot that is easy to see', () => {
   for (const zoom of zooms) {
     const camera = aimCamera({ center: boston, zoom }, frame);
     for (const isPlace of [false, true]) {
-      const [dot] = standTowers(camera, [towerAt(boston, isPlace)], all);
+      const [dot] = standTowers(camera, [towerAt(boston, isPlace)], 1);
       expect(dot?.radius, `zoomed ${zoom} times`).toBeGreaterThanOrEqual(
         isPlace ? smallestPlace : smallestDot,
       );

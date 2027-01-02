@@ -7,6 +7,7 @@ import math
 import re
 import shutil
 import struct
+import subprocess
 import unicodedata
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -307,6 +308,8 @@ def main():
         for area, name in re.findall(r"\('([^']+)', '([^']+)'\)", famous)
     ]
     tiles = {name: tiles_around(places, one["size"], one["around"]) for name, one in LAYERS.items()}
+    opening = subprocess.run(["node", MAP / "opening-tiles.ts"], check=True, capture_output=True, text=True).stdout
+    tiles["main"] |= {tuple(map(int, tile.split("_"))) for tile in opening.split()}
     latest = re.findall(r"<Prefix>(release/[^<]+)", session().get(BUCKET + "?list-type=2&prefix=release/&delimiter=/").text)[-1]
     files = []
     for kind in ("base/type=water", "divisions/type=division", "places/type=place", "transportation/type=segment"):
@@ -347,6 +350,7 @@ def main():
         jobs = [(name, spot, water[name, spot], dict(drawn[name, spot])) for name in LAYERS for spot in sorted(tiles[name])]
         written = list(pool.map(write_tile, jobs, chunksize=4))
     index = {layer: [spot for name, spot, is_full in written if is_full and name == layer] for layer in LAYERS}
+    index |= {"empty": [spot for name, spot, is_full in written if not is_full and name == "main"]}
     index |= {"towns": sorted(towns, key=lambda town: -town[3])}
     (OUT / "names.json").write_text(json.dumps(labels, separators=(",", ":"), ensure_ascii=False))
     (MAP / "streets.json").write_text(json.dumps(streets_of, indent=2, ensure_ascii=False) + "\n")

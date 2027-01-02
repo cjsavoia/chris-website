@@ -16,8 +16,6 @@ uniform float isDark;
 uniform bool isGround;
 uniform float rise;
 uniform float sea;
-uniform vec3 origin;
-uniform float reach;
 out float strength;
 out float across;
 const float PI = 3.14159265;
@@ -64,10 +62,7 @@ void main() {
   float land = mix(0.15 * sea, clamp(shine, 0.15, 1.0), smoothstep(0.3, 0.6, ground.g));
   float crowd = mix(0.34, 1.0, smoothstep(0.02, 0.24, facing));
   strength = land * crowd * mix(1.0, 0.75, smoothstep(0.6, 2.2, far)) * strongest;
-  float beyond = reach - acos(clamp(dot(normalize(place), origin), -1.0, 1.0));
-  float front = 1.0 - smoothstep(0.0, 0.12, beyond);
   strength *= smoothstep(0.97, 1.0, dot(normalize(place), eye));
-  strength = beyond > 0.0 ? strength + front * (0.15 + 0.5 * land) : 0.0;
 }`;
 
 export const ridgeFragment = `${shared}

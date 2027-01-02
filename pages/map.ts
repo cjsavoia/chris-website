@@ -5,7 +5,7 @@ import { mapOf } from '../features/map/view.ts';
 import { addressOf, countOf, shortOf } from '../features/map/words.ts';
 import type { Page } from '../shared/page.ts';
 
-const shared = { robot: true, hasOwnHeading: true, scripts: ['map'] } as const;
+const shared = { hasOwnHeading: true, scripts: ['map'] } as const;
 
 const [first] = groups;
 if (!first) {

@@ -42,6 +42,7 @@
   cursor: pointer;
 }
 
+.chosen[data-lone] :is(.action, p),
 .chosen .action[hidden] {
   display: none;
 }

@@ -3,9 +3,7 @@ import type { Spot } from '../../../shared/robot/camera.ts';
 import type { Shade } from '../shades.ts';
 import type { Camera } from './camera.ts';
 import { closeUpFrom } from './close.ts';
-import { origin } from './home.ts';
 import type { Box, Inks, Pen } from './names.ts';
-import { dot } from './sphere.ts';
 
 export type Tower<Target> = {
   readonly at: Vector;
@@ -49,7 +47,6 @@ const pickedMore = 2;
 const arriving = { from: 0.25, to: 0.5 } as const;
 const focused = { from: 1500, to: 8000 } as const;
 const faint = 0.3;
-const risesOver = 0.12;
 
 const heightOf = ({ count, isPicked }: Tower<unknown>, zoom: number): number => {
   if (isPicked) {
@@ -89,8 +86,8 @@ const radiusOf = (
   return usual;
 };
 
-const tipOf = (camera: Camera, tower: Tower<unknown>, raised = 1): Spot | undefined =>
-  camera.toScreen(tower.at, heightOf(tower, camera.zoom) * raised);
+const tipOf = (camera: Camera, tower: Tower<unknown>): Spot | undefined =>
+  camera.toScreen(tower.at, heightOf(tower, camera.zoom));
 
 const fillCircle = (pen: Pen, { x, y }: Spot, radius: number, paint: Pen['fillStyle']): void => {
   pen.fillStyle = paint;
@@ -111,16 +108,15 @@ const drawDot = (pen: Pen, spot: Spot, radius: number, page: string, isRing: boo
 export const standTowers = <Target>(
   camera: Camera,
   towers: readonly Tower<Target>[],
-  { reach, arrived }: { readonly reach: number; readonly arrived: number },
+  arrived: number,
 ): readonly Standing<Target>[] =>
   towers.flatMap((tower) => {
-    const beyond = reach - Math.acos(Math.min(dot(tower.at, origin), 1));
     const shown = tower.isPlace ? arrived : tower.isOpen ? 1 - arrived : 1;
     const strength = shown * (tower.isFaint ? 1 - (1 - faint) * focusAt(camera.zoom) : 1);
     const foot = camera.toScreen(tower.at);
-    const tip = tipOf(camera, tower, Math.min(Math.max(beyond / risesOver, 0), 1));
+    const tip = tipOf(camera, tower);
     const isTold = tower.isLit || camera.zoom <= onlyChosenFrom;
-    return foot && tip && isTold && beyond >= 0 && strength > 0
+    return foot && tip && isTold && strength > 0
       ? [{ tower, foot, tip, radius: radiusOf(tower, camera.zoom), strength }]
       : [];
   });
