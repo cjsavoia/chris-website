@@ -2,10 +2,11 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "options": { "typeAware": true },
   "plugins": ["typescript"],
-  "jsPlugins": ["./lint/no-comments.ts", "./lint/program-in-words.ts"],
+  "jsPlugins": ["./lint/no-comments.ts", "./lint/own-folder.ts", "./lint/program-in-words.ts"],
   "categories": { "correctness": "off" },
   "rules": {
     "chris/no-comments": "error",
+    "features/own-folder": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/no-unnecessary-condition": "error"

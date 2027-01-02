@@ -35,7 +35,7 @@ export const startEarth = async <Target>(
     return;
   }
   stage.hidden = false;
-  const world = await loadWorld('/images/world.svg');
+  const world = await loadWorld('/images/globe/world.svg');
   const relief = world && (await loadRelief('/images/relief.webp', world).catch(() => undefined));
   if (!(world && relief)) {
     stage.hidden = true;
