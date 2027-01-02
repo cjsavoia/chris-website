@@ -152,27 +152,31 @@ test('no frame on the way into a city and back is empty', async ({ page }) => {
   const emptiest = (act: () => Promise<unknown>) =>
     Promise.all([
       canvas(page).evaluate(async (globe) => {
-        const small = Object.assign(document.createElement('canvas'), { width: 39, height: 42 });
-        const pen = small.getContext('2d', { willReadFrequently: true });
+        const { width, height } = globe as HTMLCanvasElement;
+        const pen = (globe as HTMLCanvasElement).getContext('2d');
         let least = 1;
         const end = performance.now() + 2600;
         while (performance.now() < end) {
           await new Promise(requestAnimationFrame);
-          pen?.clearRect(0, 0, small.width, small.height);
-          pen?.drawImage(globe as HTMLCanvasElement, 0, 0, small.width, small.height);
-          const data = pen?.getImageData(0, 0, small.width, small.height).data ?? [];
-          const lit = [...data].filter((value, at) => at % 4 === 3 && value > 20).length;
-          least = Math.min(least, lit / (small.width * small.height));
+          const { data = [] } = pen?.getImageData(0, 0, width, height) ?? {};
+          const lit = new Set<number>();
+          for (let at = 3; at < data.length; at += 4) {
+            if ((data[at] ?? 0) > 40) {
+              const [x, y] = [((at - 3) / 4) % width, Math.floor(at / 4 / width)];
+              lit.add(Math.floor(y / 10) * 100 + Math.floor(x / 10));
+            }
+          }
+          least = Math.min(least, lit.size / ((width * height) / 100));
         }
         return least;
       }),
       act(),
     ]).then(([least]) => least);
   const row = page.locator('.areas > li', { hasText: 'Boston' }).getByRole('link').first();
-  expect(await emptiest(() => row.click())).toBeGreaterThan(0.2);
+  expect(await emptiest(() => row.click())).toBeGreaterThan(0.4);
   expect(
     await emptiest(() => page.getByRole('button', { name: 'Clear search' }).click()),
-  ).toBeGreaterThan(0.2);
+  ).toBeGreaterThan(0.4);
 });
 
 test('the marker of a picked place shrinks with the map, and stays bigger than the rest', () => {

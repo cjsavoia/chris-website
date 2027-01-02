@@ -134,13 +134,12 @@ test('the menu stays in view once the robot has left', async ({ page }) => {
   await expect(page.locator('.arm')).toHaveAttribute('hidden');
   await expect(page.getByRole('heading', { name: 'Map', level: 1 })).toBeInViewport();
   await isStill(page);
-  await page.waitForFunction(() => document.getAnimations().length === 0);
-  const { x = 0, y = 0 } = (await page.getByRole('button', { name: 'Menu' }).boundingBox()) ?? {};
-  const lines = { x: x + 10, y: y + 10, width: 24, height: 24 };
-  const seen = await page.screenshot({ clip: lines, caret: 'initial' });
-  await globe(page).evaluate((map) => map.remove());
-  expect(
-    seen.equals(await page.screenshot({ clip: lines, caret: 'initial' })),
-    'nothing covers it',
-  ).toBe(true);
+  const onTop = page.getByRole('button', { name: 'Menu' }).evaluate((menu) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('.globe, .globe::before, .top * { pointer-events: auto !important; }');
+    document.adoptedStyleSheets.push(sheet);
+    const { x, y, width, height } = menu.getBoundingClientRect();
+    return menu.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(await onTop, 'nothing covers it').toBe(true);
 });
