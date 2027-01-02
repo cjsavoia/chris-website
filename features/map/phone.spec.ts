@@ -137,7 +137,10 @@ test('the menu stays in view once the robot has left', async ({ page }) => {
   await page.waitForFunction(() => document.getAnimations().length === 0);
   const { x = 0, y = 0 } = (await page.getByRole('button', { name: 'Menu' }).boundingBox()) ?? {};
   const lines = { x: x + 10, y: y + 10, width: 24, height: 24 };
-  const seen = await page.screenshot({ clip: lines });
+  const seen = await page.screenshot({ clip: lines, caret: 'initial' });
   await globe(page).evaluate((map) => map.remove());
-  expect(seen.equals(await page.screenshot({ clip: lines })), 'nothing covers it').toBe(true);
+  expect(
+    seen.equals(await page.screenshot({ clip: lines, caret: 'initial' })),
+    'nothing covers it',
+  ).toBe(true);
 });

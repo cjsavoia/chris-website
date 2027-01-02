@@ -59,10 +59,9 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
   let written: readonly Written<Labeled<Target>>[] = [];
 
   const frame = () => ({ width, height, isPhone: isPhone(), above: shift.at() });
-  const camera = (): Camera => {
-    const { center, radius } = traveler.stop();
-    return aimCamera({ center, zoom: radius }, frame());
-  };
+  const cameraAt = ({ center, radius }: Stop): Camera =>
+    aimCamera({ center, zoom: radius }, frame());
+  const camera = (): Camera => cameraAt(traveler.stop());
 
   const isSettled = (now: Camera) =>
     subject.streets?.isSettled(now) !== false && !subject.labels.isWaiting();
@@ -100,6 +99,7 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
       return;
     }
     isWaiting = true;
+    canvas.removeAttribute('data-still');
     requestAnimationFrame((now) => {
       isWaiting = false;
       traveler.advance(now);
@@ -113,7 +113,7 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
 
   const flyTo = (next: Stop) => {
     traveler.flyTo(next);
-    subject.streets?.expect(aimCamera({ center: next.center, zoom: next.radius }, frame()));
+    subject.streets?.expect(cameraAt(next));
     repaint();
   };
   const isLeaving = (next: number, before: number): boolean =>

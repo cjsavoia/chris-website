@@ -1,3 +1,4 @@
+import { calm } from '../../../shared/media.ts';
 import type { Camera } from './camera.ts';
 import { createProgram, type Program, partsOf } from './program.ts';
 import { shareOf as share } from './ridges.ts';
@@ -21,6 +22,7 @@ export type Streets = {
 };
 
 const fadeIn = 350;
+const ageOf = ({ since }: Tile, now: number): number => (calm.matches ? Infinity : now - since);
 const fine = { least: 0.5, from: 40_000, to: 7000 } as const;
 const pixelsPerRow = 5;
 const bits = { water: 1, covered: 2 } as const;
@@ -69,7 +71,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
   };
 
   const aim = ({ use, at }: Program, tile: Tile, camera: Camera, ink: string, now: number) => {
-    const { layer, since } = tile;
+    const { layer } = tile;
     const { latitude, matrix } = cameraOver(camera.matrix, tile);
     use();
     gl.bindVertexArray(linesOf(tile));
@@ -85,7 +87,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
     );
     gl.uniform1f(at('nearest'), camera.away * 0.1);
     gl.uniform3fv(at('ink'), partsOf(ink));
-    gl.uniform1f(at('clear'), clearnessOf(camera, layer) * share(now - since, 0, fadeIn));
+    gl.uniform1f(at('clear'), clearnessOf(camera, layer) * share(ageOf(tile, now), 0, fadeIn));
     const doublings = Math.log2((pixelsPerRow * camera.away) / camera.scale);
     const between = 2 ** Math.floor(doublings);
     gl.uniform1f(at('between'), between);
@@ -130,7 +132,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
     gl.stencilMask(bits.covered);
     gl.stencilFunc(gl.ALWAYS, bits.covered, bits.covered);
     gl.stencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE);
-    for (const tile of seen.filter(({ since }) => now - since > fadeIn)) {
+    for (const tile of seen.filter((one) => ageOf(one, now) > fadeIn)) {
       gl.uniform1i(aim(kit.shape, tile, camera, ink, now)('isWhole'), 1);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
     }
@@ -141,7 +143,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
       clearnessOf(camera, layer) > 0 ? tiles.seenBy(camera, layer) : [],
     );
   const arrival = (seen: readonly Tile[]): number =>
-    Math.min(...seen.map(({ since }) => share(performance.now() - since, 0, fadeIn)));
+    Math.min(...seen.map((tile) => share(ageOf(tile, performance.now()), 0, fadeIn)));
 
   return {
     picture,
@@ -179,7 +181,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
         gl.stencilMask(255);
         gl.clear(gl.STENCIL_BUFFER_BIT);
         drawLayer(camera, near, ink, now);
-        if ([...main, ...near].some(({ since }) => now - since <= fadeIn)) {
+        if ([...main, ...near].some((tile) => ageOf(tile, now) <= fadeIn)) {
           arrived();
         }
       }
