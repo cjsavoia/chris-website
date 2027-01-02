@@ -105,13 +105,17 @@ keep it small and square, without location or camera details.
 1. Add a row to `features/map/content.sql`, such as this one:
 
    ```sql
-   insert into place (area, name, kind, latitude, longitude, town, cuisine, note, closed) values
-     ('Providence', 'Al Forno Restaurant', 'Food', 41.81725, -71.40166, null, 'Italian', 'Top Italian restaurant', false);
+   insert into place (area, name, kind, latitude, longitude, neighborhood, town, cuisine, note, closed) values
+     ('Providence', 'Al Forno Restaurant', 'Food', 41.81725, -71.40166, 'Fox Point', null, 'Italian', 'Top Italian restaurant', false);
    ```
+
+   Its `neighborhood` is one of its city's rows in `neighborhood`, and the database refuses any other. Outside the
+   city, leave it `null` and give the `town`. A city's list is grouped by these. When a place closes, set `closed` to
+   `true`: the row stays, and the place is gone from the site.
 
 2. Run `uv run features/map/streets.py`, with [uv](https://docs.astral.sh/uv/), and commit what it makes. It takes
    about ten minutes. It finds the street the place is on, draws the map around it, and names the towns nearby.
-3. If its city is new, add a row for it to `area`: what it is in, and its country. Then run `npm run pictures` and
+3. If its city is new, add a row for it to `area`: what it is in, and its country, which has a row in `country`. Then run `npm run pictures` and
    commit its picture. Its page, such as `/map/providence`, makes itself.
 4. For a big city, add the names people use for its parts to `neighborhood`, and check them in a second source. Add the
    few small streets that everyone knows to `landmark_street`.

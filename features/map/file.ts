@@ -6,8 +6,7 @@ export const fileOf = ({ name, places }: Group): string =>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${name}</name>${places.map(
     (one) => html`
 <Placemark><name>${one.name}</name><description>${[
-      [one.cuisine ?? one.kind, one.town ?? one.area].join(' · '),
-      ...(one.closed ? ['Closed for good'] : []),
+      [one.cuisine ?? one.kind, one.neighborhood ?? one.town ?? one.area].join(' · '),
       ...(one.note ? [one.note] : []),
     ].join(
       '\n',

@@ -98,4 +98,10 @@ export const mistakes: readonly Mistake[] = [
     to: "('Providence', 'Federal Hill', 48.8",
     caughtBy: 'every neighborhood is in its city',
   },
+  {
+    file: 'features/map/groups.ts',
+    from: '  .where(not(place.closed))\n',
+    to: '',
+    caughtBy: 'a closed place keeps its row, and is nowhere on the site',
+  },
 ];

@@ -19,8 +19,22 @@
   display: none;
 }
 
-.areas ul {
-  padding: 0.25rem 0 1.5rem;
+.parts {
+  padding-bottom: 1.5rem;
+}
+
+.parts h3,
+.areas[data-shows="city"] h3 ~ ul .town,
+.parts section:not(:has(li:not([hidden]))) {
+  display: none;
+}
+
+.areas[data-shows="city"] h3 {
+  display: block;
+  margin: 1.5rem 0 0.25rem;
+  color: var(--quiet);
+  font-weight: 500;
+  font-size: var(--small);
 }
 
 .areas ul li:not([hidden]) {

@@ -62,7 +62,7 @@ const readArea = (item: HTMLElement): Area => {
     country: item.dataset.area,
     heading,
     places,
-    list: must(item, 'ul', HTMLElement),
+    list: must(item, '.parts', HTMLElement),
     at: nearest?.at ?? middle,
     reach: reachOf(
       spots.map(({ at }) => at),
@@ -72,7 +72,8 @@ const readArea = (item: HTMLElement): Area => {
   for (const [index, spot] of spots.entries()) {
     const one = items[index];
     if (one) {
-      const words = plain(`${one.textContent} ${one.dataset.kind} ${heading}`);
+      const part = one.closest('section')?.querySelector('h3')?.textContent ?? '';
+      const words = plain(`${one.textContent} ${one.dataset.kind} ${part} ${heading}`);
       places.push({
         ...spot,
         item: one,

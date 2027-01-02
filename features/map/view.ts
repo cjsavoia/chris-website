@@ -2,7 +2,16 @@ import { heading } from '../../shared/find/heading.ts';
 import { finder } from '../../shared/find/view.ts';
 import { type Html, html } from '../../shared/html.ts';
 import { filePath } from './file-path.ts';
-import { type Area, areas, countries, type Group, type Place, places } from './groups.ts';
+import {
+  type Area,
+  areas,
+  countries,
+  type Group,
+  type Part,
+  type Place,
+  partsOf,
+  places,
+} from './groups.ts';
 import { kinds } from './tables.ts';
 import { addressOf, countOf } from './words.ts';
 
@@ -24,12 +33,11 @@ const onGoogleMaps = ({ name, area: within, town }: Place): string => {
 };
 
 const placeItem = (one: Place): Html => {
-  const { name, kind, town, cuisine, note, closed, latitude, longitude } = one;
-  const facts = [cuisine ?? oneOf[kind], town, closed ? 'Closed for good' : undefined];
+  const { name, kind, town, cuisine, note, latitude, longitude } = one;
   return html`
               <li data-kind="${kind}" data-at="${`${longitude},${latitude}`}">
                 <a href="${onGoogleMaps(one)}" target="_blank" rel="noopener">${name}</a>
-                <small>${facts.filter(Boolean).join(' · ')}</small>${
+                <small>${cuisine ?? oneOf[kind]}${town ? html`<span class="town"> · ${town}</span>` : ''}</small>${
                   note
                     ? html`
                 <p>${note}</p>`
@@ -44,13 +52,20 @@ const title = (name: string, around: string, count: number, isSame = false): Htm
               <small><span${isSame ? { markup: ' class="same"' } : ''}>${around} · </span><span>${String(count)}</span></small>
             </a>`;
 
+const partItem = ({ name, places: inside }: Part, isNamed: boolean): Html => html`
+              <section>${isNamed ? html`<h3>${name}</h3>` : ''}
+                <ul>${inside.map(placeItem)}
+                </ul>
+              </section>`;
+
 const areaItem = (one: Area, isOpen: boolean): Html => {
   const inside = places.filter((place) => place.area === one.name);
+  const parts = partsOf(inside);
   const country = countries.find(({ name }) => name === one.country)?.name;
   return html`
           <li data-area${country ? html`="${country}"` : ''}>${title(one.name, one.within, inside.length, one.within === country)}
-            <ul${isOpen ? '' : { markup: ' hidden' }}>${inside.map(placeItem)}
-            </ul>
+            <div class="parts"${isOpen ? '' : { markup: ' hidden' }}>${parts.map((part) => partItem(part, parts.length > 1))}
+            </div>
           </li>`;
 };
 

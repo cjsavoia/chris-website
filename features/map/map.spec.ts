@@ -4,7 +4,9 @@ import { expect, test, turnOffGraphics } from '../../shared/test.ts';
 const item = (page: Page, name: string) =>
   page
     .locator('.areas > li')
-    .filter({ has: page.getByRole('heading', { name, exact: true, includeHidden: true }) });
+    .filter({
+      has: page.getByRole('heading', { name, level: 2, exact: true, includeHidden: true }),
+    });
 const placesIn = (page: Page, name: string) => item(page, name).locator('ul').getByRole('link');
 const chosen = (page: Page) => page.locator('.chosen');
 const search = (page: Page) => page.getByRole('searchbox', { name: 'Search' });
@@ -30,9 +32,9 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   await item(page, 'Paris').getByRole('heading').click();
   await expect(page).toHaveURL('/map/paris');
   await expect(page).toHaveTitle('Paris · Map by Chris Savoia');
-  await expect(chosen(page)).toContainText('France · 66 places');
+  await expect(chosen(page)).toContainText('France · 65 places');
   await expect(search(page)).toHaveValue('Paris');
-  await expect(kinds(page).first()).toHaveText('All 66');
+  await expect(kinds(page).first()).toHaveText('All 65');
   await expect(page.getByRole('button', { name: /^Work/ })).toBeHidden();
   await page.getByRole('button', { name: /^Stays/ }).click();
   await expect(page).toHaveURL('/map/paris?kind=stays');
@@ -149,4 +151,18 @@ test.describe('without scripts', () => {
     await chosen(page).getByText('Share', { exact: true }).click();
     await expect(chosen(page).getByRole('link', { name: 'Google My Maps' })).toBeVisible();
   });
+});
+
+test('a city lists its places by neighborhood, which a visitor can search for', async ({
+  page,
+}) => {
+  await page.goto('/map/providence');
+  const parts = page.locator('.parts section').filter({ visible: true });
+  await expect(parts.first().getByRole('heading')).toHaveText('Federal Hill');
+  await expect(parts.filter({ hasText: 'Al Forno' }).getByRole('heading')).toHaveText('Fox Point');
+  await page.getByRole('button', { name: /^Drinks/ }).click();
+  await expect(parts).toHaveCount(1);
+  await page.goto('/map');
+  await search(page).fill('federal hill');
+  await expect(placesIn(page, 'Providence').filter({ visible: true }).first()).toBeVisible();
 });

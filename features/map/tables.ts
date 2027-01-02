@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   doublePrecision,
+  foreignKey,
   pgEnum,
   pgTable,
   primaryKey,
@@ -21,9 +22,19 @@ export const kinds = [
 ] as const;
 export const kindName = pgEnum('place_kind', kinds);
 
+export const country = pgTable('country', { name: text().primaryKey() }, ({ name }) => [
+  check('country_must_have_a_name', sql`${name} ~ '\\S'`),
+]);
+
 export const area = pgTable(
   'area',
-  { name: text().primaryKey(), within: text().notNull(), country: text() },
+  {
+    name: text().primaryKey(),
+    within: text().notNull(),
+    country: text()
+      .notNull()
+      .references(() => country.name),
+  },
   ({ name, within }) => [
     check('area_must_have_a_name', sql`${name} ~ '\\S'`),
     check('area_must_be_within_something', sql`${within} ~ '\\S'`),
@@ -74,13 +85,19 @@ export const place = pgTable(
     kind: kindName().notNull(),
     latitude: doublePrecision().notNull(),
     longitude: doublePrecision().notNull(),
+    neighborhood: text(),
     town: text(),
     cuisine: text(),
     note: text(),
     closed: boolean().notNull().default(false),
   },
-  ({ name, area: within, latitude, longitude }) => [
+  ({ name, area: within, neighborhood: part, latitude, longitude }) => [
     primaryKey({ columns: [within, name] }),
+    foreignKey({
+      name: 'place_must_be_in_a_neighborhood_of_its_area',
+      columns: [within, part],
+      foreignColumns: [neighborhood.area, neighborhood.name],
+    }),
     check('place_must_have_a_name', sql`${name} ~ '\\S'`),
     check(
       'place_must_be_on_earth',

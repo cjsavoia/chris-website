@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { database } from '../../shared/database/database.ts';
 import { dot, middleOf, onSphere } from './globe/sphere.ts';
 import { groups } from './groups.ts';
@@ -23,6 +24,19 @@ test('every place is close to the rest of its area, and every area has a place',
       );
     }
   }
+});
+
+test('a closed place keeps its row, and is nowhere on the site', async () => {
+  const closed = await database.select().from(place).where(eq(place.closed, true));
+  expect(closed.length).toBeGreaterThan(0);
+  const files = globSync(['dist/map.html', 'dist/map/*.html', 'dist/downloads/map/*']);
+  const site = files.map((file) => readFileSync(file, 'utf8')).join('');
+  const shown = closed.filter(({ name, latitude, longitude }) =>
+    [`>${name}<`, `"${longitude},${latitude}"`, `>${longitude},${latitude}<`].some((text) =>
+      site.includes(text),
+    ),
+  );
+  expect(shown.map(({ name }) => name)).toEqual([]);
 });
 
 test('every city, country and place has an address of its own', () => {

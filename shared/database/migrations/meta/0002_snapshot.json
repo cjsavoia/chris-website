@@ -1,5 +1,5 @@
 {
-  "id": "2942c0f0-2810-49cd-b226-dfe1376c41fd",
+  "id": "b834744f-d2de-49a0-8fc7-8e28f730f6fa",
   "prevId": "63348292-a6f2-4fe4-ba5e-7c0a8396ab6a",
   "version": "7",
   "dialect": "postgresql",
@@ -310,11 +310,25 @@
           "name": "country",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "area_country_country_name_fk": {
+          "name": "area_country_country_name_fk",
+          "tableFrom": "area",
+          "tableTo": "country",
+          "columnsFrom": [
+            "country"
+          ],
+          "columnsTo": [
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -326,6 +340,30 @@
         "area_must_be_within_something": {
           "name": "area_must_be_within_something",
           "value": "\"area\".\"within\" ~ '\\S'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.country": {
+      "name": "country",
+      "schema": "",
+      "columns": {
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "country_must_have_a_name": {
+          "name": "country_must_have_a_name",
+          "value": "\"country\".\"name\" ~ '\\S'"
         }
       },
       "isRLSEnabled": false
@@ -485,6 +523,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "neighborhood": {
+          "name": "neighborhood",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "town": {
           "name": "town",
           "type": "text",
@@ -521,6 +565,21 @@
             "area"
           ],
           "columnsTo": [
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "place_must_be_in_a_neighborhood_of_its_area": {
+          "name": "place_must_be_in_a_neighborhood_of_its_area",
+          "tableFrom": "place",
+          "tableTo": "neighborhood",
+          "columnsFrom": [
+            "area",
+            "neighborhood"
+          ],
+          "columnsTo": [
+            "area",
             "name"
           ],
           "onDelete": "no action",

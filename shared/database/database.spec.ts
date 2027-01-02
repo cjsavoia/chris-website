@@ -64,12 +64,12 @@ const refused = [
   },
   {
     row: 'an area without a name',
-    insert: sql`insert into area (name, within) values (' ', 'A')`,
+    insert: sql`insert into area (name, within, country) values (' ', 'A', 'France')`,
     because: 'area_must_have_a_name',
   },
   {
     row: 'an area that says nothing about where it is',
-    insert: sql`insert into area (name, within) values ('A', '')`,
+    insert: sql`insert into area (name, within, country) values ('A', '', 'France')`,
     because: 'area_must_be_within_something',
   },
   {
@@ -86,6 +86,16 @@ const refused = [
     row: 'a place in an area that is not listed',
     insert: sql`insert into place (area, name, kind, latitude, longitude) values ('A', 'B', 'Food', 48.9, 2.3)`,
     because: 'place_area_area_name_fk',
+  },
+  {
+    row: 'an area in a country that is not listed',
+    insert: sql`insert into area (name, within, country) values ('A', 'B', 'C')`,
+    because: 'area_country_country_name_fk',
+  },
+  {
+    row: 'a place in a neighborhood of another city',
+    insert: sql`insert into place (area, name, kind, latitude, longitude, neighborhood) values ('Paris', 'A', 'Food', 48.9, 2.3, 'Federal Hill')`,
+    because: 'place_must_be_in_a_neighborhood_of_its_area',
   },
   {
     row: 'the same place twice',

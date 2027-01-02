@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { elsewhere } from './elsewhere.ts';
 import { dot, onSphere } from './globe/sphere.ts';
 import type { StreetNames } from './globe/street-names.ts';
 import { type Index, readLines } from './globe/tiles.ts';
@@ -16,7 +17,7 @@ const streetOf: Readonly<Record<string, string | null>> = JSON.parse(
   readFileSync('features/map/streets.json', 'utf8'),
 );
 const earth = 6371;
-const farthest = { name: 10, neighborhood: 40 } as const;
+const farthest = { name: 10, neighborhood: 40, part: 8 } as const;
 const farFromTowns: readonly string[] = [
   'Alaska Wildlife Conservation Center',
   'Cannon Air Force Base',
@@ -56,6 +57,32 @@ test('every place has the name of a neighborhood or a town near it', () => {
       .toSorted(),
     `Add a neighborhood to content.sql, or the place to \`farFromTowns\`. ${again}`,
   ).toEqual(farFromTowns);
+});
+
+test('every place is in the neighborhood it says, not one far away', () => {
+  const isFar = (one: (typeof places)[number]): boolean => {
+    const part = neighborhoods.find(
+      ({ area, name }) => area === one.area && name === one.neighborhood,
+    );
+    return part !== undefined && kilometersBetween(part, one) > farthest.part;
+  };
+  expect(
+    places.filter(isFar).map(({ name, neighborhood }) => `${name}: ${neighborhood}`),
+    'Correct the neighborhood of these in content.sql.',
+  ).toEqual([]);
+});
+
+test('every place in a city of neighborhoods has one, or a town, or is listed', () => {
+  const cities = new Set(neighborhoods.map(({ area }) => area));
+  const isLost = (one: (typeof places)[number]): boolean =>
+    cities.has(one.area) && !one.neighborhood && !one.town && one.name !== one.area;
+  expect(
+    places
+      .filter(isLost)
+      .map(({ name }) => name)
+      .toSorted(),
+    'Give these a neighborhood or a town in content.sql, or add them to elsewhere.ts.',
+  ).toEqual(elsewhere);
 });
 
 test('every neighborhood is in its city', () => {

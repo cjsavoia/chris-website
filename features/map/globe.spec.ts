@@ -6,6 +6,8 @@ import { onSphere, type Position } from './globe/sphere.ts';
 const start: Aim = { center: { longitude: -60, latitude: 45 }, zoom: 1 };
 const puntaCana: Position = { longitude: -68.372, latitude: 18.555 };
 
+const clear = 40;
+
 const globe = (page: Page) => page.locator('.globe canvas');
 
 const cameraOn = async (page: Page, aim: Aim) => {
@@ -90,5 +92,5 @@ test('on a phone, a picked place is between the search and its card, and the rob
     return { first: top + rows.indexOf(true), last: top + rows.lastIndexOf(true) };
   });
   expect(ring.first).toBeGreaterThan((await page.locator('.find').boundingBox())?.y ?? 999);
-  expect(ring.last).toBeLessThan((await card.boundingBox())?.y ?? 0);
+  expect(ring.last + clear).toBeLessThan((await card.boundingBox())?.y ?? 0);
 });
