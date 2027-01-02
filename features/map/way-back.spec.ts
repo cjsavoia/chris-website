@@ -36,7 +36,7 @@ for (const [name, leave] of Object.entries(waysOut)) {
     await zoomIn(page).click();
     await isStill(page);
     const before = await drawn(page);
-    await page.locator('.areas').getByRole('button', { name: 'Big US cities' }).click();
+    await page.locator('.areas').getByRole('button', { name: 'South' }).click();
     const row = page.locator('.areas > li', { hasText: 'Nashville' });
     await row.evaluate((one) => one.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const scroll = await page.evaluate(() => scrollY);

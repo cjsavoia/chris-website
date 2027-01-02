@@ -22,10 +22,16 @@ const longestName = 36;
 export const levelName = pgEnum('area_level', ['City', 'Region', 'Island']);
 export const parts = [
   'New England',
+  'Mid-Atlantic',
+  'South',
+  'Midwest',
+  'Mountain West',
+  'West Coast',
+  'Pacific Northwest',
   'Europe',
-  'Big US cities',
-  'Smaller US cities and beaches',
-  'Canada, Mexico and beyond',
+  'Latin America',
+  'Canada',
+  'Asia',
 ] as const;
 export const partName = pgEnum('area_part', parts);
 export const home = 'United States';

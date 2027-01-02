@@ -94,7 +94,14 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/map/world-parts.ts',
-    from: 'item.dataset.part !== name',
+    from: 'item.dataset.top !== top',
+    to: 'false',
+    caughtBy:
+      'on a phone, only one part of the list is open, and the one just tapped stays in view',
+  },
+  {
+    file: 'features/map/world-parts.ts',
+    from: 'item.dataset.group !== group',
     to: 'false',
     caughtBy:
       'on a phone, only one part of the list is open, and the one just tapped stays in view',

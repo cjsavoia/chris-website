@@ -36,6 +36,7 @@ test('a city comes first, then only the kinds it has, and back leads out again',
 }) => {
   await page.goto('/map');
   await page.locator('.areas').getByRole('button', { name: 'Europe' }).click();
+  await page.locator('.areas').getByRole('button', { name: 'France' }).click();
   await item(page, 'Paris').getByRole('heading', { level: 2 }).click();
   await expect(page).toHaveURL('/map/paris');
   await expect(page).toHaveTitle('Paris · Map by Chris Savoia');

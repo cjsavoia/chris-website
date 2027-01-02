@@ -11,9 +11,9 @@ import {
   type Town,
   towns,
 } from './groups.ts';
-import { hasCountries } from './order.ts';
+import { groupOf, topOf } from './order.ts';
 import { shadeOf } from './shades.ts';
-import { home, parts as worldParts } from './tables.ts';
+import { home } from './tables.ts';
 import { copiedFrom, whereOf, whereOfTown } from './where.ts';
 import { addressOf, shortOf, slugOf } from './words.ts';
 
@@ -105,16 +105,18 @@ const partItem = (part: Part, isNamed: boolean): Html => html`
                 </ul>
               </section>`;
 
-type Setting = {
-  readonly isOpen?: boolean;
-  readonly isInner?: boolean;
+type Spot = {
+  readonly top: string;
+  readonly group?: string;
+  readonly isShut: boolean;
   readonly isFolded?: boolean;
+  readonly isInner?: boolean;
 };
 
-const areaItem = (
-  one: Area,
-  { isOpen = false, isInner = false, isFolded = false }: Setting = {},
-): Html => {
+const marksOf = ({ top, group, isShut, isFolded = false, isInner = false }: Spot): Html =>
+  html` data-top="${top}"${group ? html` data-group="${group}"` : ''}${marked({ shut: isShut, folded: isFolded, inner: isInner })}`;
+
+const areaItem = (one: Area, isOpen: boolean, spot?: Spot): Html => {
   const inside = places.filter((place) => place.area === one.name);
   const parts = partsOf(
     one,
@@ -122,52 +124,71 @@ const areaItem = (
     towns.filter(({ area }) => area === one.name),
   );
   return html`
-          <li data-area="${one.country}" data-part="${one.part}"${marked({ big: inside.length >= big, inner: isInner, folded: isFolded })}>${title(one, inside.length)}
+          <li data-area="${one.country}"${spot ? marksOf(spot) : ''}${marked({ big: inside.length >= big })}>${title(one, inside.length)}
             <div class="parts"${isOpen ? '' : { markup: ' hidden' }}>${parts.map((part) => partItem(part, parts.length > 1))}
             </div>
           </li>`;
 };
 
-const countryItem = (name: string, part: string, isFolded: boolean, isUnlisted = false): Html => {
-  const page = countries.find((one) => one.name === name);
-  return html`
-          <li data-country data-part="${part}"${marked({ folded: isFolded, unlisted: isUnlisted })}>
+const countryItem = (name: string, spot: Spot): readonly Html[] =>
+  countries
+    .filter((one) => one.name === name)
+    .map(
+      (page) => html`
+          <li data-country${marksOf(spot)}>
             <a href="${addressOf(name)}">
-              <h2>${name}</h2>
-              <small><span></span><span>${String(page?.places.length ?? 0)}</span></small>
+              <h2 data-all="All of ${name === home ? 'the ' : ''}">${name}</h2>
+              <small><span></span><span>${String(page.places.length)}</span></small>
             </a>
-          </li>`;
-};
+          </li>`,
+    );
 
-const headingItem = (name: string, inside: readonly Area[], isFolded: boolean): Html => html`
-          <li data-heading>
-            <button type="button" aria-expanded="${String(!isFolded)}" data-opens="${name}">
+const opener = (name: string, inside: readonly Area[], isOpen: boolean): Html => html`
+            <button type="button" aria-expanded="${String(isOpen)}" data-opens="${name}">
               <span>${name}</span>
-              <small>${String(countOf(inside))} <svg viewBox="0 0 14 8" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg></small>
-            </button>
-          </li>`;
+              <small>${String(countOf(inside) || '')} <svg viewBox="0 0 14 8" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg></small>
+            </button>`;
 
-const worldPart = (name: Area['part'], isFolded: boolean): readonly Html[] => {
-  const inside = areas.filter(({ part }) => part === name);
-  const lands = [...new Set(inside.map(({ country }) => country))];
-  const rows = hasCountries(name)
-    ? lands.flatMap((land) => {
-        const own = inside.filter(({ country }) => country === land);
-        return own.length > 1
-          ? [
-              countryItem(land, name, isFolded),
-              ...own.map((one) => areaItem(one, { isFolded, isInner: true })),
-            ]
-          : own.map((one) => areaItem(one, { isFolded }));
-      })
-    : inside.map((one) => areaItem(one, { isFolded }));
-  return [headingItem(name, inside, isFolded), ...rows];
+const groupItems = (top: string, group: string, isShut: boolean, isOpen: boolean) => {
+  const inside = areas.filter((one) => topOf(one) === top && groupOf(one) === group);
+  const isPlain = group === top || inside.some(({ name }) => name === group);
+  const spot = { top, group, isShut, isFolded: !(isPlain || isOpen), isInner: !isPlain };
+  const states = [...new Set(inside.map(({ within }) => within))];
+  return [
+    ...(isPlain
+      ? []
+      : [
+          html`
+          <li data-opener${marksOf({ top, group, isShut })}>${opener(group, inside, isOpen)}
+          </li>`,
+        ]),
+    ...countryItem(group, spot),
+    ...states.flatMap((state) => [
+      ...(top === home
+        ? [
+            html`
+          <li data-state${marksOf(spot)}>${state}</li>`,
+          ]
+        : []),
+      ...inside.filter(({ within }) => within === state).map((one) => areaItem(one, false, spot)),
+    ]),
+  ];
 };
 
-export const allItems = (): readonly Html[] => [
-  countryItem(home, '', false, true),
-  ...worldParts.flatMap((name, index) => worldPart(name, index > 0)),
-];
+export const allItems = (): readonly Html[] =>
+  [...new Set(areas.map(topOf))].flatMap((top, index) => {
+    const inside = areas.filter((one) => topOf(one) === top);
+    const isOpen = index === 0;
+    return [
+      html`
+          <li data-heading>${opener(top, inside, isOpen)}
+          </li>`,
+      ...(top === home ? countryItem(home, { top, isShut: !isOpen }) : []),
+      ...[...new Set(inside.map(groupOf))].flatMap((group, place) =>
+        groupItems(top, group, !isOpen, isOpen && place === 0),
+      ),
+    ];
+  });
 
 export const itemsOf = (inside: readonly Area[]): readonly Html[] =>
-  inside.map((one) => areaItem(one, { isOpen: inside.length === 1 }));
+  inside.map((one) => areaItem(one, inside.length === 1));

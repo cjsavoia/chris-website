@@ -4,7 +4,8 @@ import { aimCamera } from './globe/camera.ts';
 import { fly } from './globe/flight.ts';
 import { onSphere, type Position } from './globe/sphere.ts';
 import { standTowers, type Tower } from './globe/towers.ts';
-import { parts } from './tables.ts';
+import { areas } from './groups.ts';
+import { home } from './tables.ts';
 
 const frame = { width: 390, height: 360, isPhone: true };
 const smallestDot = 3;
@@ -136,20 +137,46 @@ test('a dot has the color of its kind, as the filters do', async ({ page }) => {
   expect(new Set(colors).size).toBe(colors.length);
 });
 
-test('the list has five parts, and a city never has another one under it', async ({ page }) => {
+test('the list goes from a part of the world to its countries or regions, and then to cities', async ({
+  page,
+}) => {
   await page.goto('/map');
   const rows = page.locator('.areas > li').filter({ visible: true });
   const opener = (name: string) => page.locator('.areas').getByRole('button', { name });
-  await expect(page.locator('.areas [data-heading]')).toHaveText(
-    parts.map((name) => new RegExp(`^\\s*${name}`)),
+  const shown = async () =>
+    (await rows.allInnerTexts()).map((text) => text.replaceAll(/\s+|\d+/g, ' ').trim());
+  const world = ['United States', 'Europe', 'Latin America', 'Canada', 'Asia'];
+  await expect(page.locator('.areas > [data-heading]')).toHaveText(
+    world.map((name) => new RegExp(`^\\s*${name}`)),
   );
-  const names = await rows.getByRole('heading').allTextContents();
-  expect(names[0]).toBe('Boston');
-  await expect(rows.filter({ hasText: 'Paris' })).toHaveCount(0);
+  expect((await shown()).slice(0, 5)).toEqual([
+    'United States',
+    'United States',
+    'New England',
+    'Massachusetts',
+    'Boston',
+  ]);
+
   await opener('Europe').click();
-  const europe = await rows.getByRole('heading').allTextContents();
-  expect(europe[europe.indexOf('France') + 1]).toBe('Paris');
-  await expect(rows.filter({ hasText: 'Chicago' })).toHaveCount(0);
-  await opener('Big US cities').click();
-  await expect(rows.filter({ hasText: 'Chicago' })).toContainText('Illinois');
+  const lands = areas.filter(({ part }) => part === 'Europe').map(({ country }) => country);
+  expect(await shown()).toEqual([...world.slice(0, 2), ...new Set(lands), ...world.slice(2)]);
+  await opener('France').click();
+  expect((await shown()).slice(2, 5)).toEqual(['France', 'France', 'Paris']);
+  await opener('Italy').click();
+  await expect(rows.filter({ hasText: 'Paris' })).toHaveCount(0);
+
+  await opener('United States').click();
+  await opener('Midwest').click();
+  const midwest = await shown();
+  expect(midwest[midwest.indexOf('Illinois') + 1]).toBe('Chicago');
+});
+
+test('a state is in one region, and a country in one part of the world', () => {
+  const homes = new Map<string, Set<string>>();
+  for (const { within, country, part } of areas) {
+    for (const name of country === home ? [within] : [within, country]) {
+      homes.set(name, (homes.get(name) ?? new Set()).add(part));
+    }
+  }
+  expect([...homes].filter(([, all]) => all.size > 1).map(([name]) => name)).toEqual([]);
 });

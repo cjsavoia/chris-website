@@ -1,5 +1,5 @@
 {
-  "id": "bb2395ac-6207-4db8-ba1a-4014eccfd5ef",
+  "id": "1def349e-ab36-49ae-a842-d875ab5b277b",
   "prevId": "a0da6380-4a3b-43df-98cb-d15a5603e573",
   "version": "7",
   "dialect": "postgresql",
@@ -899,10 +899,16 @@
       "schema": "public",
       "values": [
         "New England",
+        "Mid-Atlantic",
+        "South",
+        "Midwest",
+        "Mountain West",
+        "West Coast",
+        "Pacific Northwest",
         "Europe",
-        "Big US cities",
-        "Smaller US cities and beaches",
-        "Canada, Mexico and beyond"
+        "Latin America",
+        "Canada",
+        "Asia"
       ]
     }
   },

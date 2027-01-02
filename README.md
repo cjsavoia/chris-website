@@ -172,8 +172,8 @@ A visitor chooses a city or a country first, then a kind of place. `features/map
 | `picking.ts`       | Opens a place or a town, and closes it                                |
 | `swipe.ts`         | Closes the card with a swipe down                                     |
 | `list-view.ts`     | Writes the list of cities and their places                            |
-| `order.ts`         | Puts each part of the list in order, the most places first            |
-| `world-parts.ts`   | Opens one of the five parts of the list, and closes the others        |
+| `order.ts`         | Puts regions, countries and cities in order, the most places first    |
+| `world-parts.ts`   | Opens one part of the list and one region or country in it at a time  |
 | `dom.ts`           | Changes the page only where it differs, so that typing stays fast     |
 | `moves.ts`         | Goes to a city, a place or a search, and back                         |
 | `steps.ts`         | The way back in the search bar, such as France › Paris                |

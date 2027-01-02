@@ -22,17 +22,16 @@
 .areas[data-shows="city"] > li > a,
 .areas .same,
 .areas[data-shows="country"] .land,
-.areas:not([data-parted]) > [data-heading],
-.areas:not([data-shows="everywhere"]) > [data-country]:not([data-shows="found"] > [data-named]) {
-  display: none;
-}
-
-.areas[data-shows="everywhere"] > [data-unlisted] {
+.areas:not([data-parted]) > :is([data-opener], [data-state]),
+.areas:not([data-parted][data-shows="everywhere"]) > [data-heading],
+.areas:not([data-parted][data-shows="everywhere"])
+  > [data-country]:not([data-shows="found"] > [data-named]) {
   display: none;
 }
 
 @media (scripting: enabled) {
-  .areas[data-parted] > [data-folded] {
+  .areas[data-parted] > [data-folded],
+  .areas[data-shows="everywhere"][data-parted] > [data-shut] {
     display: none;
   }
 }
@@ -108,19 +107,7 @@
   letter-spacing: -0.01em;
 }
 
-.areas[data-shows="everywhere"] [data-country] h2 {
-  color: var(--quiet);
-}
-
-.areas[data-shows="everywhere"] > [data-inner] > a {
-  padding-left: 1rem;
-}
-
-.areas[data-shows="everywhere"] > [data-inner] small span:first-child {
-  display: none;
-}
-
-.areas [data-from] h2::before {
+.areas [data-from] > a h2::before {
   display: inline-block;
   width: 0.375rem;
   height: 0.375rem;
@@ -129,6 +116,30 @@
   background: var(--beam);
   vertical-align: middle;
   content: "";
+}
+
+.areas[data-parted] [data-country] h2 {
+  color: var(--quiet);
+}
+
+.areas[data-parted] [data-country] h2::before {
+  content: attr(data-all);
+}
+
+.areas[data-parted] > [data-inner] > a,
+.areas > [data-state] {
+  padding-left: 1rem;
+}
+
+.areas[data-parted] > li > a small span:first-child,
+.areas[data-parted] > [data-country] small {
+  display: none;
+}
+
+.areas > [data-state] {
+  padding-top: 0.75rem;
+  color: var(--quiet);
+  font-size: var(--small);
 }
 
 .parts h3:not(.alone) ~ ul [data-town] > a,

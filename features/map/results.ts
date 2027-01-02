@@ -9,10 +9,7 @@ import { countOf } from './words.ts';
 const list = must(document, '.areas', HTMLElement);
 const header = must(document, '.chosen', HTMLElement);
 const found = must(document, '.found', HTMLElement);
-const headings = [...list.querySelectorAll<HTMLElement>('[data-heading]')].map((item) => ({
-  item,
-  part: must(item, 'button', HTMLElement).dataset.opens,
-}));
+const titles = [...list.querySelectorAll<HTMLElement>('[data-opener], [data-state]')];
 
 const shownFor = (choice: Choice | undefined, isSearch: boolean): string => {
   if (choice) {
@@ -26,14 +23,14 @@ export const showResults = (
   count: number,
   { words, topic }: Wanted,
 ): void => {
-  const inside = new Set(choice?.areas.map(({ item }) => item.dataset.part));
+  const inside = new Set(choice?.areas.map(({ item }) => item.dataset.group));
   found.toggleAttribute('data-none', count === 0);
   write(found, count === 0 ? 'Nothing matches.' : countOf(count));
   fillHeader(header, choice);
   list.dataset.shows = shownFor(choice, words.length > 0);
   list.toggleAttribute('data-parted', words.length === 0 && !topic && inside.size !== 1);
-  for (const { item, part } of headings) {
-    hide(item, choice !== undefined && !inside.has(part));
+  for (const item of titles) {
+    hide(item, choice !== undefined && !inside.has(item.dataset.group));
   }
 };
 

@@ -1,10 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { places } from './groups.ts';
-import { parts } from './tables.ts';
 
-const heading = (page: Page, name: string) =>
-  page.locator('.areas').getByRole('button', { name, exact: false });
+const heading = (page: Page, name: string) => page.locator('.areas').getByRole('button', { name });
 
 test('what a place is comes first, with its icon or color, and then his note, word for word', async ({
   page,
@@ -46,23 +44,42 @@ for (const [name, size] of Object.entries({
     await page.setViewportSize(size);
     await page.goto('/map');
     await expect(page.locator('.globe canvas')).toHaveAttribute('data-still');
-    for (const part of [...parts.slice(1), ...parts.slice(0, 1)]) {
-      await heading(page, part).click();
-      await expect(page.locator('.areas [aria-expanded="true"]')).toHaveText(new RegExp(part));
-      const open = await page
-        .locator('.areas > [data-part]')
+    const expanded = page.locator('.areas [aria-expanded="true"]');
+    const opened = (kind: 'data-top' | 'data-inner') =>
+      page
+        .locator(`.areas > [${kind}]`)
         .filter({ visible: true })
-        .evaluateAll((all) => [...new Set(all.map((item) => (item as HTMLElement).dataset.part))]);
-      expect(open).toEqual([part]);
-      await expect(heading(page, part)).toBeInViewport({ ratio: 0.95 });
-      const isCovered = await heading(page, part).evaluate((button) => {
+        .evaluateAll(
+          (all, attribute) => [...new Set(all.map((item) => item.getAttribute(attribute)))],
+          kind === 'data-top' ? kind : 'data-group',
+        );
+    const tap = async (title: string) => {
+      await heading(page, title).click();
+      await expect(heading(page, title)).toBeInViewport({ ratio: 0.95 });
+      const isCovered = await heading(page, title).evaluate((button) => {
         const { x, y, height } = button.getBoundingClientRect();
         return !button.contains(document.elementFromPoint(x + 20, y + height / 2));
       });
-      expect(isCovered, part).toBe(false);
+      expect(isCovered, title).toBe(false);
+    };
+    for (const [part, inside] of [
+      ['Europe', ['France', 'Italy', 'Spain']],
+      ['Latin America', ['Mexico']],
+      ['United States', ['South', 'New England', 'Pacific Northwest']],
+    ] as const) {
+      await tap(part);
+      await expect(expanded).toHaveText(new RegExp(part));
+      expect(await opened('data-top')).toEqual([part]);
+      expect(await opened('data-inner')).toEqual([]);
+      for (const group of inside) {
+        await tap(group);
+        await expect(expanded).toHaveText([new RegExp(part), new RegExp(group)]);
+        expect(await opened('data-inner')).toEqual([group]);
+      }
     }
-    const last = heading(page, parts[0]);
-    await last.click();
-    await expect(page.locator('.areas [aria-expanded="true"]')).toHaveCount(0);
+    await heading(page, 'Pacific Northwest').click();
+    await expect(expanded).toHaveText(/United States/);
+    await heading(page, 'United States').click();
+    await expect(expanded).toHaveCount(0);
   });
 }
