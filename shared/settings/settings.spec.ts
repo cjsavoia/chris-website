@@ -51,6 +51,7 @@ test('a page offers only the settings that do something there, the view first', 
   for (const [path, names] of [
     ['/', ['View', 'Tool', 'Speed']],
     ['/bookmarks', ['View', 'Layout', 'Tool', 'Speed']],
+    ['/map', ['View']],
     ['/legal', ['View']],
   ] as const) {
     await page.goto(path);
@@ -61,6 +62,22 @@ test('a page offers only the settings that do something there, the view first', 
       names.length,
     );
   }
+});
+
+test('the map shows the view above its filters, and passes the tool of another page on', async ({
+  page,
+}) => {
+  await page.goto('/contact?tool=gripper');
+  await page.getByRole('link', { name: 'Map', exact: true }).click();
+  await expect(page).toHaveURL('/map?tool=gripper');
+  await page.locator('.areas').getByRole('link', { name: 'Boston' }).first().click();
+  await expect(page).toHaveURL('/map/boston?tool=gripper');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const topOf = async (part: string) => (await page.locator(part).boundingBox())?.y ?? 0;
+  expect(await topOf('.switches')).toBeLessThan(await topOf('.topics'));
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(page).toHaveURL('/contact?tool=gripper');
 });
 
 test('on a phone, the settings open at the top right and close with Escape or a tap', async ({

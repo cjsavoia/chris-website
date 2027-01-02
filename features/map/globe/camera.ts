@@ -30,6 +30,7 @@ const distance = 1.6;
 const lens = { far: 1.7, usual: 1.95, tall: 0.9 } as const;
 const lensOnPhone = { far: 1.9, usual: 2.57 } as const;
 const lower = 0.05;
+const underSearch = 0.45;
 const aside = { usual: 0.2, phone: 0 } as const;
 const flatFrom = 12;
 const clip = { near: 0.1, far: 6 } as const;
@@ -63,10 +64,11 @@ const isHidden = (at: Vector, eye: Vector, isFlat: boolean): boolean => {
 export const aimCamera = (aim: Aim, frame: Frame): Camera => {
   const { zoom } = aim;
   const { width, height, isPhone, above = 0 } = frame;
-  const raise = lower - above / height;
   const axes = axesAt(aim);
   const { towards, ahead } = axes;
   const nearness = closeness(zoom);
+  const kept = underSearch + (1 - underSearch) * nearness;
+  const raise = lower - (above * kept) / height;
   const lean = leanAt(zoom);
   const away = distance / zoom;
   const eye = mix([towards, 1 + away * Math.cos(lean)], [ahead, -away * Math.sin(lean)]);

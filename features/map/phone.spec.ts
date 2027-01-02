@@ -126,12 +126,11 @@ test.describe('on a phone', () => {
   });
 });
 
-test('the menu stays in view once the robot has left', async ({ page }) => {
+test('the menu stays on top after a visitor comes back from a city', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/map');
   await page.locator('.areas').getByRole('link', { name: 'Boston' }).first().click();
   await page.goBack();
-  await expect(page.locator('.arm')).toHaveAttribute('hidden');
   await expect(page.getByRole('heading', { name: 'Map', level: 1 })).toBeInViewport();
   await isStill(page);
   const onTop = page.getByRole('button', { name: 'Menu' }).evaluate((menu) => {

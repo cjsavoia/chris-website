@@ -1,7 +1,0 @@
-body:has(.globe) .arm :is(canvas, svg) {
-  transition: opacity var(--leave);
-}
-
-body:has([data-in-city]) .arm :is(canvas, svg) {
-  opacity: 0;
-}

@@ -1,5 +1,5 @@
 {
-  "id": "39af6a53-aa50-4a6b-bf5c-7fe726c7a982",
+  "id": "bb2395ac-6207-4db8-ba1a-4014eccfd5ef",
   "prevId": "a0da6380-4a3b-43df-98cb-d15a5603e573",
   "version": "7",
   "dialect": "postgresql",
@@ -290,6 +290,75 @@
       },
       "isRLSEnabled": false
     },
+    "public.favorite": {
+      "name": "favorite",
+      "schema": "",
+      "columns": {
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "top": {
+          "name": "top",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "favorite_must_be_a_place": {
+          "name": "favorite_must_be_a_place",
+          "tableFrom": "favorite",
+          "tableTo": "place",
+          "columnsFrom": [
+            "area",
+            "name"
+          ],
+          "columnsTo": [
+            "area",
+            "name"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "favorite_area_name_pk": {
+          "name": "favorite_area_name_pk",
+          "columns": [
+            "area",
+            "name"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "favorite_must_not_share_its_top_spot": {
+          "name": "favorite_must_not_share_its_top_spot",
+          "nullsNotDistinct": false,
+          "columns": [
+            "area",
+            "top"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "favorite_must_be_in_the_top_three": {
+          "name": "favorite_must_be_in_the_top_three",
+          "value": "\"favorite\".\"top\" between 1 and 3"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.area": {
       "name": "area",
       "schema": "",
@@ -392,75 +461,6 @@
         "country_must_have_a_name": {
           "name": "country_must_have_a_name",
           "value": "\"country\".\"name\" ~ '\\S'"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.favorite": {
-      "name": "favorite",
-      "schema": "",
-      "columns": {
-        "area": {
-          "name": "area",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "top": {
-          "name": "top",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "favorite_must_be_a_place": {
-          "name": "favorite_must_be_a_place",
-          "tableFrom": "favorite",
-          "tableTo": "place",
-          "columnsFrom": [
-            "area",
-            "name"
-          ],
-          "columnsTo": [
-            "area",
-            "name"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "favorite_area_name_pk": {
-          "name": "favorite_area_name_pk",
-          "columns": [
-            "area",
-            "name"
-          ]
-        }
-      },
-      "uniqueConstraints": {
-        "favorite_must_not_share_its_top_spot": {
-          "name": "favorite_must_not_share_its_top_spot",
-          "nullsNotDistinct": false,
-          "columns": [
-            "area",
-            "top"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "favorite_must_be_in_the_top_three": {
-          "name": "favorite_must_be_in_the_top_three",
-          "value": "\"favorite\".\"top\" between 1 and 3"
         }
       },
       "isRLSEnabled": false
@@ -798,6 +798,12 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
@@ -828,6 +834,10 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "town_description_must_be_one_short_phrase": {
+          "name": "town_description_must_be_one_short_phrase",
+          "value": "\"town\".\"description\" ~ '^[[:upper:][:digit:]].{1,69}[^.!]$'"
+        },
         "town_must_have_a_name": {
           "name": "town_must_have_a_name",
           "value": "\"town\".\"name\" ~ '\\S'"

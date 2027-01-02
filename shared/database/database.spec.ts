@@ -84,8 +84,13 @@ const refused = [
   },
   {
     row: 'the same town twice',
-    insert: sql`insert into town (area, name, latitude, longitude, is_work) values ('Sicily', 'Trapani', 38, 12.5, false)`,
+    insert: sql`insert into town (area, name, latitude, longitude, is_work, description) values ('Sicily', 'Trapani', 38, 12.5, false, 'Port city')`,
     because: 'town_area_name_pk',
+  },
+  {
+    row: 'a town that does not say what it is',
+    insert: sql`insert into town (area, name, latitude, longitude, is_work, description) values ('Sicily', 'Noto', 36.9, 15.1, false, 'To confirm.')`,
+    because: 'town_description_must_be_one_short_phrase',
   },
   {
     row: 'a place without a name',

@@ -1,6 +1,7 @@
 import type { Vector } from '../../robot/matrix.ts';
 import { plain, type Wanted } from '../../shared/find/finder.ts';
 import { must } from '../../shared/must.ts';
+import { hide, write } from './dom.ts';
 import { dot, middleOf, onSphere, reachOf } from './globe/sphere.ts';
 import { type Shade, shades } from './shades.ts';
 
@@ -8,6 +9,8 @@ export type Place = {
   readonly item: HTMLElement;
   readonly name: string;
   readonly isTown: boolean;
+  readonly isLone: boolean;
+  readonly isRegion: boolean;
   readonly shade: Shade;
   readonly at: Vector;
   readonly longitude: number;
@@ -16,6 +19,7 @@ export type Place = {
   readonly copied: { readonly noun: string; readonly shown: string; readonly text: string };
   readonly area: Area;
 };
+type Section = { readonly item: HTMLElement; readonly places: readonly Place[] };
 export type Area = {
   readonly item: HTMLElement;
   readonly name: string;
@@ -23,6 +27,8 @@ export type Area = {
   readonly country: string | undefined;
   readonly path: string;
   readonly heading: string;
+  readonly counter: HTMLElement;
+  readonly sections: readonly Section[];
   readonly list: HTMLElement;
   readonly places: readonly Place[];
   readonly at: Vector;
@@ -32,6 +38,7 @@ export type Country = {
   readonly item: HTMLElement;
   readonly name: string;
   readonly path: string;
+  readonly heading: string;
   readonly areas: readonly Area[];
 };
 export type Listing = { readonly areas: readonly Area[]; readonly countries: readonly Country[] };
@@ -41,7 +48,9 @@ const fewEnoughToOpen = 60;
 export const countIn = (places: readonly Place[]): number =>
   places.filter(({ isTown }) => !isTown).length;
 
-export const isShown = ({ item }: { readonly item: HTMLElement }): boolean => !item.hidden;
+const wantedNow = new Set<Place>();
+
+export const isShown = (place: Place): boolean => wantedNow.has(place);
 
 const readTitle = (item: HTMLElement) => {
   const around = must(item, 'small span', HTMLElement).textContent;
@@ -69,6 +78,8 @@ const readArea = (item: HTMLElement): Area => {
     country: item.dataset.area,
     heading,
     places,
+    counter: must(item, 'small :last-child', HTMLElement),
+    sections: [],
     list: must(item, '.parts', HTMLElement),
     at: nearest?.at ?? middle,
     reach: reachOf(
@@ -80,7 +91,8 @@ const readArea = (item: HTMLElement): Area => {
     const one = items[index];
     if (one) {
       const part = one.closest('section')?.querySelector('h3')?.textContent ?? '';
-      const words = plain(`${one.textContent} ${one.dataset.kind} ${part} ${heading}`);
+      const { kind, cuisine } = one.dataset;
+      const words = plain(`${one.textContent} ${kind} ${cuisine ?? ''} ${part} ${heading}`);
       places.push({
         ...spot,
         item: one,
@@ -92,12 +104,21 @@ const readArea = (item: HTMLElement): Area => {
           shown: one.dataset.shown ?? '',
           text: one.dataset.copied ?? '',
         },
-        name: one.dataset.town ?? must(one, 'a', HTMLElement).textContent.trim(),
+        name: must(one, 'a', HTMLElement).textContent.trim(),
         isTown: one.dataset.town !== undefined,
+        isRegion: one.dataset.region !== undefined,
+        isLone: items.length === 1 && one.dataset.town !== undefined,
       });
     }
   }
-  return area;
+  for (const place of places) {
+    wantedNow.add(place);
+  }
+  const sections = [...item.querySelectorAll<HTMLElement>('section')].map((section) => ({
+    item: section,
+    places: places.filter((place) => section.contains(place.item)),
+  }));
+  return Object.assign(area, { sections });
 };
 
 export const readListing = (list: HTMLElement): Listing => {
@@ -108,14 +129,39 @@ export const readListing = (list: HTMLElement): Listing => {
     areas,
     countries: countries.map((one) => ({
       ...one,
+      heading: plain(one.name),
       areas: areas.filter(({ country }) => country === one.name),
     })),
   };
 };
 
+const countOf = (places: readonly Place[]): number => {
+  const shown = places.filter(isShown);
+  return countIn(shown) || (places.every(({ isTown }) => isTown) ? 0 : shown.length);
+};
+
 const matches = ({ item, words }: Place, wanted: Wanted): boolean =>
   (!wanted.topic || item.dataset.kind === wanted.topic) &&
   wanted.words.every((word) => words.includes(word));
+
+const isLone = ({ places }: Area): boolean => places.some((place) => place.isLone);
+
+const showArea = (
+  { item, places, list, counter, sections }: Area,
+  isHere: boolean,
+  isOpen: boolean,
+): void => {
+  const count = countOf(places);
+  hide(item, !isHere);
+  write(counter, count > 0 ? String(count) : '');
+  hide(list, !isOpen);
+  for (const section of isHere && isOpen ? sections : []) {
+    hide(section.item, !section.places.some(isShown));
+    for (const place of section.places) {
+      hide(place.item, !isShown(place));
+    }
+  }
+};
 
 export const showMatches = (
   { areas, countries }: Listing,
@@ -124,23 +170,22 @@ export const showMatches = (
 ): readonly Place[] => {
   const isNamed = (heading: string) =>
     wanted.words.length > 0 && wanted.words.every((word) => heading.includes(word));
-  for (const area of areas) {
-    for (const place of area.places) {
-      place.item.hidden = !matches(place, wanted);
+  wantedNow.clear();
+  for (const place of areas.flatMap(({ places }) => places)) {
+    if (matches(place, wanted)) {
+      wantedNow.add(place);
     }
-    const shown = area.places.filter(isShown);
-    const count = countIn(shown) || (area.places.every(({ isTown }) => isTown) ? 0 : shown.length);
-    area.item.hidden = shown.length === 0 || inside?.includes(area) === false;
-    must(area.item, 'small :last-child', HTMLElement).textContent = count > 0 ? String(count) : '';
   }
-  for (const { item, name } of countries) {
-    item.toggleAttribute('data-named', isNamed(plain(name)));
-  }
-  const found = areas.filter(isShown).flatMap(({ places }) => places.filter(isShown));
+  const isHere = (area: Area) => inside?.includes(area) !== false && area.places.some(isShown);
+  const found = areas.filter(isHere).flatMap(({ places }) => places.filter(isShown));
   const isNarrow = wanted.words.length > 0 || wanted.topic !== undefined;
-  for (const { list, heading } of areas) {
-    const isSearch = isNarrow && found.length <= fewEnoughToOpen && !isNamed(heading);
-    list.hidden = !(inside?.length === 1 || isSearch);
+  for (const area of areas) {
+    const isSearch =
+      isNarrow && found.length <= fewEnoughToOpen && (!isNamed(area.heading) || isLone(area));
+    showArea(area, isHere(area), inside?.length === 1 || isSearch);
+  }
+  for (const { item, heading } of countries) {
+    item.toggleAttribute('data-named', isNamed(heading));
   }
   return found;
 };

@@ -15,7 +15,7 @@ export const mistakes: readonly Mistake[] = [
   },
   {
     file: 'features/map/globe/camera.ts',
-    from: 'lower - above / height',
+    from: 'lower - (above * kept) / height',
     to: 'lower',
     caughtBy: 'on a phone, a picked place is between the search and its card',
   },
@@ -30,12 +30,6 @@ export const mistakes: readonly Mistake[] = [
     from: '    --tall: 52svh;',
     to: '',
     caughtBy: 'on a phone 390 wide, the map has half the screen, and room is left with a card',
-  },
-  {
-    file: 'features/map/globe/towers.ts',
-    from: ' && beyond >= 0',
-    to: '',
-    caughtBy: 'the laser reaches Boston first, and cities far away later',
   },
   {
     file: 'features/map/globe/flight.ts',
@@ -63,19 +57,6 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a swipe down closes the card, and any other swipe is left to the page',
   },
   {
-    file: 'features/map/globe/flight.ts',
-    from: 'climb > 0 || aside > 0 ? turning + aside * (1 - overlap) : 0',
-    to: '0',
-    caughtBy:
-      'the way to San Diego turns to it first, then keeps it in the middle, and is the same back',
-  },
-  {
-    file: 'features/map/building.ts',
-    from: 'willEtch() ? 0 : 1',
-    to: '1',
-    caughtBy: 'the dots wait for the laser, and are all there if it never comes',
-  },
-  {
     file: 'features/map/layout.css',
     from: 'top: calc(var(--least) - var(--tall));',
     to: 'top: auto;',
@@ -88,23 +69,10 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the marker of a picked place shrinks with the map, and stays bigger than the rest',
   },
   {
-    file: 'features/map/globe/close.ts',
-    from: 'zoomStep = 3',
-    to: 'zoomStep = 1.01',
-    caughtBy:
-      'two taps on plus go from a city to its streets, and two on minus bring the same view back',
-  },
-  {
-    file: 'features/map/opening.ts',
-    from: 'stage.hidden = true',
-    to: 'stage.hidden = false',
-    caughtBy: 'the robot leaves when a visitor picks a city, and stays away',
-  },
-  {
     file: 'features/map/layout.css',
     from: 'body:has(.map) .beside {\n    z-index: 5;',
     to: 'body:has(.map) .beside {\n    z-index: 1;',
-    caughtBy: 'the menu stays in view once the robot has left',
+    caughtBy: 'the menu stays on top after a visitor comes back from a city',
   },
   {
     file: 'features/map/globe/fit.ts',
@@ -123,5 +91,37 @@ export const mistakes: readonly Mistake[] = [
     from: 'isNear: (camera) => clearnessOf(camera, layers.main) > 0,',
     to: 'isNear: () => false,',
     caughtBy: 'no frame on the way into a city and back is empty',
+  },
+  {
+    file: 'features/map/world-parts.ts',
+    from: 'item.dataset.part !== name',
+    to: 'false',
+    caughtBy:
+      'on a phone, only one part of the list is open, and the one just tapped stays in view',
+  },
+  {
+    file: 'features/map/world-parts.css',
+    from: 'scroll-margin-top: var(--least);',
+    to: '',
+    caughtBy:
+      'on a phone, only one part of the list is open, and the one just tapped stays in view',
+  },
+  {
+    file: 'features/map/globe/camera.ts',
+    from: 'underSearch = 0.45',
+    to: 'underSearch = 1.3',
+    caughtBy: 'on a phone, the globe reaches up behind the search bar',
+  },
+  {
+    file: 'features/map/moves.ts',
+    from: 'typingPause = 400',
+    to: 'typingPause = 0',
+    caughtBy: 'the map waits until a visitor stops typing, and the list does not',
+  },
+  {
+    file: 'features/map/picking.ts',
+    from: 'place.isLone ? undefined : place',
+    to: 'place',
+    caughtBy: 'a town without places opens its card at once, and the arrow leads straight out',
   },
 ];

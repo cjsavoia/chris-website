@@ -5,7 +5,6 @@ import { zoomStep } from './globe/close.ts';
 const canvas = (page: Page) => page.locator('.globe canvas');
 const steps = (page: Page) => page.getByRole('navigation', { name: 'Where you are' });
 const back = (page: Page) => steps(page).getByRole('link', { name: /^Back to/ });
-const robot = (page: Page) => page.locator('.arm canvas');
 const isStill = (page: Page) => expect(canvas(page)).toHaveAttribute('data-still');
 const drawn = (page: Page) =>
   canvas(page).evaluate((globe) => (globe as HTMLCanvasElement).toDataURL());
@@ -98,31 +97,12 @@ test('two taps on plus go from a city to its streets, and two on minus bring the
   expect(changed.length / after.length).toBeLessThan(0.002);
 });
 
-test('the robot leaves when a visitor picks a city, and stays away', async ({ page }) => {
-  await page.goto('/map');
-  await expect(robot(page)).toBeVisible();
-  await page
-    .locator('.areas')
-    .getByRole('link', { name: /Boston/ })
-    .first()
-    .click();
-  await expect(robot(page)).toBeHidden();
-  await page.getByRole('button', { name: 'Clear search' }).click();
-  await expect(page).toHaveURL('/map');
-  await isStill(page);
-  await expect(robot(page)).toBeHidden();
-  await page.goto('/map/providence#the-hot-club');
-  await isStill(page);
-  await expect(robot(page)).toBeHidden();
-});
-
 test('a place found by searching opens in its city, and back leads to the same search', async ({
   page,
 }) => {
   await page.goto('/map');
   const search = page.getByRole('searchbox', { name: 'Search' });
   await search.fill('hot club');
-  await expect(robot(page)).toBeHidden();
   await page.getByRole('link', { name: 'The Hot Club' }).click();
   await expect(page).toHaveURL('/map/providence#the-hot-club');
   await expect(page.locator('[data-picked]')).toContainText('The Hot Club');

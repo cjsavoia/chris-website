@@ -6,7 +6,7 @@ import { aboveMap, floatingOver, pinMap } from './floating.ts';
 import { kindIn } from './kinds.ts';
 import { aim, arrive, choose, finder, go, open, openLinked } from './moves.ts';
 import { now } from './now.ts';
-import { building, list, listing, opening, point, towers } from './parts.ts';
+import { list, listing, point, towers } from './parts.ts';
 import { card } from './picking.ts';
 import { enableSharing } from './share.ts';
 import type { Target } from './towers.ts';
@@ -37,9 +37,6 @@ const openOnGlobe = (target: Target | undefined) => {
 
 history.scrollRestoration = 'manual';
 const linked = location.hash;
-if (now.choice) {
-  opening.end();
-}
 choose(now.choice);
 finder.name(now.choice?.name ?? '', kindIn(now.choice, readAddress('kind')));
 setHash(linked);
@@ -57,12 +54,10 @@ for (const place of listing.areas.flatMap(({ places }) => places)) {
 pinMap(stage);
 now.globe = await startEarth(stage, {
   towers,
-  building,
   isPhone: () => small.matches,
   above: () => aboveMap(stage),
-  floating: () => floatingOver(stage),
+  floating: floatingOver(stage),
   choose: openOnGlobe,
-  moved: opening.wake,
   out: () => {
     if (!now.choice) {
       return false;
@@ -71,7 +66,4 @@ now.globe = await startEarth(stage, {
     return true;
   },
 });
-if (now.globe) {
-  aim();
-  await opening.start();
-}
+aim();

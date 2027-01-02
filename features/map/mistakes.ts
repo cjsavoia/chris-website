@@ -113,7 +113,7 @@ export const mistakes: readonly Mistake[] = [
     file: 'settings/remember.ts',
     from: ' + address.hash',
     to: '',
-    caughtBy: 'every town is a heading with its dot, and a link to it shows it without a card',
+    caughtBy: 'every town is a heading that opens its card, from its list, a link or a search',
   },
   {
     file: 'features/map/visits.ts',
@@ -132,5 +132,30 @@ export const mistakes: readonly Mistake[] = [
     from: 'const others = inside.filter((one) => !one.isFavorite);',
     to: 'const others = inside;',
     caughtBy: 'favorites come first in a city, and only once',
+  },
+  {
+    file: 'features/map/list-view.ts',
+    from: 'data-copies="Name" data-copied',
+    to: 'data-copies="Name" data-never',
+    caughtBy: 'every dot has a name, says what it is, and has something to copy',
+  },
+  {
+    file: 'features/map/list-view.ts',
+    from: "isWork ? 'Work' : ''",
+    to: "''",
+    caughtBy: 'a town he went to for work is among the work',
+  },
+  {
+    file: 'features/map/list-view.ts',
+    from: 'cuisine ? foodIcon(cuisine) : dot',
+    to: "''",
+    caughtBy:
+      'what a place is comes first, with its icon or color, and then his note, word for word',
+  },
+  {
+    file: 'shared/find/view.ts',
+    from: "path ? switches : ''",
+    to: "''",
+    caughtBy: 'the map shows the view above its filters, and passes the tool of another page on',
   },
 ];

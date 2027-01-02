@@ -118,7 +118,7 @@ keep it small and square, without location or camera details.
    Look it up, never guess it, and leave both `null` when no source gives one. `region` is only for a place in another
    state or county than its area.
 
-   `cuisine` is for food and drinks, and is one of the words in `cuisines.ts`. It picks the icon on the card. Name what
+   `cuisine` is for food and drinks, and is one of the words in `cuisines.ts`. It picks the icon in the list and on the card. Name what
    is served, not the style: a gastropub is `American` or `Irish`, and its `description` says that it is a gastropub. A
    new word needs an icon in `food-icons.ts`, or the types fail.
 
@@ -131,8 +131,9 @@ keep it small and square, without location or camera details.
    island, and the `part` of the list it belongs to. In the United States, `within` is its state. It is always somewhere
    people say they are going to: the database refuses a name like "Other towns". A smaller town joins the area it is part
    of, or gets a row of its own. A new country needs a row in `country`. Then run `npm run pictures` and commit its picture. Its page, such as `/map/providence`, makes itself.
-4. A whole town is never a place. Add it to `town`, with `is_work` for one visited for work. It becomes a heading in its
-   area's list, and a dot on the map.
+4. A whole town is never a place. Add it to `town`, with `is_work` for one visited for work and a
+   `description`, by the same rule as a place's. It becomes a heading in its area's list and a dot on the map, and both
+   open its card.
 5. For a big city, add the names people use for its parts to `neighborhood`, and check them in a second source. Add the
    few small streets that everyone knows to `landmark_street`.
 
@@ -156,30 +157,31 @@ says what the work was or where anyone lives.
 
 A visitor chooses a city or a country first, then a kind of place. `features/map/`:
 
-| File              | What it does                                                          |
-| ----------------- | --------------------------------------------------------------------- |
-| `groups.ts`       | Puts the places in their cities and countries                         |
-| `view.ts`         | Writes the page of each one. They work without scripts                |
-| `browser.ts`      | Puts the rest together, and moves between pages without loading them  |
-| `load-listing.ts` | Gets every place from `/map`, so that a city's page can be small      |
-| `listing.ts`      | Reads the places from the page, and shows the ones a visitor wants    |
-| `choice.ts`       | The city or country a visitor chose                                   |
-| `kinds.ts`        | The filters: cities first, then the kinds that are in the chosen city |
-| `card.ts`         | What a place shows: Apple Maps, Google Maps and a link to share       |
-| `building.ts`     | Lets the laser draw the land and the dots, from Boston outward        |
-| `floating.ts`     | Pins the map, and knows what floats on it                             |
-| `layout.css`      | The sizes of the map on a phone, at rest, scrolled and with a card    |
-| `picking.ts`      | Opens a place or a town, and closes it                                |
-| `swipe.ts`        | Closes the card with a swipe down                                     |
-| `list-view.ts`    | Writes the list of cities and their places                            |
-| `order.ts`        | Puts each part of the list in order, the most places first            |
-| `world-parts.ts`  | Opens and closes the five parts of the list                           |
-| `moves.ts`        | Goes to a city, a place or a search, and back                         |
-| `steps.ts`        | The way back in the search bar, such as France › Paris                |
-| `memory.ts`       | Brings back the list and the globe as a visitor left them             |
-| `opening.ts`      | Has the robot etch the globe, and sends it away at the first choice   |
-| `shades.ts`       | The color of each kind of place, on the map, the filters and the card |
-| `food-icons.ts`   | The icon on the card of each kind of food and drinks                  |
+| File               | What it does                                                          |
+| ------------------ | --------------------------------------------------------------------- |
+| `groups.ts`        | Puts the places in their cities and countries                         |
+| `view.ts`          | Writes the page of each one. They work without scripts                |
+| `browser.ts`       | Puts the rest together, and moves between pages without loading them  |
+| `load-listing.ts`  | Gets every place from `/map`, so that a city's page can be small      |
+| `listing.ts`       | Reads the places from the page, and shows the ones a visitor wants    |
+| `choice.ts`        | The city or country a visitor chose                                   |
+| `kinds.ts`         | The filters: cities first, then the kinds that are in the chosen city |
+| `card.ts`          | What a place or a town shows, with both maps and a link to share      |
+| `floating.ts`      | Pins the map, and knows what floats on it                             |
+| `layout.css`       | The sizes of the map on a phone, at rest, scrolled and with a card    |
+| `picking.ts`       | Opens a place or a town, and closes it                                |
+| `swipe.ts`         | Closes the card with a swipe down                                     |
+| `list-view.ts`     | Writes the list of cities and their places                            |
+| `order.ts`         | Puts each part of the list in order, the most places first            |
+| `world-parts.ts`   | Opens one of the five parts of the list, and closes the others        |
+| `dom.ts`           | Changes the page only where it differs, so that typing stays fast     |
+| `moves.ts`         | Goes to a city, a place or a search, and back                         |
+| `steps.ts`         | The way back in the search bar, such as France › Paris                |
+| `memory.ts`        | Brings back the list and the globe as a visitor left them             |
+| `shades.ts`        | The color of each kind of place, on the map, the filters and the list |
+| `kinds.css`        | Shows those colors, and the icons                                     |
+| `opening-tiles.ts` | Lists the squares of streets each city needs to fill the screen       |
+| `food-icons.ts`    | The icon of each kind of food and drinks                              |
 
 ### The Earth
 
@@ -202,7 +204,7 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 | `fit.ts`          | Picks the view of a city that has all its places in it                     |
 | `flight.ts`       | Plans the turn from one city to the next, rising over the way between them |
 | `touch.ts`        | Tells a drag, a pinch and a press apart                                    |
-| `home.ts`         | Where the globe opens, and where the laser starts                          |
+| `home.ts`         | Where the globe opens                                                      |
 | `shift.ts`        | Keeps the middle of the map clear of the search bar                        |
 | `street-view.ts`  | Knows from how far away each kind of street shows                          |
 | `traveler.ts`     | Keeps where the visitor is                                                 |
@@ -210,12 +212,13 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 The colors of the dots are in `shared/base.css`, and a test holds them apart, also for a color-blind visitor. Work has
 its own, and hotels, shops and travel share a gray ring.
 
-The laser draws the land and the dots once, when a visitor opens `/map`. A touch finishes it at once, and every dot is
-there whenever it can't run: with less motion, with the gripper, or if the robot doesn't load.
+The map has no robot. While a visitor types, the list answers every letter and the map waits for a pause.
 
 `images/streets/` holds the main roads around every place in squares of a quarter of a degree, and the streets near it
 that have a reason to be there in smaller ones. They come from OpenStreetMap by way of [Overture Maps](https://overturemaps.org), under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/). A visitor only loads the squares in view.
+`streets.py` asks `opening-tiles.ts` which squares each city shows when it opens, so that no city has an empty edge, and a
+test fails when one is missing.
 
 `world.svg` holds one path of straight lines in thousandths of a degree, with more detail near the places. It is
 made from [world-atlas](https://github.com/topojson/world-atlas) and

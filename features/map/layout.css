@@ -150,8 +150,7 @@
     transition: opacity var(--swap);
   }
 
-  body:not(:has(.arm:not([hidden])), :has(.chosen:not([hidden])))
-    .globe:not([data-pinned])::before {
+  body:not(:has(.chosen:not([hidden]))) .globe:not([data-pinned])::before {
     opacity: 1;
   }
 

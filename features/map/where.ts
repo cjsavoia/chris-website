@@ -1,4 +1,4 @@
-import { areas, type Place } from './groups.ts';
+import { areas, type Place, type Town } from './groups.ts';
 import { home } from './tables.ts';
 import { shortOf } from './words.ts';
 
@@ -13,6 +13,14 @@ export const whereOf = (place: Place): readonly string[] => {
     area?.country,
   ].filter((name) => name !== null && name !== undefined);
   return [...new Set(names)].filter((name) => name !== place.name);
+};
+
+export const whereOfTown = ({ area: within, name }: Town): readonly string[] => {
+  const area = areaOf.get(within);
+  const names = [area?.country === home ? area.within : area?.region, area?.country].filter(
+    (one) => one !== null && one !== undefined,
+  );
+  return [...new Set(names)].filter((one) => one !== name);
 };
 
 type Copied = { readonly shown: string; readonly text: string };

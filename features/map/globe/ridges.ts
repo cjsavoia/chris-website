@@ -1,5 +1,4 @@
 import type { Camera } from './camera.ts';
-import { origin } from './home.ts';
 import { partsOf } from './program.ts';
 import type { Relief } from './relief.ts';
 import { ridgeFragment, ridgeVertex } from './shaders.ts';
@@ -10,10 +9,9 @@ type Shades = {
   readonly page: string;
   readonly isDark: boolean;
 };
-type Show = { readonly reach: number; readonly clear: number };
 export type Ridges = {
   readonly picture: HTMLCanvasElement;
-  readonly draw: (camera: Camera, shades: Shades, show: Show) => void;
+  readonly draw: (camera: Camera, shades: Shades, clear: number) => void;
 };
 
 const ground = { columns: 720, rows: 360 } as const;
@@ -87,7 +85,7 @@ export const createRidges = (
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (span.columns + 1), span.rows);
   };
 
-  const draw = (camera: Camera, { ink, page, isDark }: Shades, { reach, clear }: Show) => {
+  const draw = (camera: Camera, { ink, page, isDark }: Shades, clear: number) => {
     const { width, height, zoom } = camera;
     gl.viewport(0, 0, picture.width, picture.height);
     gl.clearColor(0, 0, 0, 0);
@@ -100,8 +98,6 @@ export const createRidges = (
     gl.uniform1f(at('isDark'), Number(isDark));
     gl.uniform1f(at('rise'), Math.min(flatFrom / zoom, 1));
     gl.uniform1f(at('sea'), 1 - shareOf(zoom, coastsFrom.none, coastsFrom.all));
-    gl.uniform3fv(at('origin'), origin);
-    gl.uniform1f(at('reach'), Math.min(reach, 2 * Math.PI));
     gl.uniform1i(at('isGround'), 1);
     drawRows(camera, ground.columns, ground.rows);
     gl.uniform1i(at('isGround'), 0);
@@ -125,9 +121,9 @@ export const createRidges = (
 
   return {
     picture,
-    draw: (camera, shades, show) => {
+    draw: (camera, shades, clear) => {
       const sharpness = Math.min(devicePixelRatio, sharpest);
-      const wanted = JSON.stringify([camera, shades, show, sharpness]);
+      const wanted = JSON.stringify([camera, shades, clear, sharpness]);
       if (wanted === last || gl.isContextLost()) {
         return;
       }
@@ -136,7 +132,7 @@ export const createRidges = (
       if (width && height && (picture.width !== width || picture.height !== height)) {
         Object.assign(picture, { width, height });
       }
-      draw(camera, shades, show);
+      draw(camera, shades, clear);
     },
   };
 };

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   check,
   doublePrecision,
@@ -91,6 +92,9 @@ export const neighborhood = pgTable(
   ],
 );
 
+const isShortPhrase = (column: AnyPgColumn) =>
+  sql`${column} ~ '^[[:upper:][:digit:]].{1,69}[^.!]$'`;
+
 export const town = pgTable(
   'town',
   {
@@ -101,9 +105,11 @@ export const town = pgTable(
     latitude: doublePrecision().notNull(),
     longitude: doublePrecision().notNull(),
     isWork: boolean('is_work').notNull(),
+    description: text().notNull(),
   },
-  ({ name, area: within, latitude, longitude }) => [
+  ({ name, area: within, latitude, longitude, description }) => [
     primaryKey({ columns: [within, name] }),
+    check('town_description_must_be_one_short_phrase', isShortPhrase(description)),
     check('town_must_have_a_name', sql`${name} ~ '\\S'`),
     check(
       'town_must_be_on_earth',
@@ -169,10 +175,7 @@ export const place = pgTable(
         else ${cuisine} is null end`,
     ),
     check('place_must_say_what_it_is', sql`${closed} or ${description} is not null`),
-    check(
-      'place_description_must_be_one_short_phrase',
-      sql`${description} ~ '^[[:upper:][:digit:]].{1,69}[^.!]$'`,
-    ),
+    check('place_description_must_be_one_short_phrase', isShortPhrase(description)),
     check(
       'place_street_must_come_with_its_town',
       sql`num_nonnulls(${street}, ${locality}) in (0, 2)`,
