@@ -33,10 +33,12 @@ const pixelsLike = (page: Page, color: string) =>
     const { width, height } = canvas as HTMLCanvasElement;
     const pen = (canvas as HTMLCanvasElement).getContext('2d');
     const { data } = pen?.getImageData(0, 0, width, height) ?? { data: [] };
-    const channels = (wanted.match(/\d+/g) ?? []).map(Number);
-    return Array.from({ length: width * height }, (_, index) =>
-      channels.every((part, step) => data[index * 4 + step] === part),
-    ).filter(Boolean).length;
+    const [red, green, blue] = (wanted.match(/\d+/g) ?? []).map(Number);
+    let count = 0;
+    for (let at = 0; at < data.length; at += 4) {
+      count += Number(data[at] === red && data[at + 1] === green && data[at + 2] === blue);
+    }
+    return count;
   }, color);
 
 const colorOf = (page: Page, kind: string) =>
@@ -124,11 +126,13 @@ for (const leave of ['clear', 'back'] as const) {
 
 test('a dot has the color of its kind, as the filters do', async ({ page }) => {
   await page.goto('/map/paris');
+  await expect(page.locator('.globe canvas')).toHaveAttribute('data-still');
   const colors: string[] = [];
   for (const kind of ['Food', 'Drinks', 'Sights', 'Shops']) {
-    const color = await colorOf(page, kind);
-    await expect.poll(() => pixelsLike(page, color), kind).toBeGreaterThan(40);
-    colors.push(color);
+    await expect
+      .poll(async () => pixelsLike(page, await colorOf(page, kind)), kind)
+      .toBeGreaterThan(40);
+    colors.push(await colorOf(page, kind));
   }
   expect(new Set(colors).size).toBe(colors.length);
 });

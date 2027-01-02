@@ -8,7 +8,10 @@ export type Relief = typeof size & { readonly pixels: Uint8Array };
 export const loadRelief = async (address: string, { shape }: World): Promise<Relief> => {
   const image = new Image();
   image.src = address;
-  await image.decode();
+  await image.decode().catch(() => undefined);
+  if (image.naturalWidth === 0) {
+    throw new Error(`${address} did not load.`);
+  }
   const canvas = document.createElement('canvas');
   const { width, height } = Object.assign(canvas, size);
   const pen = canvas.getContext('2d', { willReadFrequently: true });
