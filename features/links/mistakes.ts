@@ -89,7 +89,7 @@ export const mistakes: readonly Mistake[] = [
     file: 'shared/cards/next.ts',
     from: 'latest = next ?? now;',
     to: 'latest = now;',
-    caughtBy: 'on a computer, the robot draws every link on the screen',
+    caughtBy: 'on a computer, the robot draws every link that is fully on the screen, and no other',
   },
   {
     file: 'shared/find/fold.ts',
