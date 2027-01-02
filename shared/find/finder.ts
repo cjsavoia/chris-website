@@ -97,7 +97,7 @@ export const enableFinder = (
   });
   clearer.addEventListener('click', () => {
     clear();
-    input.focus();
+    input.focus({ preventScroll: true });
   });
   for (const button of topics) {
     button.addEventListener('click', () => choose(button.dataset.topic ?? everything));

@@ -1,6 +1,6 @@
 import { must } from '../../shared/must.ts';
 import type { Choice } from './choice.ts';
-import { filePath } from './file-path.ts';
+import { countIn, isShown } from './listing.ts';
 import { countOf } from './words.ts';
 
 export const fillHeader = (header: HTMLElement, choice: Choice | undefined) => {
@@ -14,7 +14,9 @@ export const fillHeader = (header: HTMLElement, choice: Choice | undefined) => {
   if (!(before && places)) {
     return;
   }
-  places.textContent = countOf(areas.flatMap(({ places: inside }) => inside).length);
+  places.textContent = countOf(
+    countIn(areas.flatMap(({ places: inside }) => inside).filter(isShown)),
+  );
   before.replaceChildren(around === country?.name ? '' : around);
   if (country) {
     const link = document.createElement('a');
@@ -22,6 +24,5 @@ export const fillHeader = (header: HTMLElement, choice: Choice | undefined) => {
     link.textContent = country.name;
     before.append(around && around !== country.name ? ', ' : '', link);
   }
-  before.append(around || country ? ' · ' : '');
-  must(header, '[download]', HTMLAnchorElement).href = filePath(name);
+  before.append((around || country) && places.textContent ? ' · ' : '');
 };

@@ -6,6 +6,9 @@ export const slugOf = (name: string): string =>
     .replace(/[\s-]+/g, '-')
     .toLowerCase();
 
+export const shortOf = (name: string): string => name.split(', ')[0] ?? name;
+
 export const addressOf = (name: string): string => `/map/${slugOf(name)}`;
 
-export const countOf = (count: number): string => `${count} ${count === 1 ? 'place' : 'places'}`;
+export const countOf = (count: number): string =>
+  count > 0 ? `${count} ${count === 1 ? 'place' : 'places'}` : '';

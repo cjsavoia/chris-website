@@ -16,7 +16,7 @@ const types: Record<string, string> = {
 const size = { width: 600, height: 315 } as const;
 const atOnce = 4;
 const styles = `
-  body::before, body > :not(main), .top, .areas, .found, .share, .chosen p, .credit, .globe .bar { display: none !important; }
+  body::before, body > :not(main), .top, .areas, .found, .chosen .action, .chosen p, .credit, .globe .bar { display: none !important; }
   .globe:not([hidden]) { position: fixed; inset: 0; width: 100vw; margin: 0; }
   .globe canvas { height: 100vh; mask-image: none; }
   .chosen { position: fixed; inset: auto 0 0; display: block !important; padding: 3rem 1.5rem 1.25rem !important; background: linear-gradient(transparent, var(--page) 70%); }
@@ -30,9 +30,9 @@ const take = async (chrome: Browser, name: string): Promise<void> => {
     bypassCSP: true,
     reducedMotion: 'reduce',
   });
-  await page.goto(`${site}${addressOf(name)}?view=dark&tool=gripper`);
+  await page.goto(`${site}${addressOf(name)}?view=dark`);
   await page.addStyleTag({ content: styles });
-  await page.locator('.arm canvas[data-rest]').waitFor({ state: 'attached' });
+  await page.locator('.globe canvas[data-still]').waitFor({ state: 'attached' });
   await page.waitForLoadState('networkidle');
   const { path } = pictureOf(name);
   await page.screenshot({ path: `features/map${path}`, type: 'jpeg', quality: 55 });

@@ -4,7 +4,7 @@ import { elsewhere } from './elsewhere.ts';
 import { dot, onSphere } from './globe/sphere.ts';
 import type { StreetNames } from './globe/street-names.ts';
 import { type Index, readLines } from './globe/tiles.ts';
-import { landmarkStreets, neighborhoods, places } from './groups.ts';
+import { landmarkStreets, neighborhoods, places, towns } from './groups.ts';
 import { offTheRoad } from './off-the-road.ts';
 
 type Spot = { readonly latitude: number; readonly longitude: number };
@@ -24,9 +24,8 @@ const farFromTowns: readonly string[] = [
   'Cliff House Restaurant',
   'Flattop Mountain',
   'Hazel Mountain Chocolate',
-  'Mt Etna',
+  'Mount Etna',
   'The WhistlePig Pavilion',
-  'White Mountains',
 ];
 
 const kilometersBetween = (one: Spot, other: Spot): number =>
@@ -34,7 +33,7 @@ const kilometersBetween = (one: Spot, other: Spot): number =>
 const streetAt = ({ latitude, longitude }: Spot) => streetOf[`${latitude},${longitude}`];
 
 test('every place is on the map with its street', () => {
-  const isNew = places.filter((place) => streetAt(place) === undefined);
+  const isNew = [...places, ...towns].filter((place) => streetAt(place) === undefined);
   expect(
     isNew.map(({ name }) => name),
     `These places have no streets yet. ${again}`,
@@ -47,11 +46,11 @@ test('every place is on the map with its street', () => {
 });
 
 test('every place has the name of a neighborhood or a town near it', () => {
-  const towns = index.towns.map(([, longitude, latitude]) => ({ longitude, latitude }));
+  const around = index.towns.map(([, longitude, latitude]) => ({ longitude, latitude }));
   const isAlone = (place: Spot): boolean =>
-    ![...neighborhoods, ...towns].some((one) => kilometersBetween(one, place) < farthest.name);
+    ![...neighborhoods, ...around].some((one) => kilometersBetween(one, place) < farthest.name);
   expect(
-    places
+    [...places, ...towns]
       .filter(isAlone)
       .map(({ name }) => name)
       .toSorted(),
@@ -87,7 +86,7 @@ test('every place in a city of neighborhoods has one, or a town, or is listed', 
 
 test('every neighborhood is in its city', () => {
   const isLost = (one: (typeof neighborhoods)[number]): boolean =>
-    !places.some(
+    ![...places, ...towns].some(
       (place) => place.area === one.area && kilometersBetween(place, one) < farthest.neighborhood,
     );
   expect(neighborhoods.filter(isLost), 'Correct where these are in content.sql.').toEqual([]);

@@ -3,8 +3,8 @@ import type { Mistake } from '../../shared/mistake.ts';
 export const mistakes: readonly Mistake[] = [
   {
     file: 'features/map/globe/camera.ts',
-    from: '-x1 * reach',
-    to: 'x1 * reach',
+    from: 'longitude - (x1',
+    to: 'longitude + (x1',
     caughtBy: 'a press on the globe opens the city there, also after a turn and a zoom',
   },
   {
@@ -17,8 +17,7 @@ export const mistakes: readonly Mistake[] = [
     file: 'features/map/covering.ts',
     from: 'bottom - card.getBoundingClientRect().top',
     to: '0',
-    caughtBy:
-      'on a phone, a picked place is between the search and its card, and the robot makes room',
+    caughtBy: 'on a phone, a picked place is between the search and its card',
   },
   {
     file: 'features/map/listing.ts',
@@ -39,7 +38,7 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a city comes first, then only the kinds it has, and back leads out again',
   },
   {
-    file: 'features/map/browser.ts',
+    file: 'features/map/moves.ts',
     from: "finder.name(next?.name ?? '', kindIn(next, readAddress('kind')));",
     to: "finder.name(next?.name ?? '');",
     caughtBy: 'a country is found by name, lists its cities, and passes the kind on',
@@ -57,22 +56,28 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a place shows its note, opens in both maps and has its own link',
   },
   {
-    file: 'features/map/file.ts',
-    from: 'one.longitude},$',
-    to: 'one.latitude},$',
-    caughtBy: 'a city and a place can be shared, and a city exported',
+    file: 'features/map/where.ts',
+    from: '[street, locality, areaOf',
+    to: '[street, areaOf',
+    caughtBy: 'a place says what and where it is, and its street copies the whole address',
+  },
+  {
+    file: 'features/map/card.ts',
+    from: 'shown || label',
+    to: 'shown',
+    caughtBy: 'a place without an address copies its name and where it is',
   },
   {
     file: 'features/map/content.sql',
     from: "'Eiffel Tower', 'Sights', 48.858",
     to: "'Eiffel Tower', 'Sights', 38.858",
-    caughtBy: 'every place is close to the rest of its area, and every area has a place',
+    caughtBy: 'every place is close to the rest of its area, and every area has a place or a town',
   },
   {
     file: 'features/map/style.css',
-    from: 'height: 54svh;',
+    from: 'height: 51svh;',
     to: 'height: 100svh;',
-    caughtBy: 'on a phone, the globe and the first city share the screen',
+    caughtBy: 'on a phone, the globe and the start of the list share the screen',
   },
   {
     file: 'features/map/card.css',
@@ -103,5 +108,78 @@ export const mistakes: readonly Mistake[] = [
     from: '  .where(not(place.closed))\n',
     to: '',
     caughtBy: 'a closed place keeps its row, and is nowhere on the site',
+  },
+  {
+    file: 'features/map/globe/towers.ts',
+    from: 'return foot && tip && isTold',
+    to: 'return foot && tip && isTold && built > index',
+    caughtBy: 'every city and place has a dot that is easy to see, before the robot gets to it',
+  },
+  {
+    file: 'features/map/globe/sphere.ts',
+    from: 'Math.min(Math.max(latitude, -northernmost), northernmost)',
+    to: 'latitude',
+    caughtBy: 'north stays up, however a visitor turns the globe',
+  },
+  {
+    file: 'features/map/globe/flight.ts',
+    from: '% 360) + 540) % 360) - 180',
+    to: '% 360) + 540) % 360) + 180',
+    caughtBy: 'a flight between two cities takes the short way, and never passes over a pole',
+  },
+  {
+    file: 'features/map/shades.ts',
+    from: "Drinks: 'amber'",
+    to: "Drinks: 'beam'",
+    caughtBy: 'a dot has the color of its kind, as the filters do',
+  },
+  {
+    file: 'features/map/order.ts',
+    from: 'countOf(other) - countOf(one)',
+    to: 'countOf(one) - countOf(other)',
+    caughtBy: 'the list has five parts, and a city never has another one under it',
+  },
+  {
+    file: 'features/map/memory.ts',
+    from: 'globe()?.goTo(view.stop)',
+    to: 'globe()?.stop()',
+    caughtBy: 'the arrow leads from a city back to the same list and the same globe',
+  },
+  {
+    file: 'features/map/steps.ts',
+    from: 'step.path === from',
+    to: 'step.path !== from',
+    caughtBy: 'the arrow leads from a city back to the same list and the same globe',
+  },
+  {
+    file: 'features/map/globe/close.ts',
+    from: 'zoomStep = 3',
+    to: 'zoomStep = 1.01',
+    caughtBy:
+      'two taps on plus go from a city to its streets, and two on minus bring the same view back',
+  },
+  {
+    file: 'features/map/opening.ts',
+    from: 'stage.hidden = true',
+    to: 'stage.hidden = false',
+    caughtBy: 'the robot leaves when a visitor picks a city, and stays away',
+  },
+  {
+    file: 'settings/remember.ts',
+    from: ' + address.hash',
+    to: '',
+    caughtBy: 'every town is a heading with its dot, and a link to it shows it without a card',
+  },
+  {
+    file: 'features/map/visits.ts',
+    from: 'query: state.query,',
+    to: "query: '',",
+    caughtBy: 'a place found by searching opens in its city, and back leads to the same search',
+  },
+  {
+    file: 'shared/base.css',
+    from: '#e8b23c',
+    to: '#ff6a3c',
+    caughtBy: 'every two colors on the map are easy to tell apart, also for a color-blind visitor',
   },
 ];

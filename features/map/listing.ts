@@ -2,14 +2,18 @@ import type { Vector } from '../../robot/matrix.ts';
 import { plain, type Wanted } from '../../shared/find/finder.ts';
 import { must } from '../../shared/must.ts';
 import { dot, middleOf, onSphere, reachOf } from './globe/sphere.ts';
+import { type Shade, shades } from './shades.ts';
 
 export type Place = {
   readonly item: HTMLElement;
   readonly name: string;
+  readonly isTown: boolean;
+  readonly shade: Shade;
   readonly at: Vector;
   readonly longitude: number;
   readonly latitude: number;
   readonly words: string;
+  readonly copied: { readonly noun: string; readonly shown: string; readonly text: string };
   readonly area: Area;
 };
 export type Area = {
@@ -33,6 +37,9 @@ export type Country = {
 export type Listing = { readonly areas: readonly Area[]; readonly countries: readonly Country[] };
 
 const fewEnoughToOpen = 60;
+
+export const countIn = (places: readonly Place[]): number =>
+  places.filter(({ isTown }) => !isTown).length;
 
 export const isShown = ({ item }: { readonly item: HTMLElement }): boolean => !item.hidden;
 
@@ -78,8 +85,15 @@ const readArea = (item: HTMLElement): Area => {
         ...spot,
         item: one,
         area,
+        shade: shades.find((shade) => shade === one.dataset.shade) ?? 'beam',
         words,
-        name: must(one, 'a', HTMLElement).textContent,
+        copied: {
+          noun: one.dataset.copies === 'Address' ? 'address' : 'location',
+          shown: one.dataset.shown ?? '',
+          text: one.dataset.copied ?? '',
+        },
+        name: one.dataset.town ?? must(one, 'a', HTMLElement).textContent,
+        isTown: one.dataset.town !== undefined,
       });
     }
   }
@@ -89,7 +103,7 @@ const readArea = (item: HTMLElement): Area => {
 export const readListing = (list: HTMLElement): Listing => {
   const items = [...list.children].filter((item) => item instanceof HTMLElement);
   const areas = items.filter(({ dataset }) => dataset.area !== undefined).map(readArea);
-  const countries = items.filter(({ dataset }) => dataset.area === undefined).map(readTitle);
+  const countries = items.filter(({ dataset }) => dataset.country !== undefined).map(readTitle);
   return {
     areas,
     countries: countries.map((one) => ({
@@ -114,12 +128,13 @@ export const showMatches = (
     for (const place of area.places) {
       place.item.hidden = !matches(place, wanted);
     }
-    const count = area.places.filter(isShown).length;
-    area.item.hidden = count === 0 || inside?.includes(area) === false;
-    must(area.item, 'small :last-child', HTMLElement).textContent = String(count);
+    const shown = area.places.filter(isShown);
+    const count = countIn(shown) || (area.places.every(({ isTown }) => isTown) ? 0 : shown.length);
+    area.item.hidden = shown.length === 0 || inside?.includes(area) === false;
+    must(area.item, 'small :last-child', HTMLElement).textContent = count > 0 ? String(count) : '';
   }
   for (const { item, name } of countries) {
-    item.hidden = !isNamed(plain(name));
+    item.toggleAttribute('data-named', isNamed(plain(name)));
   }
   const found = areas.filter(isShown).flatMap(({ places }) => places.filter(isShown));
   const isNarrow = wanted.words.length > 0 || wanted.topic !== undefined;
@@ -129,3 +144,7 @@ export const showMatches = (
   }
   return found;
 };
+
+export const firstIn = (list: HTMLElement): HTMLElement | null =>
+  list.querySelector<HTMLElement>('[data-named] > a') ??
+  list.querySelector<HTMLElement>('[data-area]:not([hidden]) > a');

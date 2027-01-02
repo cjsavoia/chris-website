@@ -15,13 +15,56 @@
   letter-spacing: -0.03em;
 }
 
+[data-picked] > .where {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--small);
+  text-wrap: balance;
+}
+
+[data-picked] .about {
+  display: inline;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin-block: -0.625rem -0.875rem;
+  padding: 0 1rem 0 0;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--small);
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+.copy svg {
+  flex: none;
+}
+
+.copy[data-done] path {
+  d: path("m1 7 4 4 8-8");
+}
+
 .areas ul [data-picked] > small {
   display: block;
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-size: var(--body);
 }
 
 .areas [data-picked] p {
   margin-top: 0.75rem;
-  color: var(--ink);
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--quiet);
+  color: var(--quiet);
 }
 
 .card {
@@ -58,8 +101,7 @@
 }
 
 @media (width < 60rem) {
-  .areas ul [data-picked]:not([hidden]),
-  .sheet {
+  .areas ul [data-picked]:not([hidden]) {
     position: fixed;
     inset: auto 0.75rem 0.75rem;
     z-index: 4;

@@ -21,6 +21,13 @@ export const positionOf = ([x, y, z]: Vector): Position => ({
   latitude: Math.atan2(z, Math.hypot(x, y)) / radians,
 });
 
+const northernmost = 72;
+
+export const upright = ({ longitude, latitude }: Position): Position => ({
+  longitude,
+  latitude: Math.min(Math.max(latitude, -northernmost), northernmost),
+});
+
 export const dot = (one: Vector, other: Vector): number =>
   one[0] * other[0] + one[1] * other[1] + one[2] * other[2];
 

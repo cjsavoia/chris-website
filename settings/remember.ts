@@ -36,7 +36,7 @@ export const keepInAddress = (holder: HTMLElement): void => {
           address.searchParams.set(input.name, input.value);
         }
       }
-      link.href = address.pathname + address.search;
+      link.href = address.pathname + address.search + address.hash;
     }
   };
 

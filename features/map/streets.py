@@ -299,7 +299,7 @@ def write_tile(job):
 
 def main():
     content = (MAP / "content.sql").read_text()
-    rows = re.findall(r"\('([^']+)', '[^']+', '[A-Z]\w+', (-?[\d.]+), (-?[\d.]+),", content)
+    rows = re.findall(r"\('([^']+)', '[^']+', (?:'[A-Z]\w+', )?(-?[\d.]+), (-?[\d.]+),", content)
     places = [(float(north), float(east)) for _, north, east in rows]
     famous = re.search(r"insert into landmark_street .*?;", content, re.DOTALL)[0]
     landmarks = [

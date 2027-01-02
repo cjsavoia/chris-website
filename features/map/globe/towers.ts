@@ -1,5 +1,6 @@
 import type { Vector } from '../../../robot/matrix.ts';
 import type { Spot } from '../../../shared/robot/camera.ts';
+import type { Shade } from '../shades.ts';
 import type { Camera } from './camera.ts';
 import { closeUpFrom } from './close.ts';
 import type { Inks, Pen } from './names.ts';
@@ -8,8 +9,12 @@ export type Tower<Target> = {
   readonly at: Vector;
   readonly count: number;
   readonly isLit: boolean;
+  readonly shade: Shade;
+  readonly isFaint: boolean;
   readonly isPicked: boolean;
+  readonly isPointed: boolean;
   readonly isPlace: boolean;
+  readonly isTown: boolean;
   readonly text: string;
   readonly target: Target;
 };
@@ -17,88 +22,110 @@ export type Standing<Target> = {
   readonly tower: Tower<Target>;
   readonly foot: Spot;
   readonly tip: Spot;
+  readonly radius: number;
 };
 
 const onlyChosenFrom = 120;
-const picked = 14;
-const pickedDot = 4;
-const base = 0.018;
-const perRoot = 0.017;
-const halo = 4;
+const dots = {
+  area: 3.2,
+  perPlace: 0.34,
+  far: 5,
+  near: 8,
+  quiet: 2.6,
+  pointed: 11,
+  picked: 13,
+} as const;
+const grown = { from: 1500, to: 24_000 } as const;
+const edge = 1.75;
+const ring = 2.25;
 const thickness = 1.5;
-const flattened = 0.87;
-const rings = [
-  [7, 1],
-  [14, 0.5],
-] as const;
-
-const standingUp = (zoom: number): number =>
-  0.5 + 1.7 * Math.min(Math.max(Math.log(zoom / 900) / Math.log(5), 0), 1);
+const heights = { far: 0.016, perRoot: 0.007, close: 0.03 } as const;
+const pickedRing = { gap: 2.5, width: 3.5 } as const;
+const faint = 0.3;
 
 const heightOf = ({ count, isPicked }: Tower<unknown>, zoom: number): number => {
-  const height = base + Math.sqrt(isPicked ? Math.max(count, picked) : count) * perRoot;
+  if (isPicked) {
+    return 0;
+  }
   return zoom > closeUpFrom
-    ? (height * (isPicked ? 2.2 : standingUp(zoom))) / zoom
-    : height / Math.max(zoom, 1) ** 0.75;
+    ? heights.close / zoom
+    : (heights.far + Math.sqrt(count) * heights.perRoot) / Math.max(zoom, 1) ** 0.75;
 };
 
-export const tipOf = (camera: Camera, tower: Tower<unknown>, grown = 1): Spot | undefined =>
-  camera.toScreen(tower.at, heightOf(tower, camera.zoom) * grown);
+const radiusOf = (
+  { count, isLit, isPicked, isPointed, isPlace }: Tower<unknown>,
+  zoom: number,
+): number => {
+  if (isPicked) {
+    return dots.picked;
+  }
+  if (isPointed) {
+    return dots.pointed;
+  }
+  if (!isLit) {
+    return dots.quiet;
+  }
+  if (!isPlace) {
+    return dots.area + Math.sqrt(count) * dots.perPlace;
+  }
+  const near = Math.log(zoom / grown.from) / Math.log(grown.to / grown.from);
+  return dots.far + (dots.near - dots.far) * Math.min(Math.max(near, 0), 1);
+};
 
-const line = (pen: Pen, foot: Spot, tip: Spot): void => {
+export const tipOf = (camera: Camera, tower: Tower<unknown>, raised = 1): Spot | undefined =>
+  camera.toScreen(tower.at, heightOf(tower, camera.zoom) * raised);
+
+const fillCircle = (pen: Pen, { x, y }: Spot, radius: number, paint: Pen['fillStyle']): void => {
+  pen.fillStyle = paint;
   pen.beginPath();
-  pen.moveTo(foot.x, foot.y);
-  pen.lineTo(tip.x, tip.y);
-  pen.stroke();
+  pen.arc(x, y, radius, 0, 2 * Math.PI);
+  pen.fill();
 };
 
-const drawRing = (pen: Pen, { x, y }: Spot, color: string): void => {
-  pen.strokeStyle = color;
-  pen.lineWidth = thickness;
-  for (const [radius, strength] of rings) {
-    pen.globalAlpha = strength;
-    pen.beginPath();
-    pen.ellipse(x, y, radius, radius * flattened, 0, 0, 2 * Math.PI);
-    pen.stroke();
+const drawDot = (pen: Pen, spot: Spot, radius: number, page: string, isRing: boolean): void => {
+  const color = pen.fillStyle;
+  fillCircle(pen, spot, radius + edge, page);
+  fillCircle(pen, spot, radius, color);
+  if (isRing) {
+    fillCircle(pen, spot, radius - ring, page);
   }
 };
 
-export const drawTowers = <Target>(
-  pen: Pen,
+export const standTowers = <Target>(
   camera: Camera,
   towers: readonly Tower<Target>[],
   built: number,
-  { ink, page, beam }: Inks,
-): readonly Standing<Target>[] => {
-  const standing = towers.flatMap((tower, index) => {
-    const grown = Math.min(Math.max(built - index, 0), 1);
+): readonly Standing<Target>[] =>
+  towers.flatMap((tower, index) => {
     const foot = camera.toScreen(tower.at);
-    const tip = tipOf(camera, tower, grown);
+    const tip = tipOf(camera, tower, Math.min(Math.max(built - index, 0), 1));
     const isTold = tower.isLit || camera.zoom <= onlyChosenFrom;
-    return foot && tip && grown > 0 && isTold ? [{ tower, foot, tip }] : [];
+    return foot && tip && isTold
+      ? [{ tower, foot, tip, radius: radiusOf(tower, camera.zoom) }]
+      : [];
   });
-  for (const { tower, foot, tip } of standing.toReversed()) {
-    if (tower.isPicked) {
-      drawRing(pen, foot, beam);
-    }
-    pen.strokeStyle = page;
-    pen.lineWidth = halo;
-    pen.globalAlpha = 0.9;
-    line(pen, foot, tip);
-    pen.globalAlpha = 1;
-    pen.strokeStyle = tower.isLit ? beam : ink;
+
+export const drawTowers = (
+  pen: Pen,
+  standing: readonly Standing<unknown>[],
+  { ink, page, shades }: Inks,
+): void => {
+  for (const { tower, foot, tip, radius } of standing.toReversed()) {
+    pen.globalAlpha = tower.isFaint ? faint : 1;
+    pen.strokeStyle = tower.isLit ? shades[tower.shade] : ink;
     pen.fillStyle = pen.strokeStyle;
     pen.lineWidth = thickness;
-    line(pen, foot, tip);
     pen.beginPath();
-    pen.arc(
-      tip.x,
-      tip.y,
-      tower.isPicked ? pickedDot : 1.4 + Math.sqrt(tower.count) * 0.16,
-      0,
-      2 * Math.PI,
-    );
-    pen.fill();
+    pen.moveTo(foot.x, foot.y);
+    pen.lineTo(tip.x, tip.y);
+    pen.stroke();
+    if (tower.isPicked) {
+      fillCircle(pen, tip, radius + pickedRing.gap + pickedRing.width, ink);
+      fillCircle(pen, tip, radius + pickedRing.gap, page);
+      fillCircle(pen, tip, radius, shades[tower.shade]);
+    } else {
+      drawDot(pen, tip, radius, page, tower.shade === 'stone');
+    }
   }
-  return standing;
+  pen.globalAlpha = 1;
 };

@@ -17,7 +17,8 @@
 
 .find[data-folded] .settings {
   display: grid;
-  grid-auto-rows: max-content;
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-height: calc(100dvh - var(--above-panel));
   gap: var(--inset);
   overflow: hidden;
 }
@@ -36,6 +37,8 @@
 
 .find[data-folded] .settings .topics p {
   flex-wrap: wrap;
+  max-height: 100%;
+  overflow-y: auto;
   border-radius: 0;
 }
 

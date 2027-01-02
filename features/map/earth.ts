@@ -2,6 +2,7 @@ import { must } from '../../shared/must.ts';
 import { load } from '../../shared/robot/load.ts';
 import type { Building } from './building.ts';
 import { neighborhoodsPath } from './file-path.ts';
+import { zoomStep } from './globe/close.ts';
 import { createGlobe, type Globe } from './globe/globe.ts';
 import { createLabels } from './globe/labels.ts';
 import { loadRelief } from './globe/relief.ts';
@@ -18,13 +19,12 @@ type Earth<Target> = {
   readonly covered: () => number;
   readonly choose: (target: Target | undefined) => void;
   readonly moved: () => void;
+  readonly out: () => boolean;
 };
-
-const zoomStep = 2;
 
 export const startEarth = async <Target>(
   stage: HTMLElement,
-  { towers, building, isPhone, covered, choose, moved }: Earth<Target>,
+  { towers, building, isPhone, covered, choose, moved, out }: Earth<Target>,
 ): Promise<Globe | undefined> => {
   const canvas = must(stage, 'canvas', HTMLCanvasElement);
   const picture = document.createElement('canvas');
@@ -55,9 +55,10 @@ export const startEarth = async <Target>(
     built: building.built,
     choose,
     moved,
+    out,
   });
-  const [out, closer] = stage.querySelectorAll('button');
-  out?.addEventListener('click', () => globe.zoom(1 / zoomStep));
+  const [away, closer] = stage.querySelectorAll('button');
+  away?.addEventListener('click', () => globe.zoom(1 / zoomStep));
   closer?.addEventListener('click', () => globe.zoom(zoomStep));
   new ResizeObserver(() => requestAnimationFrame(globe.fit)).observe(canvas);
   return globe;

@@ -1,4 +1,5 @@
 import { chosen } from '../../../shared/settings/switches.ts';
+import type { Shade } from '../shades.ts';
 import type { Camera } from './camera.ts';
 import { closeUpFrom, drawCloseUp } from './close.ts';
 import type { Labels } from './labels.ts';
@@ -38,9 +39,20 @@ export const drawGround = (
 };
 
 export const inksOf = (canvas: HTMLElement): Inks => {
-  const { color, outlineColor } = getComputedStyle(canvas);
+  const style = getComputedStyle(canvas);
+  const named = (name: Shade) => style.getPropertyValue(`--${name}`);
   const { backgroundColor: page } = getComputedStyle(document.body);
-  return { ink: color, page, beam: outlineColor };
+  return {
+    ink: style.color,
+    page,
+    shades: {
+      beam: style.outlineColor,
+      amber: named('amber'),
+      ink: style.color,
+      slate: named('slate'),
+      stone: named('stone'),
+    },
+  };
 };
 
 export const boxOf = (canvas: HTMLElement, part: Element | null): Box | undefined => {

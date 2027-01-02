@@ -1,6 +1,6 @@
 import { must } from '../../shared/must.ts';
 import type { Place } from './listing.ts';
-import { share } from './share.ts';
+import { copy, share } from './share.ts';
 import { slugOf } from './words.ts';
 
 export type Card = {
@@ -20,49 +20,69 @@ const onAppleMaps = ({ name, longitude, latitude }: Place): string => {
 
 const linkTo = ({ name, area }: Place): string => `${location.origin}${area.path}#${slugOf(name)}`;
 
-export const createCard = (holder: HTMLElement, closed: () => void): Card => {
+export const createCard = (
+  holder: HTMLElement,
+  { closed, dismiss }: { readonly closed: () => void; readonly dismiss: () => void },
+): Card => {
   const parts = must(holder, 'template', HTMLTemplateElement).content;
   const card = must(parts, '.card', HTMLElement);
   const [apple, google] = card.querySelectorAll('a');
+  const copier = must(parts, '.copy', HTMLElement);
   const [sharer, closer] = card.querySelectorAll('button');
   let place: Place | undefined;
 
-  const close = () => {
+  const drop = (): boolean => {
     if (!place) {
-      return;
+      return false;
     }
     const { item } = place;
     const isInside = item.contains(document.activeElement);
     place = undefined;
     item.removeAttribute('data-picked');
     card.remove();
+    copier.remove();
     if (isInside) {
       item.querySelector('a')?.focus({ preventScroll: true });
     }
-    closed();
+    return true;
+  };
+  const close = () => {
+    if (drop()) {
+      closed();
+    }
   };
 
+  copier.addEventListener('click', () => {
+    if (place) {
+      void copy(copier, place.copied);
+    }
+  });
   sharer?.addEventListener('click', () => {
     if (place) {
       share(sharer, linkTo(place), place.name);
     }
   });
-  closer?.addEventListener('click', close);
+  closer?.addEventListener('click', dismiss);
   document.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') {
-      close();
+    if (key === 'Escape' && place) {
+      dismiss();
     }
   });
 
   return {
     close,
     open: (next) => {
-      close();
+      drop();
       place = next;
       if (apple && google) {
         apple.href = onAppleMaps(next);
         google.href = must(next.item, 'a', HTMLAnchorElement).href;
       }
+      const { noun, shown } = next.copied;
+      const label = `Copy ${noun}`;
+      must(copier, 'span', HTMLElement).textContent = shown || label;
+      copier.setAttribute('aria-label', [label, shown].filter(Boolean).join(', '));
+      must(next.item, '.where', HTMLElement).after(copier);
       next.item.setAttribute('data-picked', '');
       next.item.append(card);
     },

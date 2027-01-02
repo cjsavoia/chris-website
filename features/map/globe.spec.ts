@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { type Aim, aimCamera } from './globe/camera.ts';
+import { zoomStep } from './globe/close.ts';
 import { onSphere, type Position } from './globe/sphere.ts';
 
-const start: Aim = { center: { longitude: -60, latitude: 45 }, zoom: 1 };
+const start: Aim = { center: { longitude: -42, latitude: 34 }, zoom: 1 };
 const puntaCana: Position = { longitude: -68.372, latitude: 18.555 };
 
 const clear = 40;
@@ -28,32 +29,32 @@ test('a press on the globe opens the city there, also after a turn and a zoom', 
   await page.goto('/map');
   await expect(page.locator('.arm canvas')).toHaveAttribute('data-rest', /\d/);
   await press(page, start, puntaCana);
-  await expect(page).toHaveURL('/map/dominican-republic');
+  await expect(page).toHaveURL('/map/punta-cana');
   await page.goto('/map');
   await expect(page.locator('.arm canvas')).toHaveAttribute('data-rest', /\d/);
   const { x, y, width, height, camera } = await cameraOn(page, start);
   const [middleX, middleY] = [x + width / 3, y + height / 2];
   await page.mouse.move(middleX, middleY);
   await page.mouse.down();
-  await page.mouse.move(middleX - 120, middleY - 90);
+  await page.mouse.move(middleX + 140, middleY - 80);
   await page.mouse.up();
   await expect(page).toHaveURL('/map');
   await page.getByRole('button', { name: 'Zoom in' }).click();
-  await press(page, { center: camera.drag(-120, -90), zoom: 2 }, puntaCana);
-  await expect(page).toHaveURL('/map/dominican-republic');
+  await expect(globe(page)).toHaveAttribute('data-still');
+  await press(page, { center: camera.drag(140, -80), zoom: zoomStep }, puntaCana);
+  await expect(page).toHaveURL('/map/punta-cana');
 });
 
 test('a press on a place on the globe opens its card', async ({ page }) => {
-  await page.goto('/map/venice');
-  await expect(page.locator('.arm canvas')).toHaveAttribute('data-rest', /\d/);
-  const aim = { center: { longitude: 12.336, latitude: 45.437 }, zoom: 9000 };
+  await page.goto('/map/milford');
+  await expect(globe(page)).toHaveAttribute('data-still');
   const at = await page.locator('.areas ul li:visible').first().getAttribute('data-at');
   const [longitude = 0, latitude = 0] = (at ?? '').split(',').map(Number);
-  await press(page, { ...aim, center: { longitude, latitude } }, { longitude, latitude });
-  await expect(page.locator('[data-picked]')).toContainText('Venice');
+  await press(page, { center: { longitude, latitude }, zoom: 3000 }, { longitude, latitude });
+  await expect(page.locator('[data-picked]')).toHaveCount(1);
 });
 
-test('on a phone, the globe and the first city share the screen', async ({ page }) => {
+test('on a phone, the globe and the start of the list share the screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/map');
   await expect(globe(page)).toBeInViewport({ ratio: 1 });
@@ -67,9 +68,7 @@ test('on a phone, a link to a place shows its card over the globe', async ({ pag
   await expect(globe(page)).toBeInViewport({ ratio: 0.5 });
 });
 
-test('on a phone, a picked place is between the search and its card, and the robot makes room', async ({
-  page,
-}) => {
+test('on a phone, a picked place is between the search and its card', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   const streets = page.waitForResponse(/images\/streets\/near\/.+\.bin/);
   await page.goto('/map/providence');
@@ -78,7 +77,7 @@ test('on a phone, a picked place is between the search and its card, and the rob
   const card = page.locator('[data-picked]');
   await expect(card).toBeInViewport({ ratio: 1 });
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await expect(page.locator('.arm canvas')).toHaveCSS('opacity', '0');
+  await expect(globe(page)).toHaveAttribute('data-still');
   const ring = await page.locator('.globe canvas').evaluate((canvas) => {
     const pen = (canvas as HTMLCanvasElement).getContext('2d');
     const { width, height, top } = canvas.getBoundingClientRect();

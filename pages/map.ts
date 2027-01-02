@@ -1,9 +1,8 @@
-import { fileOf } from '../features/map/file.ts';
-import { filePath, neighborhoodsPath } from '../features/map/file-path.ts';
+import { neighborhoodsPath } from '../features/map/file-path.ts';
 import { type Group, groups, neighborhoods } from '../features/map/groups.ts';
 import { pictureOf } from '../features/map/picture.ts';
 import { mapOf } from '../features/map/view.ts';
-import { addressOf, countOf } from '../features/map/words.ts';
+import { addressOf, countOf, shortOf } from '../features/map/words.ts';
 import type { Page } from '../shared/page.ts';
 
 const shared = { robot: true, hasOwnHeading: true, scripts: ['map'] } as const;
@@ -29,10 +28,9 @@ export const page: Page = {
 
 const pageOf = (group: Group): Page => ({
   ...shared,
-  title: `${group.name} · Map by Chris Savoia`,
+  title: `${shortOf(group.name)} · Map by Chris Savoia`,
   description: `${countOf(group.places.length)} in ${group.name} that Chris Savoia has been to.`,
   main: mapOf(group, group),
-  file: { path: filePath(group.name), content: fileOf(group) },
   picture: pictureOf(group.name),
 });
 

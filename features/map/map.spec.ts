@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, turnOffGraphics } from '../../shared/test.ts';
+import { expect, test, turnOffGraphics, watchClipboard } from '../../shared/test.ts';
 import { groups } from './groups.ts';
 
 const countIn = (name: string) => groups.find((one) => one.name === name)?.places.length ?? 0;
@@ -29,7 +29,8 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   page,
 }) => {
   await page.goto('/map');
-  await item(page, 'Paris').getByRole('heading').click();
+  await page.locator('.areas').getByRole('button', { name: 'Europe' }).click();
+  await item(page, 'Paris').getByRole('heading', { level: 2 }).click();
   await expect(page).toHaveURL('/map/paris');
   await expect(page).toHaveTitle('Paris · Map by Chris Savoia');
   await expect(chosen(page)).toContainText(`France · ${countIn('Paris')} places`);
@@ -41,6 +42,7 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   const shown = placesIn(page, 'Paris').filter({ visible: true });
   const count = await shown.count();
   await expect(page.getByRole('button', { name: /^Stays/ })).toHaveText(`Stays ${count}`);
+  await expect(chosen(page)).toContainText(`France · ${count} places`);
   await page.reload();
   await expect(shown).toHaveCount(count);
   await page.goBack();
@@ -59,7 +61,7 @@ test('a country is found by name, lists its cities, and passes the kind on', asy
   await expect(cities).toHaveCount(8);
   await page.getByRole('button', { name: /^Food/ }).click();
   await expect(placesIn(page, 'Sicily').first()).toBeVisible();
-  await item(page, 'Sicily').getByRole('heading').click();
+  await item(page, 'Sicily').getByRole('heading', { level: 2 }).click();
   await expect(page).toHaveURL('/map/sicily?kind=food');
   await chosen(page).getByRole('link', { name: 'Italy' }).click();
   await expect(page).toHaveURL(/\/map\/italy/);
@@ -86,7 +88,7 @@ test('a place shows its note, opens in both maps and has its own link', async ({
   expect(apple.searchParams.get('query')).toBe('The Hot Club');
   expect(apple.searchParams.get('center')).toBe('41.81725,-71.40166');
   const google = place.getByRole('link', { name: 'Google Maps' });
-  await expect(google).toHaveAttribute('href', /query=The%20Hot%20Club%2C%20Providence$/);
+  await expect(google).toHaveAttribute('href', /query=The%20Hot%20Club%2C%20.+Providence%2C%20RI/);
   await page.reload();
   await expect(place).toContainText('The Hot Club');
   await page.keyboard.press('Escape');
@@ -106,30 +108,15 @@ test('a long name stays clear of the button that closes its card', async ({ page
   expect(words).toBeLessThanOrEqual(close?.x ?? 0);
 });
 
-test('a city and a place can be shared, and a city exported', async ({ page, request }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: (text: string) => Promise.resolve(Object.assign(window, { text })) },
-    });
-  });
-  const copied = () => page.evaluate(() => (window as unknown as { text: string }).text);
+test('a city and a place can be shared', async ({ page }) => {
+  const copied = await watchClipboard(page);
   await page.goto('/map/providence?kind=food');
   await chosen(page).getByText('Share', { exact: true }).click();
-  await chosen(page)
-    .getByRole('button', { name: /^Share this page/ })
-    .click();
   await expect(chosen(page).getByRole('button')).toContainText('Link copied');
   expect(new URL(await copied()).pathname).toBe('/map/providence');
-  const file = await chosen(page)
-    .getByRole('link', { name: 'Google My Maps' })
-    .getAttribute('href');
-  const places = await (await request.get(file ?? '')).text();
-  expect(places.match(/<Placemark>/g)).toHaveLength(countIn('Providence'));
-  expect(places).toContain('<coordinates>-71.40166,41.81725</coordinates>');
-  await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'The Hot Club' }).click();
+  await page.getByRole('link', { name: 'Al Forno' }).click();
   await page.locator('[data-picked]').getByRole('button', { name: 'Share' }).click();
-  await expect.poll(copied).toMatch(/\/map\/providence#the-hot-club$/);
+  await expect.poll(copied).toMatch(/\/map\/providence#al-forno-restaurant$/);
 });
 
 test('without graphics, the list still opens and searches', async ({ page }) => {
@@ -143,13 +130,12 @@ test('without graphics, the list still opens and searches', async ({ page }) => 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('a city still has its page, with its places and its file', async ({ page }) => {
+  test('a city still has its page, with its places', async ({ page }) => {
     await page.goto('/map');
-    await item(page, 'Venice').getByRole('heading').click();
+    await item(page, 'Venice').getByRole('heading', { level: 2 }).click();
     await expect(page).toHaveURL('/map/venice');
-    await expect(placesIn(page, 'Venice')).toHaveText('Venice');
-    await chosen(page).getByText('Share', { exact: true }).click();
-    await expect(chosen(page).getByRole('link', { name: 'Google My Maps' })).toBeVisible();
+    await expect(chosen(page).getByRole('heading')).toHaveText('Venice');
+    await expect(chosen(page).getByText('Share')).toBeHidden();
   });
 });
 
@@ -161,7 +147,10 @@ test('a city lists its places by neighborhood, which a visitor can search for', 
   await expect(parts.first().getByRole('heading')).toHaveText('Federal Hill');
   await expect(parts.filter({ hasText: 'Al Forno' }).getByRole('heading')).toHaveText('Fox Point');
   await page.getByRole('button', { name: /^Drinks/ }).click();
-  await expect(parts).toHaveCount(1);
+  await expect(parts.filter({ hasText: 'The Hot Club' }).getByRole('heading')).toHaveText(
+    'Fox Point',
+  );
+  await expect(page.getByRole('link', { name: 'Al Forno' })).toBeHidden();
   await page.goto('/map');
   await search(page).fill('federal hill');
   await expect(placesIn(page, 'Providence').filter({ visible: true }).first()).toBeVisible();

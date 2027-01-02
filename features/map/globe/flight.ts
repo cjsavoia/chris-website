@@ -1,5 +1,4 @@
-import type { Vector } from '../../../robot/matrix.ts';
-import { dot, onSphere, type Position, positionOf } from './sphere.ts';
+import { dot, onSphere, type Position } from './sphere.ts';
 
 export type Stop = { readonly center: Position; readonly radius: number };
 export type Flight = {
@@ -12,20 +11,12 @@ const longest = 1700;
 
 const ease = (share: number): number => share * share * share * (share * (share * 6 - 15) + 10);
 
-const between = (from: Vector, to: Vector, share: number): Vector => {
-  const angle = Math.acos(Math.min(Math.max(dot(from, to), -1), 1));
-  if (angle < 1e-6) {
-    return to;
-  }
-  const [before, after] = [
-    Math.sin((1 - share) * angle) / Math.sin(angle),
-    Math.sin(share * angle) / Math.sin(angle),
-  ];
-  return [
-    from[0] * before + to[0] * after,
-    from[1] * before + to[1] * after,
-    from[2] * before + to[2] * after,
-  ];
+const between = (from: Position, to: Position, share: number): Position => {
+  const around = ((((to.longitude - from.longitude) % 360) + 540) % 360) - 180;
+  return {
+    longitude: from.longitude + around * share,
+    latitude: from.latitude + (to.latitude - from.latitude) * share,
+  };
 };
 
 export const fly = (from: Stop, to: Stop, whole: number, start: number): Flight => {
@@ -39,12 +30,9 @@ export const fly = (from: Stop, to: Stop, whole: number, start: number): Flight 
     isOver: (now) => now >= start + seconds,
     at: (now) => {
       const share = ease(Math.min(Math.max((now - start) / seconds, 0), 1));
-      if (share === 1) {
-        return to;
-      }
       const height = low + (high - low) * share - climb * Math.sin(Math.PI * share);
       return {
-        center: positionOf(between(here, there, share)),
+        center: between(from.center, to.center, share),
         radius: Math.max(Math.exp(height), whole),
       };
     },

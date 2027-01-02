@@ -8,6 +8,7 @@ type Flat = readonly [x: number, y: number];
 type Row = { readonly y: number; readonly from: number; readonly to: number };
 type Field = { readonly beside: number; readonly south: number; readonly north: number };
 
+export const zoomStep = 3;
 export const closeUpFrom = 14;
 const steps = [5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001] as const;
 const rowsPerView = 26;

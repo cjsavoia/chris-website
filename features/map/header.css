@@ -35,13 +35,7 @@
   color: var(--quiet);
 }
 
-.share {
-  position: relative;
-  flex: none;
-}
-
-.share summary,
-.card .action {
+:is(.chosen, .card) .action {
   gap: 0.5rem;
   justify-content: center;
   color: var(--ink);
@@ -50,46 +44,8 @@
   cursor: pointer;
 }
 
-.share summary {
-  list-style: none;
-}
-
-.share summary::-webkit-details-marker {
+.chosen .action[hidden] {
   display: none;
-}
-
-.sheet {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  z-index: 4;
-  width: 17rem;
-  box-sizing: border-box;
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 1.5rem;
-  background: var(--page);
-}
-
-.sheet > :not([hidden]) {
-  display: block;
-  width: 100%;
-  padding: 0.75rem 0;
-  border: 0;
-  color: var(--ink);
-  background: none;
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.sheet > :not([hidden]) ~ a {
-  border-top: 1px solid var(--line);
-}
-
-.sheet small {
-  display: block;
 }
 
 @media (width < 60rem) {

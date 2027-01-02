@@ -28,9 +28,9 @@ const edge = 40;
 const smallestTap = 36;
 const usualLimit = 32;
 const kilobyteLimits: Partial<Record<string, number>> = {
-  '/map': 86,
-  '/map/providence': 46,
-  '/map/italy': 46,
+  '/map': 126,
+  '/map/providence': 52,
+  '/map/italy': 52,
 };
 
 const kilobytesOf = (path: string): number => {

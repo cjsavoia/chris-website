@@ -76,8 +76,14 @@
     margin-left: -1.25rem;
   }
 
+  .places {
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+    background: var(--page);
+  }
+
   .globe canvas {
-    height: 54svh;
+    height: 51svh;
     mask-image: linear-gradient(var(--ink) 82%, transparent);
   }
 

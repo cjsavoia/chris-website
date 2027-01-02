@@ -1,6 +1,8 @@
-import type { Area, Country, Listing } from './listing.ts';
+import type { Area, Country, Listing, Place } from './listing.ts';
+import { slugOf } from './words.ts';
 
 export type Choice = {
+  readonly item: HTMLElement;
   readonly name: string;
   readonly path: string;
   readonly around: string;
@@ -22,3 +24,8 @@ export const choiceAt = (path: string, { areas, countries }: Listing): Choice | 
     }
   );
 };
+
+export const placeAt = (hash: string, choice: Choice | undefined): Place | undefined =>
+  choice?.areas.length === 1
+    ? choice.areas[0]?.places.find(({ name }) => `#${slugOf(name)}` === decodeURIComponent(hash))
+    : undefined;

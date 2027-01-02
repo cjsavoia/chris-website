@@ -39,3 +39,12 @@ export const turnOffGraphics = (page: Page) =>
   page.addInitScript(() => {
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
   });
+
+export const watchClipboard = async (page: Page) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (text: string) => Promise.resolve(Object.assign(window, { text })) },
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { text: string }).text);
+};

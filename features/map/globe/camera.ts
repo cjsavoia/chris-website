@@ -1,6 +1,6 @@
 import type { Vector } from '../../../robot/matrix.ts';
 import type { Spot } from '../../../shared/robot/camera.ts';
-import { cross, dot, lensAt, mix, type Position, positionOf, radians } from './sphere.ts';
+import { cross, dot, lensAt, mix, type Position, positionOf, radians, upright } from './sphere.ts';
 
 export type Frame = {
   readonly width: number;
@@ -23,17 +23,16 @@ export type Camera = Frame & {
   readonly drag: (x: number, y: number) => Position;
 };
 
-const tilt = { far: 42, land: 50, city: 30 } as const;
-const heading = { far: 70, levelAt: 4 } as const;
+const tilt = { far: 14, land: 50, city: 30 } as const;
 const close = { from: 4, to: 80 } as const;
 const inCity = { from: 80, to: 1200 } as const;
 const distance = 1.6;
-const lens = { usual: 1.95, phone: 2.57, tall: 0.9 } as const;
+const lens = { far: 1.7, usual: 1.95, tall: 0.9 } as const;
+const lensOnPhone = { far: 1.9, usual: 2.57 } as const;
 const lower = 0.05;
 const aside = { usual: 0.2, phone: 0 } as const;
 const flatFrom = 12;
 const clip = { near: 0.1, far: 6 } as const;
-const northernmost = 78;
 
 const share = (zoom: number, from: number, to: number): number =>
   Math.min(Math.max(Math.log(zoom / from) / Math.log(to / from), 0), 1);
@@ -46,11 +45,9 @@ const leanAt = (zoom: number): number =>
     (tilt.city - tilt.land) * share(zoom, inCity.from, inCity.to)) *
   radians;
 
-const axesAt = ({ center, zoom }: Aim) => {
+const axesAt = ({ center }: Aim) => {
   const { right, up, towards } = lensAt(center);
-  const turned = heading.far * radians * (1 - share(zoom, 1, heading.levelAt));
-  const ahead = mix([up, Math.cos(turned)], [right, Math.sin(turned)]);
-  return { ahead, aside: cross(ahead, towards), towards };
+  return { aside: right, ahead: up, towards };
 };
 
 const isHidden = (at: Vector, eye: Vector, isFlat: boolean): boolean => {
@@ -75,7 +72,9 @@ export const aimCamera = (aim: Aim, frame: Frame): Camera => {
   const eye = mix([towards, 1 + away * Math.cos(lean)], [ahead, -away * Math.sin(lean)]);
   const forward = mix([towards, -Math.cos(lean)], [ahead, Math.sin(lean)]);
   const over = cross(axes.aside, forward);
-  const scale = Math.max(width / 2, (height / 2) * lens.tall) * (isPhone ? lens.phone : lens.usual);
+  const { far, usual } = isPhone ? lensOnPhone : lens;
+  const length = far + (usual - far) * nearness;
+  const scale = Math.max(width / 2, (height / 2) * lens.tall) * length;
   const [wide, tall] = [(2 * scale) / width, (2 * scale) / height];
   const slide = (isPhone ? aside.phone : aside.usual) * nearness;
   const near = away * clip.near;
@@ -133,17 +132,12 @@ export const aimCamera = (aim: Aim, frame: Frame): Camera => {
       return positionOf(under ? mix([towards, 1], [ground, 1], [under, -1]) : towards);
     },
     drag: (x1, y1) => {
-      const reach = away / scale;
-      const moved = mix(
-        [towards, 1],
-        [axes.aside, -x1 * reach],
-        [ahead, (y1 * reach) / Math.cos(lean)],
-      );
-      const { longitude, latitude } = positionOf(moved);
-      return {
-        longitude,
-        latitude: Math.min(Math.max(latitude, -northernmost), northernmost),
-      };
+      const { longitude, latitude } = aim.center;
+      const reach = away / scale / radians;
+      return upright({
+        longitude: longitude - (x1 * reach) / Math.cos(latitude * radians),
+        latitude: latitude + (y1 * reach) / Math.cos(lean),
+      });
     },
   };
 };

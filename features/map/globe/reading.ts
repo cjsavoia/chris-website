@@ -8,7 +8,7 @@ import type { Standing } from './towers.ts';
 const earth = 6371;
 const kilometers = { placesFrom: 9.5, placesFirst: 4 } as const;
 const shortest = 2;
-const quiet = { town: 0.6, neighborhood: 0.82, street: 0.6, tower: 0.85 } as const;
+const quiet = { town: 0.6, neighborhood: 0.82, street: 0.6, tower: 0.85, unpicked: 0.35 } as const;
 
 const streetNames = (camera: Camera, labels: Labels): readonly Name[] =>
   labels.streets(camera).flatMap(({ text, ends }): readonly Name[] => {
@@ -27,26 +27,40 @@ export const readingOrder = <Target>(
   labels: Labels,
 ): readonly Labeled<Target>[] => {
   const isClose = camera.zoom > closeUpFrom;
+  const hasPicked = standing.some(({ tower }) => tower.isPicked);
+  const fade = <One extends Name>(name: One): One =>
+    hasPicked && name.look !== 'picked'
+      ? { ...name, strength: name.strength * quiet.unpicked }
+      : name;
   const away = camera.away * earth;
   const places = standing
     .filter(
-      ({ tower }) => !isClose || tower.isPicked || away < kilometers.placesFrom || !tower.isPlace,
+      ({ tower }) =>
+        !isClose ||
+        tower.isPicked ||
+        tower.isPointed ||
+        away < kilometers.placesFrom ||
+        !tower.isPlace,
     )
     .map(
       ({
-        tower: { text, isLit, isPicked, target },
+        tower: { text, isLit, isPicked, isPointed, isTown, target },
         tip,
+        radius,
       }): Labeled<Target> & { isPicked: boolean } => ({
         text,
         target,
-        isPicked,
+        isPicked: isPicked || isPointed,
         at: tip,
-        look: 'place',
+        radius,
+        look: isPicked ? 'picked' : isTown ? 'neighborhood' : 'place',
         strength: isLit || !isClose ? 1 : quiet.tower,
       }),
     );
   if (!isClose) {
-    return places;
+    return [...places]
+      .sort((one, other) => Number(other.isPicked) - Number(one.isPicked))
+      .map(fade);
   }
   const isPlacesFirst = away < kilometers.placesFirst;
   const around = labels
@@ -65,5 +79,5 @@ export const readingOrder = <Target>(
     ...places.filter(({ isPicked }) => !isPicked),
     ...streetNames(camera, labels),
     ...(isPlacesFirst ? around : []),
-  ];
+  ].map(fade);
 };

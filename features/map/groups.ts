@@ -1,8 +1,11 @@
-import { asc, desc, gt, not, sql } from 'drizzle-orm';
+import { asc, not, sql } from 'drizzle-orm';
 import { database } from '../../shared/database/database.ts';
-import { area, country, landmarkStreet, neighborhood, place } from './tables.ts';
+import { inOrder } from './order.ts';
+import { area, country, landmarkStreet, neighborhood, place, town } from './tables.ts';
+import { shortOf } from './words.ts';
 
 export type Place = typeof place.$inferSelect;
+export type Town = typeof town.$inferSelect;
 export type Area = typeof area.$inferSelect;
 export type Group = {
   readonly name: string;
@@ -12,23 +15,26 @@ export type Group = {
   readonly places: readonly Place[];
 };
 
-const count = sql`(select count(*) from ${place} where ${place.area} = ${area.name} and not ${place.closed})`;
-export const areas = await database
-  .select()
-  .from(area)
-  .where(gt(count, 0))
-  .orderBy(desc(count), asc(area.name));
 export const places = await database
   .select()
   .from(place)
   .where(not(place.closed))
   .orderBy(sql`${place.note} is null`, asc(place.kind), asc(place.name));
 
+export const towns = await database.select().from(town);
 export const neighborhoods = await database.select().from(neighborhood);
 export const landmarkStreets = await database.select().from(landmarkStreet);
 
-const areasIn = (name: string): readonly Area[] => areas.filter((one) => one.country === name);
 const allCountries = await database.select().from(country);
+const countIn = ({ name }: Area): number => places.filter((one) => one.area === name).length;
+export const areas = inOrder(
+  (await database.select().from(area)).filter(
+    (one) => countIn(one) > 0 || towns.some(({ area: within }) => within === one.name),
+  ),
+  countIn,
+);
+
+const areasIn = (name: string): readonly Area[] => areas.filter((one) => one.country === name);
 
 export const countries: readonly Group[] = allCountries
   .filter(({ name }) => areasIn(name).length > 1)
@@ -50,19 +56,29 @@ const cities: readonly Group[] = areas.map((one) => ({
 
 export const groups: readonly Group[] = [...countries, ...cities];
 
-export type Part = { readonly name: string; readonly places: readonly Place[] };
+export type Part = {
+  readonly name: string;
+  readonly town: Town | undefined;
+  readonly places: readonly Place[];
+};
 
-const elsewhere = 'Elsewhere';
-export const partsOf = (inside: readonly Place[]): readonly Part[] => {
-  const named = new Set(inside.map((one) => one.neighborhood ?? one.town));
-  const partOf = ({ neighborhood: part, town, name }: Place): string =>
-    part ?? town ?? (named.has(name) ? name : elsewhere);
-  const names = [...new Set(inside.map(partOf))];
+export const partsOf = (
+  { name: whole }: Area,
+  inside: readonly Place[],
+  around: readonly Town[],
+): readonly Part[] => {
+  const rest = shortOf(whole);
+  const partOf = ({ neighborhood: part, town: near }: Place): string => part ?? near ?? rest;
+  const names = [...new Set([...inside.map(partOf), ...around.map(({ name }) => name)])];
   return names
-    .map((name) => ({ name, places: inside.filter((one) => partOf(one) === name) }))
+    .map((name) => ({
+      name,
+      town: around.find((one) => one.name === name),
+      places: inside.filter((one) => partOf(one) === name),
+    }))
     .toSorted(
       (one, other) =>
-        Number(one.name === elsewhere) - Number(other.name === elsewhere) ||
+        Number(one.name === rest) - Number(other.name === rest) ||
         other.places.length - one.places.length ||
         one.name.localeCompare(other.name),
     );
