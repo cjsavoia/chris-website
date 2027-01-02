@@ -18,7 +18,7 @@ const size = { width: 600, height: 315 } as const;
 const atOnce = 4;
 const settling = 500;
 const styles = `
-  body::before, .globe::before, .globe::after, body > :not(main), .top, .areas, .found, .chosen .action, .chosen p, .credit, .globe .bar { display: none !important; }
+  body::before, .globe::before, .globe::after, body > :not(main), .top, .areas, .slot, .found, .chosen .action, .chosen p, .credit, .globe .bar { display: none !important; }
   .map { --above: 0px !important; margin: 0 !important; }
   .globe:not([hidden]) { position: fixed; inset: 0 !important; width: 100vw; height: 100vh !important; margin: 0 !important; }
   .globe canvas { height: 100vh !important; mask-image: none; transform: none !important; }

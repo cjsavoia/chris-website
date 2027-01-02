@@ -583,7 +583,7 @@ insert into town (area, name, latitude, longitude, is_work, description) values
   ('England', 'London', 51.507, -0.128, false, 'Capital of England and the United Kingdom'),
   ('England', 'Harwich', 51.935, 1.26, false, 'Port town on the North Sea'),
   ('Amsterdam', 'Amsterdam', 52.37, 4.895, false, 'Capital of the Netherlands, built around its canals'),
-  ('Lefkada', 'Lefkada', 38.707, 20.641, false, 'Main town of the island, beside its lagoon'),
+  ('Lefkada', 'Lefkada', 38.707, 20.641, false, 'Ionian island known for its white cliffs and beaches'),
   ('Sicily', 'Milazzo', 38.21894, 15.2442, false, 'Port town, with ferries to the Aeolian Islands'),
   ('Sicily', 'Marzamemi', 36.74189, 15.11816, false, 'Fishing village around an old tuna works'),
   ('Sicily', 'Cefalù', 38.03493, 14.02141, false, 'Beach town with a Norman cathedral'),

@@ -83,7 +83,7 @@ const marked = (names: Record<string, boolean>): Html => ({
     .join(''),
 });
 
-const regions = new Set(areas.filter(({ level }) => level === 'Region').map(({ name }) => name));
+const regions = new Set(areas.filter(({ level }) => level !== 'City').map(({ name }) => name));
 
 const townItem = (one: Town): Html => {
   const { name, latitude, longitude, isWork, description } = one;
