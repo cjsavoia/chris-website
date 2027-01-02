@@ -32,21 +32,23 @@ test('every website opens in a new tab and says what it is', async ({ page }) =>
 test('a visitor searches the websites, which have no topics', async ({ page }) => {
   await page.goto('/projects');
   await expect(page.getByRole('group')).toHaveCount(0);
-  await page.getByRole('searchbox', { name: 'Search' }).fill('trucks');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('ex-military');
   await expect(list(page)).toHaveText(/Durrt Rigs/);
   await expect(page.getByRole('status')).toHaveText('1 website');
   await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(page.getByRole('status')).toHaveText(`${websites.length} websites`);
 });
 
-test('in the grid, each tool draws every website on the screen', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 1200 });
-  await page.goto('/projects?layout=grid');
-  await expect(list(page).locator('.drawing path')).toHaveCount(websites.length, {
-    timeout: 20_000,
-  });
-  await page.goto('/projects?layout=grid&tool=gripper');
-  await expect(list(page).locator('.drawing path')).toHaveCount(websites.length);
+test('in the grid, each tool draws every website from the first to the last', async ({ page }) => {
+  for (const tool of ['laser', 'gripper']) {
+    await page.goto(`/projects?layout=grid&tool=${tool}`);
+    for (const { name } of websites) {
+      await list(page)
+        .filter({ has: page.getByRole('link', { name, exact: true }) })
+        .scrollIntoViewIfNeeded();
+      await expect(drawingIn(page, name), `${name}, ${tool}`).toHaveCount(1);
+    }
+  }
 });
 
 test('in the list, the robot draws the website in the middle of a phone', async ({ page }) => {

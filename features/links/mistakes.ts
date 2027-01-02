@@ -56,10 +56,10 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'in the grid, the gripper brings each drawing on the screen to its tile',
   },
   {
-    file: 'shared/cards/waiting.ts',
+    file: 'shared/robot/room.ts',
     from: 'const clearOfBottom = 0.88;',
     to: 'const clearOfBottom = 2;',
-    caughtBy: 'in the grid, a drawing waits until it is clear of the bottom of the screen',
+    caughtBy: 'on a computer, the robot draws every link that is fully on the screen, and no other',
   },
   {
     file: 'shared/cards/browser.ts',

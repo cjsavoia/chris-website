@@ -5,4 +5,5 @@ insert into website (name, drawing, summary, url) values
   ('Stephan Savoia', 'stephan-savoia', 'A photojournalist who was on two Pulitzer Prize-winning teams at the Associated Press.', 'https://stephansavoia.org'),
   ('f4 & See It Foundation', 'f4-and-see-it', 'A nonprofit advancing photojournalism, with an exhibition to look through.', 'https://f4andseeit.org'),
   ('JWD Architectural Design & Production', 'jwd', 'Custom homes on Cape Cod, designed by Jerry Durr.', 'https://jwdadp.com'),
-  ('Durrt Rigs', 'durrt-rigs', 'Old-school 4x4s, ex-military trucks and campers, built by Jerry Durr on Cape Cod.', 'https://durrtrigs.com');
+  ('Durrt Rigs', 'durrt-rigs', 'Old-school 4x4s, ex-military trucks and campers, built by Jerry Durr on Cape Cod.', 'https://durrtrigs.com'),
+  ('Modern Palmetto', 'modern-palmetto', 'Two vacation homes near Myrtle Beach, South Carolina, to book directly with Diane Durr.', 'https://modernpalmetto.com');

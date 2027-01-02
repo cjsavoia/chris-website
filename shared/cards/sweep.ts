@@ -23,7 +23,7 @@ export const createSweep = (
   let latest: Etching | undefined;
   const waiting = () => waitingIn(shown());
   const boxInFocus = (): DOMRect => {
-    latest = waiting()[0] ?? (latest && isInView(latest.box()) ? latest : nearest());
+    latest = waiting()[0] ?? (latest && isInView(latest) ? latest : nearest());
     return latest?.box() ?? new DOMRect();
   };
 
@@ -39,6 +39,7 @@ export const createSweep = (
           .filter((box) => Math.abs(box.top - top) < 1),
       );
     },
+    isStarted: () => waiting().some(({ isStarted }) => isStarted()),
     isDone: () => waiting().length === 0,
     etch: (share) => {
       const drawings = waiting();

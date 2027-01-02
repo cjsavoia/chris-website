@@ -13,7 +13,7 @@ export const createNext = (
   return () => {
     const { next, hurry } = deliver();
     const now = picked();
-    const isShown = latest && shown().includes(latest) && isInView(latest.box());
+    const isShown = latest && shown().includes(latest) && isInView(latest);
     const canStay = now === before && now?.isDone() && isShown;
     if (next || !canStay) {
       latest = next ?? now;

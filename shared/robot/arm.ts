@@ -8,12 +8,13 @@ import { readParts, wireOf } from './mesh.ts';
 import { mount, type Parts } from './mount.ts';
 import { besideScreen, edgeOf } from './places.ts';
 import { createRenderer, type Style, type Wire } from './renderer.ts';
+import { roomOnScreen } from './room.ts';
 import { createRoutine } from './routine.ts';
 import type { Scene } from './scene.ts';
 import { createWords } from './words.ts';
 import { frameWriting, penIn, restBy } from './writing.ts';
 
-export type Wish = Omit<Scene, 'view' | 'writing'> & {
+export type Wish = Omit<Scene, 'view' | 'room' | 'writing'> & {
   readonly style: Style;
   readonly small: boolean;
 };
@@ -122,7 +123,7 @@ export const createArm = async ({ picture, beam, wish, name }: Place): Promise<A
 
   const advance = (seconds: number) => {
     const wanted = wish();
-    return { ...wanted, ...step({ view, writing, ...wanted }, seconds) };
+    return { ...wanted, ...step({ view, room: roomOnScreen(), writing, ...wanted }, seconds) };
   };
 
   const moveOn = (seconds: number) => {

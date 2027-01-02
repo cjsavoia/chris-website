@@ -4,6 +4,7 @@ import { must } from '../must.ts';
 import type { Arm, Wish } from '../robot/arm.ts';
 import { type Etching, loadEtching } from '../robot/etching.ts';
 import { startRobot } from '../robot/robot.ts';
+import { canStart, roomOnScreen } from '../robot/room.ts';
 import { type Choice, chosen, usual } from '../settings/switches.ts';
 import { createDelivery } from './delivery.ts';
 import { enableFinding } from './find.ts';
@@ -35,8 +36,9 @@ const pick = (item: HTMLElement | undefined) => {
 };
 
 const drawAgain = (item: HTMLElement | undefined) => {
-  if (item) {
-    etchings.get(item)?.clear();
+  const etching = item && etchings.get(item);
+  if (etching && canStart(roomOnScreen(), etching)) {
+    etching.clear();
   }
   pick(item);
 };

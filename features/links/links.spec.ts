@@ -79,7 +79,7 @@ test('on a phone, the robot picks the link in the middle as the page scrolls', a
   await expect(drawingIn(page, 'Anki')).toHaveCount(1);
 });
 
-test('on a computer, the robot draws every link on the screen, but not one that peeks in', async ({
+test('on a computer, the robot draws every link that is fully on the screen, and no other', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 950 });
@@ -92,10 +92,12 @@ test('on a computer, the robot draws every link on the screen, but not one that 
         item.scrollIntoView({ block: 'center' });
         scrollBy(0, 110);
       });
-    for (const name of ['Umami', 'The Science of Scientific Writing', 'AP Stylebook']) {
+    for (const name of ['The Science of Scientific Writing', 'AP Stylebook']) {
       await expect(drawingIn(page, name), `${name}, ${tool}`).toHaveCount(1);
     }
-    await expect(drawingIn(page, 'Anki')).toHaveCount(0);
+    for (const name of ['Umami', 'Anki']) {
+      await expect(drawingIn(page, name), `${name}, ${tool}`).toHaveCount(0);
+    }
   }
 });
 

@@ -32,6 +32,7 @@ export const buildOnto = (canvas: HTMLElement, globe: () => Globe | undefined): 
       return { x: left + width * across, y: top + above + (height - above) * restsAt.down };
     },
     reach,
+    isStarted: () => share > 0,
     isDone: () => share >= 1,
     finish: () => start(1),
     clear: () => start(0),

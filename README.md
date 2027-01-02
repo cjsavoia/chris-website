@@ -99,7 +99,7 @@ says what it shows. The laser etches the lines in the order they come.
 
 Add a row to `features/projects/content.sql`: its name, the name of its drawing, a one-sentence summary and its
 address. The page keeps the order of the rows. The drawing goes in `features/projects/images/` and follows the
-same rules as a link's.
+same rules as a link's. The tests read the rows, so they cover the new website without a change.
 
 ### The cards
 
@@ -281,7 +281,7 @@ const logic = [
   when(wrongTool, fetchTool),
   when(tapped, goToTap),
   when(drawingToBring, bringDrawing),
-  when(allDrawn, rest),
+  when(nothingToDraw, rest),
 ];
 ```
 
@@ -304,6 +304,7 @@ nothing but a program move the robot, and `program.spec.ts` needs a case for eve
 | `pace.ts`       | How fast each move goes, and how close is close enough                  |
 | `cell.ts`       | What the program knows about the robot and the page                     |
 | `routine.ts`    | Runs the program, one frame at a time                                   |
+| `room.ts`       | Decides which drawings the robot may start                              |
 | `scene.ts`      | Says what the robot is shown: the page, the tool and what to draw       |
 | `places.ts`     | Turns places on the page into targets for the robot                     |
 | `writing.ts`    | Writes the name on the front page                                       |
@@ -313,7 +314,11 @@ nothing but a program move the robot, and `program.spec.ts` needs a case for eve
 | `beam.ts`       | Steers the beam through the lens                                        |
 | `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
 
-In the list, the robot draws every card on the screen from top to bottom, except one that only peeks in at the bottom.
+The robot only starts a drawing that is fully on the screen, clear of the search bar and the bottom edge. That rule is
+in `room.ts`, and the program asks it before every drawing, so no page can skip it. `whole.spec.ts` checks it on every page
+with a list of drawings, so a new list is covered as soon as it exists.
+
+In the list, the robot draws the cards from top to bottom.
 A card that a visitor points at goes first. That is `next.ts`.
 
 When nothing is left to draw, the robot rests where the words and links stay clear and its tool is in view. It goes

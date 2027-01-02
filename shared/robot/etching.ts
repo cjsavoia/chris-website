@@ -11,6 +11,7 @@ export type Etching = {
   readonly lines: readonly (readonly Vector[])[];
   readonly box: () => DOMRect;
   readonly corner: () => Spot;
+  readonly isStarted: () => boolean;
   readonly isDone: () => boolean;
   readonly etch: (share: number) => readonly Spot[];
   readonly finish: () => void;
@@ -95,6 +96,7 @@ export const loadEtching = async (holder: HTMLElement): Promise<Etching | undefi
     length: () => (length / width) * holder.getBoundingClientRect().width,
     corner: () => onScreen(rightmost),
     box: () => holder.getBoundingClientRect(),
+    isStarted: () => etched > 0,
     isDone: () => etched === strokes.length,
     finish,
     clear: () => {

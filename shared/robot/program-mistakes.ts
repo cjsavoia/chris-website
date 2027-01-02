@@ -26,8 +26,20 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the arm stays calm while the laser etches the grid',
   },
   {
+    file: 'shared/robot/room.ts',
+    from: 'isOnScreen(room, box()) && isWhole(room, box())',
+    to: 'isOnScreen(room, box())',
+    caughtBy: 'on /projects?tool=laser, the robot draws only what is fully on the screen',
+  },
+  {
     file: 'shared/robot/conditions.ts',
-    from: '!isLaser || scene.picked?.isDone()',
+    from: 'picked && canDraw(room, picked) ? picked : undefined',
+    to: 'picked?.isDone() ? undefined : picked',
+    caughtBy: 'the robot never starts a drawing that is partly off the screen, but finishes one',
+  },
+  {
+    file: 'shared/robot/conditions.ts',
+    from: '!isLaser || !toDraw(scene)',
     to: '!isLaser || scene.picked',
     caughtBy: 'the laser follows the scroll handle, but only when nothing is left to etch',
   },
