@@ -1,6 +1,6 @@
 import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { type Page, renderPage, renderSitemap } from './shared/page.ts';
 
 rmSync('dist', { recursive: true, force: true });
@@ -14,7 +14,8 @@ const styles = globSync('{shared,shared/*,features/*}/*.css')
   .sort()
   .reverse()
   .map((file) => readFileSync(file, 'utf8'));
-writeFileSync('dist/site.css', styles.join('\n'));
+const style = await transform(styles.join('\n'), { loader: 'css', minify: true });
+writeFileSync('dist/site.css', style.code);
 
 await build({
   entryPoints: globSync('{shared,features}/*/{browser,start}.ts').map((file) => ({

@@ -80,7 +80,7 @@ test('on a phone, the settings open at the top right and close with Escape or a 
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await opener.click();
-  await page.mouse.click(20, 600);
+  await page.mouse.click(20, 20);
   await expect(panel).toBeHidden();
 });
 

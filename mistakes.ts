@@ -1,3 +1,4 @@
+import { mistakes as experience } from './features/experience/mistakes.ts';
 import { mistakes as links } from './features/links/mistakes.ts';
 import { mistakes as map } from './features/map/mistakes.ts';
 import { mistakes as moving } from './features/map/moving-mistakes.ts';
@@ -7,6 +8,7 @@ import { mistakes as robot } from './shared/robot/mistakes.ts';
 import { mistakes as program } from './shared/robot/program-mistakes.ts';
 
 export const mistakes: readonly Mistake[] = [
+  ...experience,
   ...links,
   ...map,
   ...moving,

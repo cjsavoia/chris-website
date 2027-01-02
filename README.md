@@ -106,6 +106,12 @@ same rules as a link's. The tests read the rows, so they cover the new website w
 Bookmarks and Projects are the same page with other rows. `shared/cards/` holds it: `cardsPage` in `view.ts` takes
 a name, a subtitle, a noun to count with, the cards and, if they have any, the topics.
 
+### Add a job
+
+Add the place to `organization` in `features/experience/content.sql`, and each title held there to `role`, newest
+first. Leave the last year empty while it lasts. The years set the bar over each job. Its drawing is
+`features/experience/images/<name>.svg`, made like a link's, and the robot draws it like one.
+
 ### Change the contact card
 
 Edit `features/contact/details.ts`, which the page and the card share. The picture is `features/contact/headshot.jpg`:
