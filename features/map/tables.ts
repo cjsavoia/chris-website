@@ -31,6 +31,8 @@ export const area = pgTable(
   {
     name: text().primaryKey(),
     within: text().notNull(),
+    city: text(),
+    region: text(),
     country: text()
       .notNull()
       .references(() => country.name),
@@ -87,11 +89,25 @@ export const place = pgTable(
     longitude: doublePrecision().notNull(),
     neighborhood: text(),
     town: text(),
+    region: text(),
+    street: text(),
+    locality: text(),
     cuisine: text(),
+    description: text(),
     note: text(),
     closed: boolean().notNull().default(false),
   },
-  ({ name, area: within, neighborhood: part, latitude, longitude }) => [
+  ({
+    name,
+    area: within,
+    neighborhood: part,
+    latitude,
+    longitude,
+    street,
+    locality,
+    description,
+    closed,
+  }) => [
     primaryKey({ columns: [within, name] }),
     foreignKey({
       name: 'place_must_be_in_a_neighborhood_of_its_area',
@@ -99,6 +115,16 @@ export const place = pgTable(
       foreignColumns: [neighborhood.area, neighborhood.name],
     }),
     check('place_must_have_a_name', sql`${name} ~ '\\S'`),
+    check('place_must_say_what_it_is', sql`${closed} or ${description} is not null`),
+    check(
+      'place_description_must_be_one_short_phrase',
+      sql`${description} ~ '^[[:upper:][:digit:]].{1,69}[^.!]$'`,
+    ),
+    check(
+      'place_street_must_come_with_its_town',
+      sql`num_nonnulls(${street}, ${locality}) in (0, 2)`,
+    ),
+    check('place_street_must_not_be_empty', sql`${street} ~ '\\S'`),
     check(
       'place_must_be_on_earth',
       sql`${latitude} between -90 and 90 and ${longitude} between -180 and 180`,

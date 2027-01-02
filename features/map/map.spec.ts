@@ -11,6 +11,14 @@ const placesIn = (page: Page, name: string) => item(page, name).locator('ul').ge
 const chosen = (page: Page) => page.locator('.chosen');
 const search = (page: Page) => page.getByRole('searchbox', { name: 'Search' });
 const kinds = (page: Page) => page.getByRole('group', { name: 'Kinds' }).locator('p > *');
+const watchClipboard = async (page: Page) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (text: string) => Promise.resolve(Object.assign(window, { text })) },
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { text: string }).text);
+};
 
 test('a visitor finds a place by its words, and the city it is in', async ({ page }) => {
   await page.goto('/map');
@@ -94,6 +102,31 @@ test('a place shows its note, opens in both maps and has its own link', async ({
   await expect(page).toHaveURL('/map/providence');
 });
 
+test('a place says what and where it is, and its street copies the whole address', async ({
+  page,
+}) => {
+  const copied = await watchClipboard(page);
+  await page.goto('/map/providence#al-forno-restaurant');
+  const place = page.locator('[data-picked]');
+  await expect(place.locator('.about')).toHaveText(
+    'Italian restaurant, the birthplace of grilled pizza',
+  );
+  await expect(place.locator('.where')).toHaveText(
+    'Fox Point, Providence, Rhode Island, United States',
+  );
+  await place.getByRole('button', { name: 'Copy address' }).click();
+  await expect(place.getByRole('button', { name: /Address copied/ })).toBeVisible();
+  expect(await copied()).toBe('577 S Water St, Providence, RI 02903, United States');
+});
+
+test('a place without an address has nothing to copy', async ({ page }) => {
+  await page.goto('/map/galway-and-clare#cliffs-of-moher');
+  const place = page.locator('[data-picked]');
+  await expect(place.locator('.where')).toHaveText('Liscannor, County Clare, Ireland');
+  await expect(place.getByRole('button', { name: 'Share' })).toBeVisible();
+  await expect(place.getByRole('button', { name: 'Copy address' })).toHaveCount(0);
+});
+
 test('a long name stays clear of the button that closes its card', async ({ page }) => {
   await page.goto('/map/providence#al-forno-restaurant');
   const place = page.locator('[data-picked]');
@@ -107,12 +140,7 @@ test('a long name stays clear of the button that closes its card', async ({ page
 });
 
 test('a city and a place can be shared, and a city exported', async ({ page, request }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: (text: string) => Promise.resolve(Object.assign(window, { text })) },
-    });
-  });
-  const copied = () => page.evaluate(() => (window as unknown as { text: string }).text);
+  const copied = await watchClipboard(page);
   await page.goto('/map/providence?kind=food');
   await chosen(page).getByText('Share', { exact: true }).click();
   await chosen(page)

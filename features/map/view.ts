@@ -13,6 +13,7 @@ import {
   places,
 } from './groups.ts';
 import { kinds } from './tables.ts';
+import { addressOfPlace, whereOf } from './where.ts';
 import { addressOf, countOf } from './words.ts';
 
 const oneOf: Record<Place['kind'], string> = {
@@ -33,11 +34,12 @@ const onGoogleMaps = ({ name, area: within, town }: Place): string => {
 };
 
 const placeItem = (one: Place): Html => {
-  const { name, kind, town, cuisine, note, latitude, longitude } = one;
+  const { name, kind, town, cuisine, description, note, street, latitude, longitude } = one;
   return html`
-              <li data-kind="${kind}" data-at="${`${longitude},${latitude}`}">
+              <li data-kind="${kind}" data-at="${`${longitude},${latitude}`}"${street ? html` data-street="${street}" data-address="${addressOfPlace(one)}"` : ''}>
                 <a href="${onGoogleMaps(one)}" target="_blank" rel="noopener">${name}</a>
-                <small>${cuisine ?? oneOf[kind]}${town ? html`<span class="town"> · ${town}</span>` : ''}</small>${
+                <span class="where">${whereOf(one).join(', ')}</span>
+                <small><span class="brief">${cuisine ?? oneOf[kind]}${town ? html`<span class="town"> · ${town}</span>` : ''}</span><span class="about">${description ?? ''}</span></small>${
                   note
                     ? html`
                 <p>${note}</p>`
@@ -98,6 +100,7 @@ const shown = (group: Group | undefined): Html | '' =>
 
 const card = html`
         <template>
+          <button type="button" class="copy" aria-label="Copy address"><span></span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 5h8v8H5zM9 5V1H1v8h4"/></svg></button>
           <div class="card">
             <a class="action bar" href="https://maps.apple.com/" target="_blank" rel="noopener">Apple Maps</a>
             <a class="action bar" href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>

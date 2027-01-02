@@ -105,13 +105,18 @@ keep it small and square, without location or camera details.
 1. Add a row to `features/map/content.sql`, such as this one:
 
    ```sql
-   insert into place (area, name, kind, latitude, longitude, neighborhood, town, cuisine, note, closed) values
-     ('Providence', 'Al Forno Restaurant', 'Food', 41.81725, -71.40166, 'Fox Point', null, 'Italian', 'Top Italian restaurant', false);
+   insert into place (area, name, kind, latitude, longitude, neighborhood, town, region, street, locality, cuisine, description, note, closed) values
+     ('Providence', 'Al Forno Restaurant', 'Food', 41.81732, -71.4006, 'Fox Point', null, null, '577 S Water St', 'Providence, RI 02903', 'Italian', 'Italian restaurant, the birthplace of grilled pizza', 'Top Italian restaurant', false);
    ```
 
    Its `neighborhood` is one of its city's rows in `neighborhood`, and the database refuses any other. Outside the
    city, leave it `null` and give the `town`. A city's list is grouped by these. When a place closes, set `closed` to
    `true`: the row stays, and the place is gone from the site.
+
+   `description` says what the place is, in a few plain words without a period. Write only what you can confirm, and
+   keep it apart from `note`, which is Chris's own words. `street` and `locality` are the address that a visitor copies.
+   Look it up, never guess it, and leave both `null` for a place without one, such as a beach. `region` is only for a
+   place in another state or county than its area.
 
 2. Run `uv run features/map/streets.py`, with [uv](https://docs.astral.sh/uv/), and commit what it makes. It takes
    about ten minutes. It finds the street the place is on, draws the map around it, and names the towns nearby.
@@ -141,7 +146,7 @@ A visitor chooses a city or a country first, then a kind of place. `features/map
 | `listing.ts`      | Reads the places from the page, and shows the ones a visitor wants            |
 | `choice.ts`       | The city or country a visitor chose                                           |
 | `kinds.ts`        | The bar of cities, then the bar of kinds that are in the chosen city          |
-| `card.ts`         | What a place shows: Apple Maps, Google Maps and a link to share               |
+| `card.ts`         | What a place shows: its address to copy, both maps and a link                 |
 | `file.ts`         | A city's places as a file for [Google My Maps](https://www.google.com/mymaps) |
 | `building.ts`     | Lets the laser build the towers                                               |
 

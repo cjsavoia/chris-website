@@ -10,6 +10,8 @@ export type Place = {
   readonly longitude: number;
   readonly latitude: number;
   readonly words: string;
+  readonly street: string | undefined;
+  readonly address: string | undefined;
   readonly area: Area;
 };
 export type Area = {
@@ -79,6 +81,8 @@ const readArea = (item: HTMLElement): Area => {
         item: one,
         area,
         words,
+        street: one.dataset.street,
+        address: one.dataset.address,
         name: must(one, 'a', HTMLElement).textContent,
       });
     }

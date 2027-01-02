@@ -74,17 +74,17 @@ const refused = [
   },
   {
     row: 'a place without a name',
-    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', '', 'Food', 48.9, 2.3)`,
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description) values ('Paris', '', 'Food', 48.9, 2.3, 'Bar')`,
     because: 'place_must_have_a_name',
   },
   {
     row: 'a place that is not on Earth',
-    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', 'A', 'Food', 148.9, 2.3)`,
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description) values ('Paris', 'A', 'Food', 148.9, 2.3, 'Bar')`,
     because: 'place_must_be_on_earth',
   },
   {
     row: 'a place in an area that is not listed',
-    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('A', 'B', 'Food', 48.9, 2.3)`,
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description) values ('A', 'B', 'Food', 48.9, 2.3, 'Bar')`,
     because: 'place_area_area_name_fk',
   },
   {
@@ -94,12 +94,32 @@ const refused = [
   },
   {
     row: 'a place in a neighborhood of another city',
-    insert: sql`insert into place (area, name, kind, latitude, longitude, neighborhood) values ('Paris', 'A', 'Food', 48.9, 2.3, 'Federal Hill')`,
+    insert: sql`insert into place (area, name, kind, latitude, longitude, neighborhood, description) values ('Paris', 'A', 'Food', 48.9, 2.3, 'Federal Hill', 'Bar')`,
     because: 'place_must_be_in_a_neighborhood_of_its_area',
   },
   {
+    row: 'an open place that does not say what it is',
+    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', 'A', 'Food', 48.9, 2.3)`,
+    because: 'place_must_say_what_it_is',
+  },
+  {
+    row: 'a place whose description is a sentence',
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description) values ('Paris', 'A', 'Food', 48.9, 2.3, 'A bar with a view.')`,
+    because: 'place_description_must_be_one_short_phrase',
+  },
+  {
+    row: 'a place whose description is long',
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description) values ('Paris', 'A', 'Food', 48.9, 2.3, ${'A'.repeat(100)})`,
+    because: 'place_description_must_be_one_short_phrase',
+  },
+  {
+    row: 'a place with a street but no town',
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description, street) values ('Paris', 'A', 'Food', 48.9, 2.3, 'Bar', '1 Rue A')`,
+    because: 'place_street_must_come_with_its_town',
+  },
+  {
     row: 'the same place twice',
-    insert: sql`insert into place (area, name, kind, latitude, longitude) values ('Paris', 'Eiffel Tower', 'Sights', 48.9, 2.3)`,
+    insert: sql`insert into place (area, name, kind, latitude, longitude, description) values ('Paris', 'Eiffel Tower', 'Sights', 48.9, 2.3, 'Bar')`,
     because: 'place_area_name_pk',
   },
 ];

@@ -57,6 +57,12 @@
   margin-left: auto;
 }
 
+.where,
+.about,
+[data-picked] .brief {
+  display: none;
+}
+
 .areas ul p {
   flex-basis: 100%;
   margin: 0;

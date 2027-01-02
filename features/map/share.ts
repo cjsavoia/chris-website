@@ -3,14 +3,35 @@ import { must } from '../../shared/must.ts';
 
 const shownFor = 1600;
 
-const say = (button: HTMLElement, words: string): void => {
+const say = (button: HTMLElement, words: string, isDone = true): void => {
   const label = button.querySelector('span') ?? button.firstChild;
   const before = label?.textContent ?? '';
+  const name = button.getAttribute('aria-label');
   if (label && before !== words) {
     label.textContent = words;
+    button.removeAttribute('aria-label');
+    button.toggleAttribute('data-done', isDone);
     setTimeout(() => {
-      label.textContent = before;
+      button.removeAttribute('data-done');
+      if (label.textContent === words) {
+        label.textContent = before;
+        if (name) {
+          button.setAttribute('aria-label', name);
+        }
+      }
     }, shownFor);
+  }
+};
+
+export const copy = async (button: HTMLElement, text: string): Promise<void> => {
+  try {
+    await navigator.clipboard.writeText(text);
+    say(button, 'Address copied');
+  } catch (problem) {
+    if (!(problem instanceof DOMException)) {
+      throw problem;
+    }
+    say(button, 'Could not copy', false);
   }
 };
 

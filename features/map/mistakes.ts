@@ -57,6 +57,18 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a place shows its note, opens in both maps and has its own link',
   },
   {
+    file: 'features/map/where.ts',
+    from: '[street, locality, areaOf',
+    to: '[street, areaOf',
+    caughtBy: 'a place says what and where it is, and its street copies the whole address',
+  },
+  {
+    file: 'features/map/card.ts',
+    from: 'next.street',
+    to: 'next',
+    caughtBy: 'a place without an address has nothing to copy',
+  },
+  {
     file: 'features/map/file.ts',
     from: 'one.longitude},$',
     to: 'one.latitude},$',

@@ -54,9 +54,13 @@ export type Part = { readonly name: string; readonly places: readonly Place[] };
 
 const elsewhere = 'Elsewhere';
 export const partsOf = (inside: readonly Place[]): readonly Part[] => {
-  const named = new Set(inside.map((one) => one.neighborhood ?? one.town));
-  const partOf = ({ neighborhood: part, town, name }: Place): string =>
-    part ?? town ?? (named.has(name) ? name : elsewhere);
+  const named = new Set(
+    inside.map(({ neighborhood: part, town, name }) => part ?? (town === name ? null : town)),
+  );
+  const partOf = ({ neighborhood: part, town, name }: Place): string => {
+    const own = part ?? town ?? name;
+    return part || own !== name || named.has(name) ? own : elsewhere;
+  };
   const names = [...new Set(inside.map(partOf))];
   return names
     .map((name) => ({ name, places: inside.filter((one) => partOf(one) === name) }))
