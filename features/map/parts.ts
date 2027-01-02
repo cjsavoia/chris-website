@@ -11,7 +11,7 @@ import { everywhere } from './visits.ts';
 
 export const list = must(document, '.areas', HTMLElement);
 export const search = must(document, '.find', HTMLElement);
-export const canvas = must(document, '.globe canvas', HTMLCanvasElement);
+const canvas = must(document, '.globe canvas', HTMLCanvasElement);
 export const input = must(search, 'input', HTMLInputElement);
 export const path = must(search, '.steps', HTMLElement);
 
@@ -20,7 +20,7 @@ export const showPills = createPills(must(search, '.topics', HTMLElement), listi
 export const memory = createMemory(() => now.globe);
 
 export const towers = () => towersFor(listing, now.choice, now.picked, now.pointed);
-export const building = buildOnto(canvas, () => now.globe, towers);
+export const building = buildOnto(canvas, () => now.globe);
 export const opening = createOpening(building);
 
 export const point = (place: Place | undefined) => {

@@ -16,13 +16,14 @@ const ofPlace = (
   shade: place.shade,
   isPlace: true,
   isTown: place.isTown,
+  isOpen: false,
   isPicked: place === picked,
   isPointed: place === pointed,
   text: place.name,
   target: place,
 });
 
-const ofArea = (area: Area, isLit: boolean, isFaint: boolean): Tower<Target> => ({
+const ofArea = (area: Area, isLit: boolean, isFaint: boolean, isOpen: boolean): Tower<Target> => ({
   at: area.at,
   count: Math.max(countIn(area.places.filter(isShown)), 1),
   isLit,
@@ -30,6 +31,7 @@ const ofArea = (area: Area, isLit: boolean, isFaint: boolean): Tower<Target> => 
   shade: 'beam',
   isPlace: false,
   isTown: false,
+  isOpen,
   isPicked: false,
   isPointed: false,
   text: area.name,
@@ -47,7 +49,6 @@ export const towersFor = (
   const shown = isCity ? inside.flatMap((area) => area.places.filter(isShown)) : [];
   const places = [...new Set([picked, pointed, ...shown])].filter((one) => one !== undefined);
   const around = areas
-    .filter((area) => !(isCity && inside.includes(area)))
     .filter((area) => area.places.some(isShown))
     .sort(
       (one, other) =>
@@ -57,6 +58,9 @@ export const towersFor = (
     );
   return [
     ...places.map((place) => ofPlace(place, picked, pointed)),
-    ...around.map((area) => ofArea(area, !choice || inside.includes(area), picked !== undefined)),
+    ...around.map((area) => {
+      const isInside = inside.includes(area);
+      return ofArea(area, !choice || isInside, picked !== undefined, isCity && isInside);
+    }),
   ];
 };

@@ -2,11 +2,10 @@ import { calm } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
 import type { Arm } from '../../shared/robot/arm.ts';
 import { startRobot } from '../../shared/robot/robot.ts';
-import { chosen } from '../../shared/settings/switches.ts';
-import type { Building } from './building.ts';
-import type { Globe } from './globe/globe.ts';
+import { type Building, willEtch } from './building.ts';
 
 const fade = 250;
+const patience = 3000;
 
 export const createOpening = (building: Building) => {
   let arm: Arm | undefined;
@@ -14,7 +13,7 @@ export const createOpening = (building: Building) => {
   const isOver = () => over;
 
   const redraw = () => {
-    if (arm && !isOver() && chosen().tool === 'laser') {
+    if (arm && !isOver() && willEtch()) {
       building.clear();
     } else {
       building.finish();
@@ -38,30 +37,48 @@ export const createOpening = (building: Building) => {
     );
   };
 
+  const end = () => {
+    if (!isOver()) {
+      over = true;
+      building.finish();
+      if (arm) {
+        hide();
+      }
+    }
+  };
+  const drawing: Building = {
+    ...building,
+    etch: (share) => {
+      const spots = building.etch(share);
+      if (building.isDone()) {
+        end();
+      }
+      return spots;
+    },
+  };
+  const interrupt = () => {
+    if (!building.isDone()) {
+      end();
+    }
+  };
+
   return {
     wake: () => arm?.wake(),
-    start: async (globe: Globe): Promise<void> => {
+    start: async (): Promise<void> => {
       if (isOver()) {
-        building.finish();
         return;
       }
-      arm = await startRobot(
-        () => ({ picked: building, handle: globe.isMoving() ? globe.rim() : undefined, hurry: 1 }),
-        redraw,
-      );
+      for (const event of ['pointerdown', 'wheel', 'scroll']) {
+        addEventListener(event, interrupt, { once: true, passive: true });
+      }
+      const late = setTimeout(interrupt, patience);
+      arm = await startRobot(() => ({ picked: drawing, handle: undefined, hurry: 1 }), redraw);
+      clearTimeout(late);
       if (isOver()) {
         hide();
       }
       redraw();
     },
-    end: () => {
-      if (!isOver()) {
-        over = true;
-        building.finish();
-        if (arm) {
-          hide();
-        }
-      }
-    },
+    end,
   };
 };

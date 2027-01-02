@@ -10,7 +10,8 @@ export const foldTopics = (search: HTMLElement) => {
   const subtitle = must(document, '.top > p', HTMLElement);
   const settings = must(search, '.settings', HTMLElement);
   const topics = must(search, '.topics', HTMLElement);
-  let isScrolled = false;
+  const isCompact = search.hasAttribute('data-compact');
+  let isScrolled = isCompact;
   let resizing: Animation | undefined;
 
   const isFolded = () => search.hasAttribute('data-folded');
@@ -72,6 +73,10 @@ export const foldTopics = (search: HTMLElement) => {
       zapOut(opener, topics);
     }
   };
+  if (isCompact) {
+    settle();
+    return;
+  }
   new IntersectionObserver((entries) => scroll(!entries.at(-1)?.isIntersecting), {
     rootMargin: `${roomToUnfold}px 0px 0px`,
   }).observe(subtitle);

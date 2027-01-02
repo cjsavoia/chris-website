@@ -9,10 +9,13 @@ export type Span = {
 };
 
 const peaksBeyond = 12;
+const peaksFromFar = 300;
 
 export const spanSeenFrom = (eye: Vector, columns: number, rows: number): Span => {
   const { longitude, latitude } = positionOf(eye);
-  const reach = Math.acos(1 / Math.hypot(...eye)) / radians + peaksBeyond;
+  const reach =
+    Math.acos(1 / Math.hypot(...eye)) / radians +
+    Math.min(peaksBeyond, peaksFromFar * (Math.hypot(...eye) - 1));
   const [south, north] = [Math.max(latitude - reach, -90), Math.min(latitude + reach, 90)];
   const narrowing = Math.sin(Math.min(reach, 90) * radians) / Math.cos(latitude * radians);
   const isRoundThePole = Math.abs(latitude) + reach >= 90 || narrowing >= 1;

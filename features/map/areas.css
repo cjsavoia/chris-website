@@ -164,7 +164,7 @@
 }
 
 .pill[data-shade]::before,
-[data-picked] > small::before {
+[data-picked] > small:not(:has(.food))::before {
   display: inline-block;
   box-sizing: border-box;
   width: 0.625rem;
@@ -178,6 +178,17 @@
 .pill[data-shade="stone"]::before,
 [data-picked][data-shade="stone"] > small::before {
   border-width: 0.1875rem;
+}
+
+.foods {
+  display: none;
+}
+
+.about .food {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.4rem;
 }
 
 .pill[data-shade][aria-pressed="true"]::before {

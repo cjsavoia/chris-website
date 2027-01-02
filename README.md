@@ -118,6 +118,10 @@ keep it small and square, without location or camera details.
    Look it up, never guess it, and leave both `null` when no source gives one. `region` is only for a place in another
    state or county than its area.
 
+   `cuisine` is for food and drinks, and is one of the words in `cuisines.ts`. It picks the icon on the card. Name what
+   is served, not the style: a gastropub is `American` or `Irish`, and its `description` says that it is a gastropub. A
+   new word needs an icon in `food-icons.ts`, or the types fail.
+
    `copies` says what a visitor copies to get there: `Address`, or `Name` when there is none, which copies the name and
    where it is. Use `Position` when a map would not find it by name, such as a boat ramp.
 
@@ -152,17 +156,22 @@ A visitor chooses a city or a country first, then a kind of place. `features/map
 | `load-listing.ts` | Gets every place from `/map`, so that a city's page can be small      |
 | `listing.ts`      | Reads the places from the page, and shows the ones a visitor wants    |
 | `choice.ts`       | The city or country a visitor chose                                   |
-| `kinds.ts`        | The bar of cities, then the bar of kinds that are in the chosen city  |
+| `kinds.ts`        | The filters: cities first, then the kinds that are in the chosen city |
 | `card.ts`         | What a place shows: Apple Maps, Google Maps and a link to share       |
-| `building.ts`     | Lets the laser raise the dots                                         |
+| `building.ts`     | Lets the laser draw the land and the dots, from Boston outward        |
+| `floating.ts`     | Pins the map, and knows what floats on it                             |
+| `layout.css`      | The sizes of the map on a phone, at rest, scrolled and with a card    |
+| `picking.ts`      | Opens a place or a town, and closes it                                |
+| `swipe.ts`        | Closes the card with a swipe down                                     |
 | `list-view.ts`    | Writes the list of cities and their places                            |
 | `order.ts`        | Puts each part of the list in order, the most places first            |
 | `world-parts.ts`  | Opens and closes the five parts of the list                           |
 | `moves.ts`        | Goes to a city, a place or a search, and back                         |
-| `steps.ts`        | The way back at the top, such as Everywhere / France / Paris          |
+| `steps.ts`        | The way back in the search bar, such as France › Paris                |
 | `memory.ts`       | Brings back the list and the globe as a visitor left them             |
 | `opening.ts`      | Has the robot etch the globe, and sends it away at the first choice   |
 | `shades.ts`       | The color of each kind of place, on the map, the filters and the card |
+| `food-icons.ts`   | The icon on the card of each kind of food and drinks                  |
 
 ### The Earth
 
@@ -182,14 +191,19 @@ It needs no map service, no key and no library. `features/map/globe/` draws it:
 | `street-names.ts` | Loads the names of the streets, only when a visitor is close               |
 | `reading.ts`      | Puts areas first from far away, and places first from close by             |
 | `names.ts`        | Writes the names that have room, areas in spaced capitals                  |
+| `fit.ts`          | Picks the view of a city that has all its places in it                     |
 | `flight.ts`       | Plans the turn from one city to the next, rising over the way between them |
 | `touch.ts`        | Tells a drag, a pinch and a press apart                                    |
+| `home.ts`         | Where the globe opens, and where the laser starts                          |
+| `shift.ts`        | Keeps the middle of the map clear of the search bar                        |
+| `street-view.ts`  | Knows from how far away each kind of street shows                          |
 | `traveler.ts`     | Keeps where the visitor is                                                 |
 
 The colors of the dots are in `shared/base.css`, and a test holds them apart, also for a color-blind visitor. Work has
 its own, and hotels, shops and travel share a gray ring.
 
-The dots are always there. The laser raises them off the ground, and the gripper turns the Earth by its edge.
+The laser draws the land and the dots once, when a visitor opens `/map`. A touch finishes it at once, and every dot is
+there whenever it can't run: with less motion, with the gripper, or if the robot doesn't load.
 
 `images/streets/` holds the main roads around every place in squares of a quarter of a degree, and the streets near it
 that have a reason to be there in smaller ones. They come from OpenStreetMap by way of [Overture Maps](https://overturemaps.org), under the

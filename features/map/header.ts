@@ -11,18 +11,11 @@ export const fillHeader = (header: HTMLElement, choice: Choice | undefined) => {
   const { name, around, country, areas } = choice;
   const [before, places] = header.querySelectorAll('small span');
   must(header, 'h2', HTMLElement).textContent = name;
-  if (!(before && places)) {
-    return;
+  if (before && places) {
+    places.textContent = countOf(
+      countIn(areas.flatMap(({ places: inside }) => inside).filter(isShown)),
+    );
+    const within = around === country?.name ? '' : around;
+    before.textContent = within + (within && places.textContent ? ' · ' : '');
   }
-  places.textContent = countOf(
-    countIn(areas.flatMap(({ places: inside }) => inside).filter(isShown)),
-  );
-  before.replaceChildren(around === country?.name ? '' : around);
-  if (country) {
-    const link = document.createElement('a');
-    link.href = country.path;
-    link.textContent = country.name;
-    before.append(around && around !== country.name ? ', ' : '', link);
-  }
-  before.append((around || country) && places.textContent ? ' · ' : '');
 };

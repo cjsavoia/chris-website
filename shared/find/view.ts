@@ -9,14 +9,14 @@ export const finder = (
   groups: string,
   topics: readonly string[],
   last: Html | string = '',
-  path: Html | string = '',
+  path?: Html,
 ): Html => html`
-      <search class="find" hidden>
+      <search class="find" hidden${path ? { markup: ' data-compact' } : ''}>
         <div class="words">
           <input class="bar" type="search" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           <button type="button" aria-label="Clear search" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
-          ${opener}
-        </div>${path}
+          ${opener}${path ?? ''}
+        </div>
         <div class="settings" id="settings">
         <div class="topics bar" role="group" aria-label="${groups}">
           <p>${['All', ...topics].map(

@@ -16,7 +16,8 @@ type Earth<Target> = {
   readonly towers: () => readonly Tower<Target>[];
   readonly building: Building;
   readonly isPhone: () => boolean;
-  readonly covered: () => number;
+  readonly above: () => number;
+  readonly floating: () => readonly Element[];
   readonly choose: (target: Target | undefined) => void;
   readonly moved: () => void;
   readonly out: () => boolean;
@@ -24,7 +25,7 @@ type Earth<Target> = {
 
 export const startEarth = async <Target>(
   stage: HTMLElement,
-  { towers, building, isPhone, covered, choose, moved, out }: Earth<Target>,
+  { towers, building, isPhone, above, floating, choose, moved, out }: Earth<Target>,
 ): Promise<Globe | undefined> => {
   const canvas = must(stage, 'canvas', HTMLCanvasElement);
   const picture = document.createElement('canvas');
@@ -49,10 +50,11 @@ export const startEarth = async <Target>(
     ridges: createRidges(picture, gl, relief),
     streets: createStreets(index, () => globe?.repaint()),
     labels: createLabels(index, neighborhoods, () => globe?.repaint()),
-    covered,
     isPhone,
+    above,
+    floating,
     towers,
-    built: building.built,
+    reach: building.reach,
     choose,
     moved,
     out,

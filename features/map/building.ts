@@ -1,43 +1,45 @@
-import type { Spot } from '../../shared/robot/camera.ts';
+import { calm, small } from '../../shared/media.ts';
 import type { Etching } from '../../shared/robot/etching.ts';
+import { chosen } from '../../shared/settings/switches.ts';
+import { aboveMap } from './floating.ts';
 import type { Globe } from './globe/globe.ts';
-import type { Tower } from './globe/towers.ts';
+import { around } from './globe/home.ts';
 
-export type Building = Etching & { readonly built: () => number };
+export type Building = Etching & { readonly reach: () => number };
 
-const aboveFold = 48;
+const everything = Number.POSITIVE_INFINITY;
+const farEnough = 1.55;
+const sweeps = 9;
+const slowStart = 1.4;
+const restsAt = { phone: 0.56, desktop: 0.78, down: 0.3 } as const;
 
-export const buildOnto = (
-  canvas: HTMLElement,
-  globe: () => Globe | undefined,
-  towers: () => readonly Tower<unknown>[],
-): Building => {
-  let built = Number.POSITIVE_INFINITY;
-  const corner = (): Spot => {
-    const { left, top, width, height } = canvas.getBoundingClientRect();
-    const { x, y } = globe()?.rim() ?? { x: left + width, y: top + height / 2 };
-    return { x, y: Math.min(y, innerHeight - aboveFold) };
-  };
-  const start = (from: number) => {
-    built = from;
+export const willEtch = (): boolean => chosen().tool === 'laser' && !calm.matches;
+
+export const buildOnto = (canvas: HTMLElement, globe: () => Globe | undefined): Building => {
+  let share = willEtch() ? 0 : 1;
+  const reach = () => (share < 1 ? farEnough * share ** slowStart : everything);
+  const start = (next: number) => {
+    share = next;
     globe()?.repaint();
   };
   return {
     lines: [],
     box: () => canvas.getBoundingClientRect(),
-    corner,
-    built: () => built,
-    isDone: () => built >= towers().length || Boolean(globe()?.isMoving()),
-    finish: () => start(Number.POSITIVE_INFINITY),
+    corner: () => {
+      const { left, top, width, height } = canvas.getBoundingClientRect();
+      const across = small.matches ? restsAt.phone : restsAt.desktop;
+      const above = aboveMap(canvas);
+      return { x: left + width * across, y: top + above + (height - above) * restsAt.down };
+    },
+    reach,
+    isDone: () => share >= 1,
+    finish: () => start(1),
     clear: () => start(0),
-    etch: (share) => {
-      const all = towers();
-      const from = built;
-      start(Math.min(built + Math.max(share * all.length, 0.2), all.length));
-      return all.slice(Math.floor(from), Math.ceil(built)).flatMap((tower) => {
-        const spot = globe()?.tipOf(tower);
-        return spot ? [spot] : [];
-      });
+    etch: (more) => {
+      start(Math.min(share + more, 1));
+      const way = Math.PI * Math.sin(share * sweeps);
+      const spot = globe()?.find(around(Math.min(reach(), farEnough), way));
+      return spot ? [spot] : [];
     },
   };
 };

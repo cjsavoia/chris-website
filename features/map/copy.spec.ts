@@ -9,9 +9,7 @@ test('a place says what and where it is, and its street copies the whole address
   await expect(place.locator('.about')).toHaveText(
     'Italian restaurant, the birthplace of grilled pizza',
   );
-  await expect(place.locator('.where')).toHaveText(
-    'Fox Point, Providence, Rhode Island, United States',
-  );
+  await expect(place.locator('.where')).toHaveText('Fox Point, Providence, Rhode Island');
   await place.getByRole('button', { name: 'Copy address' }).click();
   await expect(place.getByRole('button', { name: /Address copied/ })).toBeVisible();
   expect(await copied()).toBe('577 S Water St, Providence, RI 02903, United States');

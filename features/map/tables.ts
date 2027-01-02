@@ -9,7 +9,7 @@ import {
   primaryKey,
   text,
 } from 'drizzle-orm/pg-core';
-import { cuisines, wordsOf } from './cuisines.ts';
+import { type Cuisine, cuisines, wordsOf } from './cuisines.ts';
 
 export const kinds = ['Food', 'Drinks', 'Sights', 'Stays', 'Shops', 'Travel', 'Work'] as const;
 export type Kind = (typeof kinds)[number];
@@ -131,7 +131,7 @@ export const place = pgTable(
     street: text(),
     locality: text(),
     copies: copiesName().notNull(),
-    cuisine: text(),
+    cuisine: text().$type<Cuisine>(),
     description: text(),
     note: text(),
     closed: boolean().notNull().default(false),

@@ -2,9 +2,10 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../shared/test.ts';
 import { type Aim, aimCamera } from './globe/camera.ts';
 import { zoomStep } from './globe/close.ts';
+import { home } from './globe/home.ts';
 import { onSphere, type Position } from './globe/sphere.ts';
 
-const start: Aim = { center: { longitude: -42, latitude: 34 }, zoom: 1 };
+const start: Aim = { center: home.center, zoom: home.radius };
 const puntaCana: Position = { longitude: -68.372, latitude: 18.555 };
 
 const clear = 40;
@@ -27,21 +28,21 @@ test('a press on the globe opens the city there, also after a turn and a zoom', 
   page,
 }) => {
   await page.goto('/map');
-  await expect(page.locator('.arm canvas')).toHaveAttribute('data-rest', /\d/);
+  await expect(globe(page)).toHaveAttribute('data-still');
   await press(page, start, puntaCana);
   await expect(page).toHaveURL('/map/punta-cana');
   await page.goto('/map');
-  await expect(page.locator('.arm canvas')).toHaveAttribute('data-rest', /\d/);
+  await expect(globe(page)).toHaveAttribute('data-still');
   const { x, y, width, height, camera } = await cameraOn(page, start);
   const [middleX, middleY] = [x + width / 3, y + height / 2];
   await page.mouse.move(middleX, middleY);
   await page.mouse.down();
-  await page.mouse.move(middleX + 140, middleY - 80);
+  await page.mouse.move(middleX - 60, middleY - 260);
   await page.mouse.up();
   await expect(page).toHaveURL('/map');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(globe(page)).toHaveAttribute('data-still');
-  await press(page, { center: camera.drag(140, -80), zoom: zoomStep }, puntaCana);
+  await press(page, { center: camera.drag(-60, -260), zoom: start.zoom * zoomStep }, puntaCana);
   await expect(page).toHaveURL('/map/punta-cana');
 });
 
@@ -90,6 +91,24 @@ test('on a phone, a picked place is between the search and its card', async ({ p
     );
     return { first: top + rows.indexOf(true), last: top + rows.lastIndexOf(true) };
   });
-  expect(ring.first).toBeGreaterThan((await page.locator('.find').boundingBox())?.y ?? 999);
+  const bar = await page.locator('.words').boundingBox();
+  expect(ring.first).toBeGreaterThan((bar?.y ?? 999) + (bar?.height ?? 0));
   expect(ring.last + clear).toBeLessThan((await card.boundingBox())?.y ?? 0);
+  const middle = ((bar?.y ?? 0) + (bar?.height ?? 0) + ((await card.boundingBox())?.y ?? 0)) / 2;
+  expect(Math.abs((ring.first + ring.last) / 2 - middle)).toBeLessThan(clear);
+});
+
+test('a city that stands still looks the same when it is drawn again', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/map/boston');
+  const look = async () => {
+    await expect(globe(page)).toHaveAttribute('data-still');
+    return globe(page).evaluate((map: HTMLCanvasElement) => map.toDataURL());
+  };
+  const first = await look();
+  await page.setViewportSize({ width: 391, height: 664 });
+  await expect(globe(page)).toHaveJSProperty('clientWidth', 391);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expect(globe(page)).toHaveJSProperty('clientWidth', 390);
+  expect((await look()) === first, 'nothing was left over').toBe(true);
 });

@@ -1,12 +1,13 @@
 import { readAddress } from '../../settings/address.ts';
 import { small } from '../../shared/media.ts';
 import { must } from '../../shared/must.ts';
-import { coveredBy } from './covering.ts';
 import { startEarth } from './earth.ts';
+import { aboveMap, floatingOver, pinMap } from './floating.ts';
 import { kindIn } from './kinds.ts';
-import { aim, arrive, card, choose, finder, go, open, openLinked } from './moves.ts';
+import { aim, arrive, choose, finder, go, open, openLinked } from './moves.ts';
 import { now } from './now.ts';
-import { building, canvas, list, listing, opening, point, towers } from './parts.ts';
+import { building, list, listing, opening, point, towers } from './parts.ts';
+import { card } from './picking.ts';
 import { enableSharing } from './share.ts';
 import type { Target } from './towers.ts';
 import {
@@ -29,9 +30,6 @@ const openOnGlobe = (target: Target | undefined) => {
     }
   } else if ('area' in target) {
     open(target);
-    if (!small.matches) {
-      target.item.scrollIntoView({ block: 'nearest' });
-    }
   } else {
     go(target.path);
   }
@@ -56,11 +54,13 @@ for (const place of listing.areas.flatMap(({ places }) => places)) {
   onMouseOver(item, (isOver) => point(isOver ? place : undefined));
 }
 
+pinMap(stage);
 now.globe = await startEarth(stage, {
   towers,
   building,
   isPhone: () => small.matches,
-  covered: () => coveredBy(canvas, now.picked?.item),
+  above: () => aboveMap(stage),
+  floating: () => floatingOver(stage),
   choose: openOnGlobe,
   moved: opening.wake,
   out: () => {
@@ -73,5 +73,5 @@ now.globe = await startEarth(stage, {
 });
 if (now.globe) {
   aim();
-  await opening.start(now.globe);
+  await opening.start();
 }

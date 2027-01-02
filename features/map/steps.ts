@@ -5,15 +5,17 @@ import { everywhere } from './visits.ts';
 const arrow = 'M7 1 1 7l6 6';
 const drawing = 'http://www.w3.org/2000/svg';
 
-const linkTo = (name: string, path: string): HTMLAnchorElement => {
+type Step = { readonly name: string; readonly path: string };
+
+const linkTo = ({ name, path }: Step): HTMLAnchorElement => {
   const link = document.createElement('a');
   link.href = path;
   link.textContent = name;
   return link;
 };
 
-const backTo = (name: string, path: string): HTMLAnchorElement => {
-  const link = linkTo('', path);
+const backTo = ({ name, path }: Step): HTMLAnchorElement => {
+  const link = linkTo({ name: '', path });
   const icon = document.createElementNS(drawing, 'svg');
   const line = document.createElementNS(drawing, 'path');
   icon.setAttribute('viewBox', '0 0 8 14');
@@ -24,30 +26,25 @@ const backTo = (name: string, path: string): HTMLAnchorElement => {
   return link;
 };
 
+const standingAt = ({ name }: Step): HTMLElement => {
+  const here = document.createElement('span');
+  here.textContent = name;
+  return here;
+};
+
 export const showSteps = (
   path: HTMLElement,
   choice: Choice | undefined,
   place: Place | undefined,
-  from: string,
 ): void => {
-  const steps = [
-    { name: 'Everywhere', path: everywhere },
-    ...(choice?.country ? [choice.country] : []),
-    ...(choice ? [choice] : []),
-  ];
-  const here = place?.name ?? choice?.name;
-  const above = place ? steps : steps.slice(0, -1);
-  const last = place ? above.at(-1) : above.find((step) => step.path === from);
-  path.hidden = !(choice && here && last);
-  if (here && last) {
-    const now = document.createElement('span');
-    now.textContent = here;
-    now.setAttribute('aria-current', 'page');
-    path.replaceChildren(
-      backTo(last.name, last.path),
-      ...above.map((step) => linkTo(step.name, step.path)),
-      now,
-    );
-    path.scrollLeft = path.scrollWidth;
+  path.hidden = !choice;
+  if (!choice) {
+    return;
   }
+  const above = choice.country ?? { name: 'Everywhere', path: everywhere };
+  const last = place ? linkTo(choice) : standingAt(choice);
+  last.setAttribute('aria-current', place ? 'true' : 'page');
+  const names = document.createElement('p');
+  names.append(...(choice.country ? [linkTo(choice.country)] : []), last);
+  path.replaceChildren(backTo(place ? choice : above), names);
 };

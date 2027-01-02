@@ -13,6 +13,7 @@ export type Finder = {
 type Reactions = {
   readonly change: (wanted: Wanted) => void;
   readonly enter: () => void;
+  readonly cancel?: () => boolean;
   readonly hint?: string;
 };
 
@@ -27,7 +28,7 @@ export const plain = (text: string): string =>
 export const enableFinder = (
   search: HTMLElement,
   group: string,
-  { change, enter, hint }: Reactions,
+  { change, enter, cancel, hint }: Reactions,
 ): Finder => {
   const input = must(search, 'input', HTMLInputElement);
   const clearer = must(search, '.words button', HTMLButtonElement);
@@ -53,9 +54,13 @@ export const enableFinder = (
     }
   };
 
-  const clear = () => {
-    input.value = '';
-    edit();
+  const clear = (): boolean => {
+    const isDone = Boolean(named) || cancel?.() === true;
+    if (named || !isDone) {
+      input.value = '';
+      edit();
+    }
+    return isDone;
   };
 
   const showHint = () => {
@@ -89,15 +94,18 @@ export const enableFinder = (
     }
     if (key === 'Enter') {
       enter();
-    } else if (key === 'Escape' && input.value) {
-      clear();
+    } else if (key === 'Escape' && input.value && !named) {
+      if (clear()) {
+        input.blur();
+      }
     } else if (key === 'Escape') {
       input.blur();
     }
   });
   clearer.addEventListener('click', () => {
-    clear();
-    input.focus({ preventScroll: true });
+    if (!clear()) {
+      input.focus({ preventScroll: true });
+    }
   });
   for (const button of topics) {
     button.addEventListener('click', () => choose(button.dataset.topic ?? everything));

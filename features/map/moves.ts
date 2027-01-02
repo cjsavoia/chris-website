@@ -1,15 +1,13 @@
 import { readAddress } from '../../settings/address.ts';
 import { enableFinder, type Wanted } from '../../shared/find/finder.ts';
 import { sendTypingTo } from '../../shared/find/typing.ts';
-import { small } from '../../shared/media.ts';
-import { must } from '../../shared/must.ts';
-import { createCard } from './card.ts';
 import { type Choice, choiceAt, placeAt } from './choice.ts';
 import { aimAt } from './framing.ts';
 import { kindIn } from './kinds.ts';
 import { firstIn, type Place, showMatches } from './listing.ts';
 import { now } from './now.ts';
 import { input, list, listing, memory, opening, path, search, showPills } from './parts.ts';
+import { card, pick, showTown } from './picking.ts';
 import { markLeft, showResults } from './results.ts';
 import { showSteps } from './steps.ts';
 import {
@@ -23,42 +21,8 @@ import {
 } from './visits.ts';
 import { slugOf } from './words.ts';
 
-const townSize = 1500;
 const isCity = () => now.choice?.areas.length === 1;
 const isSearch = () => now.wanted.words.length > 0;
-
-export const card = createCard(must(document, '.map', HTMLElement), {
-  closed: () => {
-    now.picked = undefined;
-    setHash('');
-    showSteps(path, now.choice, undefined, now.from);
-    memory.closePlace();
-    now.globe?.repaint();
-  },
-  dismiss: () => leavePlace(card.close),
-});
-
-const pick = (place: Place) => {
-  memory.openPlace();
-  opening.end();
-  card.open(place);
-  now.picked = place;
-  showSteps(path, now.choice, place, now.from);
-  if (small.matches) {
-    scrollTo({ top: 0 });
-  }
-  now.globe?.focus(place.at);
-};
-
-const showTown = ({ at, item, name }: Place) => {
-  card.close();
-  setHash(`#${slugOf(name)}`);
-  opening.end();
-  now.globe?.focus(at, townSize);
-  if (!small.matches) {
-    item.closest('h3')?.scrollIntoView({ block: 'start' });
-  }
-};
 
 export const open = (place: Place) => {
   if (place.isTown) {
@@ -91,7 +55,16 @@ export const choose = (next: Choice | undefined) => {
   now.choice = next;
   document.title = next ? `${next.name} · Map by Chris Savoia` : 'Map · Chris Savoia';
   showPills(next);
-  showSteps(path, next, undefined, now.from);
+  showSteps(path, next, undefined);
+};
+
+let searchedFrom: string | undefined;
+const cancel = (): boolean => {
+  const isInCity = searchedFrom !== undefined;
+  if (isInCity) {
+    history.back();
+  }
+  return isInCity;
 };
 
 const find = (next: Wanted) => {
@@ -109,6 +82,7 @@ const find = (next: Wanted) => {
     return;
   }
   if (now.choice && input.value !== now.choice.name) {
+    searchedFrom = now.choice.path;
     choose(undefined);
     visit(everywhere);
   }
@@ -126,6 +100,7 @@ export const finder = enableFinder(search, 'kind', {
     input.blur();
     firstIn(list)?.click();
   },
+  cancel,
   hint: 'Where are you going?',
 });
 sendTypingTo(input);
@@ -140,8 +115,7 @@ const show = (address: string) => {
   if (next) {
     opening.end();
   }
-  const isInCountry = before !== undefined && before.path === next?.country?.path;
-  now.from = isInCountry ? before.path : everywhere;
+  searchedFrom = undefined;
   choose(next);
   finder.name(next?.name ?? '', kindIn(next, readAddress('kind')));
   if (isUp) {

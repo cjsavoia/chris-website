@@ -7,6 +7,7 @@ import { standTowers, type Tower } from './globe/towers.ts';
 import { parts } from './tables.ts';
 
 const frame = { width: 390, height: 360, isPhone: true };
+const all = { reach: Number.POSITIVE_INFINITY, arrived: 1 };
 const smallestDot = 3;
 const smallestPlace = 5;
 const boston: Position = { longitude: -71.06, latitude: 42.36 };
@@ -22,6 +23,7 @@ const towerAt = (at: Position, isPlace: boolean): Tower<string> => ({
   isPointed: false,
   isPlace,
   isTown: false,
+  isOpen: false,
   text: 'Boston',
   target: 'Boston',
 });
@@ -39,14 +41,14 @@ const pixelsLike = (page: Page, color: string) =>
 
 const colorOf = (page: Page, kind: string) =>
   page
-    .getByRole('button', { name: new RegExp(`^${kind}`) })
+    .getByRole('button', { includeHidden: true, name: new RegExp(`^${kind}`) })
     .evaluate((pill) => getComputedStyle(pill, '::before').borderTopColor);
 
-test('every city and place has a dot that is easy to see, before the robot gets to it', () => {
+test('every city and place has a dot that is easy to see', () => {
   for (const zoom of zooms) {
     const camera = aimCamera({ center: boston, zoom }, frame);
     for (const isPlace of [false, true]) {
-      const [dot] = standTowers(camera, [towerAt(boston, isPlace)], 0);
+      const [dot] = standTowers(camera, [towerAt(boston, isPlace)], all);
       expect(dot?.radius, `zoomed ${zoom} times`).toBeGreaterThanOrEqual(
         isPlace ? smallestPlace : smallestDot,
       );
@@ -70,6 +72,16 @@ test('north stays up, however a visitor turns the globe', () => {
     const above = camera.toScreen(onSphere(north));
     expect(above?.x).toBeCloseTo(here?.x ?? 0, 3);
     expect(above?.y ?? 999).toBeLessThan(here?.y ?? 0);
+  }
+});
+
+test('the globe follows the finger that turns it', () => {
+  for (const zoom of zooms) {
+    const before = aimCamera({ center: boston, zoom }, frame).toScreen(onSphere(boston));
+    const center = aimCamera({ center: boston, zoom }, frame).drag(30, 20);
+    const after = aimCamera({ center, zoom }, frame).toScreen(onSphere(boston));
+    expect((after?.x ?? 0) - (before?.x ?? 0)).toBeGreaterThan(15);
+    expect((after?.y ?? 0) - (before?.y ?? 0)).toBeGreaterThan(10);
   }
 });
 

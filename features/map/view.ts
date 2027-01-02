@@ -1,17 +1,16 @@
 import { heading } from '../../shared/find/heading.ts';
 import { finder } from '../../shared/find/view.ts';
 import { type Html, html } from '../../shared/html.ts';
+import { foodShapes } from './food-icons.ts';
 import type { Group } from './groups.ts';
 import { allItems, itemsOf } from './list-view.ts';
 import { kinds } from './tables.ts';
-import { addressOf, countOf, shortOf } from './words.ts';
+import { countOf, shortOf } from './words.ts';
 
 const shareIcon = html`<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 9V1M3 4l3-3 3 3M1 7v6h10V7"/></svg>`;
 
-const linkTo = (name: string): Html => html`<a href="${addressOf(name)}">${name}</a>`;
-
-const aroundOf = ({ around, country, places }: Group): Html =>
-  html`${around && around !== country ? html`${around}${country ? ', ' : ''}` : ''}${country ? linkTo(country) : ''}${(around ?? country) && places.length > 0 ? ' · ' : ''}`;
+const aroundOf = ({ around, country, places }: Group): string =>
+  around && around !== country ? `${around}${places.length > 0 ? ' · ' : ''}` : '';
 
 const chosen = (group: Group, isShown: boolean): Html => html`
           <header class="chosen"${isShown ? '' : { markup: ' hidden' }}>
@@ -46,7 +45,7 @@ const card = html`
 export const mapOf = (first: Group, group?: Group): Html => html`
       <header class="top">${heading('Map', 'Places I tell my friends about.')}${finder('Kinds', kinds, '', path)}
       </header>
-      <div class="map">
+      <div class="map">${foodShapes}
         <div class="globe" hidden>
           <canvas aria-hidden="true"></canvas>
           <div class="bar" role="group" aria-label="Zoom">
@@ -54,7 +53,8 @@ export const mapOf = (first: Group, group?: Group): Html => html`
             <button type="button" class="pill" aria-label="Zoom in"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10"/></svg></button>
           </div>
         </div>
-        <div class="places">${chosen(group ?? first, Boolean(group))}
+        <div class="places">
+          <ul class="slot"></ul>${chosen(group ?? first, Boolean(group))}
           <ol class="areas" data-shows="${shown(group)}"${group ? '' : { markup: ' data-parted' }}>${group ? itemsOf(group.areas) : allItems()}
           </ol>
           <p class="found" role="status"></p>

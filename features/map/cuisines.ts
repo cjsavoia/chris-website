@@ -5,7 +5,6 @@ export const cuisines = {
     'Asian fusion',
     'Austrian',
     'Bakery',
-    'Bar and grill',
     'Barbecue',
     'Breakfast',
     'Burgers',
@@ -13,6 +12,7 @@ export const cuisines = {
     'Café',
     'Cajun and Creole',
     'Canadian',
+    'Cape Verdean',
     'Caribbean',
     'Cheese',
     'Chinese',
@@ -30,7 +30,6 @@ export const cuisines = {
     'Food hall',
     'Food market',
     'French',
-    'Gastropub',
     'German',
     'Greek',
     'Hawaiian',
@@ -53,9 +52,9 @@ export const cuisines = {
     'Scandinavian',
     'Seafood',
     'Southern',
+    'Spanish',
     'Steakhouse',
     'Sushi',
-    'Tapas',
     'Tea room',
     'Tex-Mex',
     'Thai',
@@ -81,6 +80,8 @@ export const cuisines = {
     'Winery',
   ],
 } as const;
+
+export type Cuisine = (typeof cuisines)[keyof typeof cuisines][number];
 
 export const wordsOf = (words: readonly string[]): string =>
   words.map((word) => `'${word}'`).join(', ');

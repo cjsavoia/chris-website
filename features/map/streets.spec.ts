@@ -32,7 +32,7 @@ test('streets stay inside their tile', () => {
 
 for (const zoom of [20, 900, 20_000]) {
   test(`a spot stays under the finger while a visitor zooms, ${zoom} times`, () => {
-    const frame = { width: 390, height: 456, isPhone: true, covered: 80 };
+    const frame = { width: 390, height: 456, isPhone: true };
     const finger = { x: 90, y: 330 };
     const ground = aimCamera({ center: providence, zoom }, frame).toGround(finger);
     expect(ground).toBeDefined();

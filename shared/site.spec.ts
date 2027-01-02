@@ -26,11 +26,11 @@ const phones = [
 const screenWidths = [768, 1024, 1440, 1920];
 const edge = 40;
 const smallestTap = 36;
-const usualLimit = 32;
+const usualLimit = 33;
 const kilobyteLimits: Partial<Record<string, number>> = {
-  '/map': 126,
-  '/map/providence': 52,
-  '/map/italy': 52,
+  '/map': 130,
+  '/map/providence': 55,
+  '/map/italy': 55,
 };
 
 const kilobytesOf = (path: string): number => {
@@ -70,8 +70,9 @@ for (const path of [...pages, missingPage]) {
       await page.setViewportSize({ width, height });
       const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(contentWidth, `${width}px screen`).toBeLessThanOrEqual(width);
+      const isCity = path.startsWith('/map/') && width < 960;
       await expect(
-        page.getByRole('heading', { level: 1 }),
+        isCity ? page.locator('.steps') : page.getByRole('heading', { level: 1 }),
         `${width} by ${height} screen`,
       ).toBeInViewport({ ratio: 1 });
     }

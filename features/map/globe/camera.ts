@@ -6,7 +6,7 @@ export type Frame = {
   readonly width: number;
   readonly height: number;
   readonly isPhone: boolean;
-  readonly covered?: number;
+  readonly above?: number;
 };
 export type Aim = { readonly center: Position; readonly zoom: number };
 export type Camera = Frame & {
@@ -62,8 +62,8 @@ const isHidden = (at: Vector, eye: Vector, isFlat: boolean): boolean => {
 
 export const aimCamera = (aim: Aim, frame: Frame): Camera => {
   const { zoom } = aim;
-  const { width, height, isPhone, covered = 0 } = frame;
-  const raise = lower + covered / height;
+  const { width, height, isPhone, above = 0 } = frame;
+  const raise = lower - above / height;
   const axes = axesAt(aim);
   const { towards, ahead } = axes;
   const nearness = closeness(zoom);

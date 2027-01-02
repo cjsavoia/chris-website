@@ -22,6 +22,7 @@ export type Index = {
 };
 export type Tiles = {
   readonly seenBy: (camera: Camera, layer: Layer) => readonly Tile[];
+  readonly isWaiting: () => boolean;
 };
 
 export const layers = {
@@ -70,19 +71,23 @@ export const loadIndex = async (): Promise<Index> => {
 
 export const createTiles = (index: Index, arrived: () => void): Tiles => {
   const found = new Map<string, Tile | undefined>();
+  const waiting = new Set<string>();
   const fetchTile = async (layer: Layer, name: string) => {
     const key = `${layer.name}/${name}`;
     found.set(key, undefined);
+    waiting.add(key);
     const file = await load(`${folder}/${key}.bin`);
     const [column = 0, row = 0] = name.split('_').map(Number);
+    waiting.delete(key);
     if (file) {
       const since = performance.now();
       found.set(key, { layer, column, row, since, ...readLines(new Uint8Array(file)) });
-      arrived();
     }
+    arrived();
   };
 
   return {
+    isWaiting: () => waiting.size > 0,
     seenBy: ({ away, axes }, layer) => {
       const { longitude, latitude } = positionOf(axes.towards);
       const tall = (away * seen) / radians + layer.size / 2;

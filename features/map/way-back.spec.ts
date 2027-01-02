@@ -4,6 +4,7 @@ import { zoomStep } from './globe/close.ts';
 
 const canvas = (page: Page) => page.locator('.globe canvas');
 const steps = (page: Page) => page.getByRole('navigation', { name: 'Where you are' });
+const back = (page: Page) => steps(page).getByRole('link', { name: /^Back to/ });
 const robot = (page: Page) => page.locator('.arm canvas');
 const isStill = (page: Page) => expect(canvas(page)).toHaveAttribute('data-still');
 const drawn = (page: Page) =>
@@ -18,8 +19,11 @@ const zoomIn = (page: Page) => page.getByRole('button', { name: 'Zoom in' });
 const zoomOut = (page: Page) => page.getByRole('button', { name: 'Zoom out' });
 
 const waysOut: Record<string, (page: Page) => Promise<unknown>> = {
-  'the arrow': (page) => steps(page).getByRole('link').first().click(),
-  'the name above': (page) => steps(page).getByRole('link', { name: 'Everywhere' }).last().click(),
+  'the arrow, past its country,': async (page) => {
+    await back(page).click();
+    await expect(page).toHaveURL('/map/united-states');
+    await back(page).click();
+  },
   'the cross in the search': (page) => page.getByRole('button', { name: 'Clear search' }).click(),
   'the back button of the browser': (page) => page.goBack(),
 };
@@ -29,7 +33,7 @@ test.beforeEach(({ page }) => page.setViewportSize({ width: 390, height: 844 }))
 for (const [name, leave] of Object.entries(waysOut)) {
   test(`${name} leads from a city back to the same list and the same globe`, async ({ page }) => {
     await page.goto('/map');
-    await expect(robot(page)).toHaveAttribute('data-rest', /\d/);
+    await isStill(page);
     await zoomIn(page).click();
     await isStill(page);
     const before = await drawn(page);
@@ -44,7 +48,9 @@ for (const [name, leave] of Object.entries(waysOut)) {
     await expect(page).toHaveURL('/map');
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll);
     await expect(row).toBeInViewport();
-    await expect(row).toHaveAttribute('data-from');
+    if (!name.includes('country')) {
+      await expect(row).toHaveAttribute('data-from');
+    }
     await expect.poll(() => drawn(page)).toBe(before);
   });
 }
@@ -59,13 +65,16 @@ test('zooming all the way out of a city leads back to everywhere', async ({ page
   await expect(steps(page)).toBeHidden();
 });
 
-test('a place is one more step, and closing it leads to its city', async ({ page }) => {
+test('the search bar leads up to the city and its country, and leaves the place out', async ({
+  page,
+}) => {
   await page.goto('/map/providence#the-hot-club');
-  await expect(steps(page)).toContainText('The Hot Club');
-  await steps(page).getByRole('link', { name: 'Back to Providence' }).click();
+  await expect(page.locator('[data-picked]')).toContainText('The Hot Club');
+  await expect(steps(page)).toHaveText(/^\s*United States\s*Providence\s*$/);
+  await steps(page).getByRole('link', { name: 'Providence', exact: true }).click();
   await expect(page).toHaveURL('/map/providence');
   await expect(page.locator('[data-picked]')).toHaveCount(0);
-  await steps(page).getByRole('link', { name: 'United States' }).click();
+  await steps(page).getByRole('link', { name: 'United States', exact: true }).click();
   await expect(page).toHaveURL('/map/united-states');
 });
 
@@ -98,7 +107,7 @@ test('the robot leaves when a visitor picks a city, and stays away', async ({ pa
     .first()
     .click();
   await expect(robot(page)).toBeHidden();
-  await steps(page).getByRole('link', { name: 'Everywhere' }).last().click();
+  await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(page).toHaveURL('/map');
   await isStill(page);
   await expect(robot(page)).toBeHidden();
@@ -116,7 +125,7 @@ test('a place found by searching opens in its city, and back leads to the same s
   await expect(robot(page)).toBeHidden();
   await page.getByRole('link', { name: 'The Hot Club' }).click();
   await expect(page).toHaveURL('/map/providence#the-hot-club');
-  await expect(steps(page)).toContainText('The Hot Club');
+  await expect(page.locator('[data-picked]')).toContainText('The Hot Club');
   await page.goBack();
   await expect(page).toHaveURL('/map');
   await expect(search).toHaveValue('hot club');

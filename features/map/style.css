@@ -6,16 +6,17 @@
 
 .globe:not([hidden]) {
   position: sticky;
-  top: 5rem;
+  top: 0;
   grid-row: 1;
   grid-column: 2;
   width: calc(50vw + min(50vw, 45rem) - 19.5rem);
+  margin-top: var(--up);
 }
 
 .globe canvas {
   display: block;
   width: 100%;
-  height: calc(100svh - 5rem);
+  height: 100svh;
   color: var(--ink);
   outline: 0 solid var(--beam);
   cursor: grab;
@@ -30,8 +31,8 @@
 
 .globe .bar {
   position: absolute;
-  top: 0.75rem;
   right: 2.5rem;
+  bottom: 2.5rem;
   display: flex;
 }
 
@@ -67,28 +68,10 @@
     padding-inline: 1.25rem;
     overflow-x: clip;
   }
+}
 
-  .globe:not([hidden]) {
-    position: relative;
-    top: 0;
-    grid-column: 1;
-    width: 100vw;
-    margin-left: -1.25rem;
-  }
-
-  .places {
-    margin: 0 -1.25rem;
-    padding: 0 1.25rem;
-    background: var(--page);
-  }
-
-  .globe canvas {
-    height: 51svh;
-    mask-image: linear-gradient(var(--ink) 82%, transparent);
-  }
-
-  .globe .bar {
-    top: 0.25rem;
-    right: 1.25rem;
+@media (width >= 60rem) {
+  .find[data-compact] {
+    background: linear-gradient(to right, var(--page) calc(100% - 2.5rem), transparent);
   }
 }

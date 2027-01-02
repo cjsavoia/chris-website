@@ -1,4 +1,5 @@
 import { type Html, html } from '../../shared/html.ts';
+import { foodIcon } from './food-icons.ts';
 import {
   type Area,
   areas,
@@ -39,8 +40,10 @@ const placeItem = (one: Place): Html => {
   return html`
               <li data-kind="${kind}" data-shade="${shadeOf[kind]}" data-at="${`${longitude},${latitude}`}" data-copies="${one.copies}" data-shown="${shown}" data-copied="${text}">
                 <a href="${onGoogleMaps(one)}" target="_blank" rel="noopener">${name}</a>
-                <span class="where">${whereOf(one).join(', ')}</span>
-                <small><span class="brief">${cuisine ?? oneOf[kind]}${town ? html`<span class="town"> · ${town}</span>` : ''}</span><span class="about">${description ?? ''}</span></small>${
+                <span class="where">${whereOf(one)
+                  .filter((part) => part !== home)
+                  .join(', ')}</span>
+                <small><span class="brief">${cuisine ?? oneOf[kind]}${town ? html`<span class="town"> · ${town}</span>` : ''}</span><span class="about">${cuisine ? foodIcon(cuisine) : ''}${description ?? ''}</span></small>${
                   note
                     ? html`
                 <p>${note}</p>`

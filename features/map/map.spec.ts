@@ -10,6 +10,12 @@ const item = (page: Page, name: string) =>
 const placesIn = (page: Page, name: string) => item(page, name).locator('ul').getByRole('link');
 const chosen = (page: Page) => page.locator('.chosen');
 const search = (page: Page) => page.getByRole('searchbox', { name: 'Search' });
+const steps = (page: Page) => page.getByRole('navigation', { name: 'Where you are' });
+const showKinds = (page: Page) => page.getByRole('button', { name: 'Settings' }).click();
+const showOnly = async (page: Page, kind: string) => {
+  await showKinds(page);
+  await page.getByRole('button', { name: new RegExp(`^${kind}`) }).click();
+};
 const kinds = (page: Page) => page.getByRole('group', { name: 'Kinds' }).locator('p > *');
 
 test('a visitor finds a place by its words, and the city it is in', async ({ page }) => {
@@ -33,7 +39,9 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   await item(page, 'Paris').getByRole('heading', { level: 2 }).click();
   await expect(page).toHaveURL('/map/paris');
   await expect(page).toHaveTitle('Paris · Map by Chris Savoia');
-  await expect(chosen(page)).toContainText(`France · ${countIn('Paris')} places`);
+  await expect(chosen(page)).toContainText(`${countIn('Paris')} places`);
+  await expect(steps(page)).toHaveText(/France\s*Paris/);
+  await showKinds(page);
   await expect(search(page)).toHaveValue('Paris');
   await expect(kinds(page).first()).toHaveText(`All ${countIn('Paris')}`);
   await expect(page.getByRole('button', { name: /^Work/ })).toBeHidden();
@@ -41,8 +49,8 @@ test('a city comes first, then only the kinds it has, and back leads out again',
   await expect(page).toHaveURL('/map/paris?kind=stays');
   const shown = placesIn(page, 'Paris').filter({ visible: true });
   const count = await shown.count();
-  await expect(page.getByRole('button', { name: /^Stays/ })).toHaveText(`Stays ${count}`);
-  await expect(chosen(page)).toContainText(`France · ${count} places`);
+  await expect(page.locator('[data-topic="Stays"]')).toHaveText(`Stays ${count}`);
+  await expect(chosen(page)).toContainText(`${count} places`);
   await page.reload();
   await expect(shown).toHaveCount(count);
   await page.goBack();
@@ -59,25 +67,31 @@ test('a country is found by name, lists its cities, and passes the kind on', asy
   await expect(chosen(page)).toContainText(`${countIn('Italy')} places`);
   const cities = page.locator('.areas > li').filter({ visible: true });
   await expect(cities).toHaveCount(8);
-  await page.getByRole('button', { name: /^Food/ }).click();
+  await showOnly(page, 'Food');
   await expect(placesIn(page, 'Sicily').first()).toBeVisible();
   await item(page, 'Sicily').getByRole('heading', { level: 2 }).click();
   await expect(page).toHaveURL('/map/sicily?kind=food');
-  await chosen(page).getByRole('link', { name: 'Italy' }).click();
+  await steps(page).getByRole('link', { name: 'Italy', exact: true }).click();
   await expect(page).toHaveURL(/\/map\/italy/);
 });
 
-test('typing over a city searches everywhere', async ({ page }) => {
+test('typing over a city searches everywhere, and canceling brings the city back', async ({
+  page,
+}) => {
   await page.goto('/map/providence');
   await expect(search(page)).toHaveValue('Providence');
   await page.keyboard.type('venice');
   await expect(search(page)).toHaveValue('venice');
   await expect(page).toHaveURL('/map');
   await expect(item(page, 'Venice')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page).toHaveURL('/map/providence');
+  await expect(steps(page)).toContainText('Providence');
 });
 
 test('a place shows its note, opens in both maps and has its own link', async ({ page }) => {
   await page.goto('/map/providence');
+  await expect(page.locator('.globe canvas')).toHaveAttribute('data-still');
   const place = page.locator('[data-picked]');
   await page.getByRole('link', { name: 'The Hot Club' }).click();
   await expect(place).toContainText('Best summer views');
@@ -146,7 +160,7 @@ test('a city lists its places by neighborhood, which a visitor can search for', 
   const parts = page.locator('.parts section').filter({ visible: true });
   await expect(parts.first().getByRole('heading')).toHaveText('Federal Hill');
   await expect(parts.filter({ hasText: 'Al Forno' }).getByRole('heading')).toHaveText('Fox Point');
-  await page.getByRole('button', { name: /^Drinks/ }).click();
+  await showOnly(page, 'Drinks');
   await expect(parts.filter({ hasText: 'The Hot Club' }).getByRole('heading')).toHaveText(
     'Fox Point',
   );

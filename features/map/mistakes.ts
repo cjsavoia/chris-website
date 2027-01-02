@@ -2,22 +2,10 @@ import type { Mistake } from '../../shared/mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
-    file: 'features/map/globe/camera.ts',
-    from: 'longitude - (x1',
-    to: 'longitude + (x1',
-    caughtBy: 'a press on the globe opens the city there, also after a turn and a zoom',
-  },
-  {
-    file: 'features/map/globe/camera.ts',
-    from: '[ground, 1], [under, -1]',
-    to: '[ground, 0]',
-    caughtBy: 'a spot stays under the finger while a visitor zooms, 900 times',
-  },
-  {
-    file: 'features/map/covering.ts',
-    from: 'bottom - card.getBoundingClientRect().top',
-    to: '0',
-    caughtBy: 'on a phone, a picked place is between the search and its card',
+    file: 'features/map/food-icons.ts',
+    from: "Italian: 'pasta'",
+    to: "Italian: 'noodles'",
+    caughtBy: 'a card shows what a place serves, and a sight has no food on it',
   },
   {
     file: 'features/map/listing.ts',
@@ -74,22 +62,10 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'every place is close to the rest of its area, and every area has a place or a town',
   },
   {
-    file: 'features/map/style.css',
-    from: 'height: 51svh;',
-    to: 'height: 100svh;',
-    caughtBy: 'on a phone, the globe and the start of the list share the screen',
-  },
-  {
     file: 'features/map/card.css',
     from: 'display: block;\n  padding-right: 2rem;',
     to: '',
     caughtBy: 'a long name stays clear of the button that closes its card',
-  },
-  {
-    file: 'features/map/card.css',
-    from: 'position: fixed;',
-    to: '',
-    caughtBy: 'on a phone, a link to a place shows its card over the globe',
   },
   {
     file: 'features/map/globe/names.ts',
@@ -110,22 +86,10 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a closed place keeps its row, and is nowhere on the site',
   },
   {
-    file: 'features/map/globe/towers.ts',
-    from: 'return foot && tip && isTold',
-    to: 'return foot && tip && isTold && built > index',
-    caughtBy: 'every city and place has a dot that is easy to see, before the robot gets to it',
-  },
-  {
     file: 'features/map/globe/sphere.ts',
     from: 'Math.min(Math.max(latitude, -northernmost), northernmost)',
     to: 'latitude',
     caughtBy: 'north stays up, however a visitor turns the globe',
-  },
-  {
-    file: 'features/map/globe/flight.ts',
-    from: '% 360) + 540) % 360) - 180',
-    to: '% 360) + 540) % 360) + 180',
-    caughtBy: 'a flight between two cities takes the short way, and never passes over a pole',
   },
   {
     file: 'features/map/shades.ts',
@@ -140,29 +104,10 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'the list has five parts, and a city never has another one under it',
   },
   {
-    file: 'features/map/memory.ts',
-    from: 'globe()?.goTo(view.stop)',
-    to: 'globe()?.stop()',
-    caughtBy: 'the arrow leads from a city back to the same list and the same globe',
-  },
-  {
-    file: 'features/map/steps.ts',
-    from: 'step.path === from',
-    to: 'step.path !== from',
-    caughtBy: 'the arrow leads from a city back to the same list and the same globe',
-  },
-  {
-    file: 'features/map/globe/close.ts',
-    from: 'zoomStep = 3',
-    to: 'zoomStep = 1.01',
-    caughtBy:
-      'two taps on plus go from a city to its streets, and two on minus bring the same view back',
-  },
-  {
-    file: 'features/map/opening.ts',
-    from: 'stage.hidden = true',
-    to: 'stage.hidden = false',
-    caughtBy: 'the robot leaves when a visitor picks a city, and stays away',
+    file: 'features/map/moves.ts',
+    from: '    history.back();\n',
+    to: '',
+    caughtBy: 'typing over a city searches everywhere, and canceling brings the city back',
   },
   {
     file: 'settings/remember.ts',

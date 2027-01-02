@@ -1,7 +1,6 @@
-import type { Vector } from '../../../robot/matrix.ts';
 import type { Camera } from './camera.ts';
 import { createProgram, type Program, partsOf } from './program.ts';
-import { dot, lensAt, radians } from './sphere.ts';
+import { shareOf as share } from './ridges.ts';
 import {
   eraserFragment,
   roadFragment,
@@ -9,44 +8,23 @@ import {
   shapeVertex,
   waterFragment,
 } from './street-shaders.ts';
-import { createTiles, type Index, type Layer, layers, type Tile } from './tiles.ts';
+import { cameraOver, clearnessOf, metersTo } from './street-view.ts';
+import { createTiles, type Index, layers, type Tile } from './tiles.ts';
 
 export type Streets = {
   readonly picture: HTMLCanvasElement;
   readonly draw: (camera: Camera, ink: string) => void;
+  readonly expect: (camera: Camera) => void;
+  readonly isNear: (camera: Camera) => boolean;
+  readonly isSettled: (camera: Camera) => boolean;
+  readonly clear: (camera: Camera) => number;
 };
 
-const earth = 6_371_000;
-const shownFrom = {
-  main: { none: 70_000, all: 35_000 },
-  near: { none: 17_000, all: 11_000 },
-} as const;
 const fadeIn = 350;
 const fine = { least: 0.5, from: 40_000, to: 7000 } as const;
 const pixelsPerRow = 5;
 const bits = { water: 1, covered: 2 } as const;
 const sharpest = 3;
-
-const share = (value: number, none: number, all: number): number =>
-  Math.min(Math.max((value - none) / (all - none), 0), 1);
-
-export const clearnessOf = ({ away }: Camera, { name }: Layer): number =>
-  share(away * earth, shownFrom[name].none, shownFrom[name].all);
-
-const cameraOver = (matrix: readonly number[], tile: Tile) => {
-  const { size } = tile.layer;
-  const [longitude, latitude] = [(tile.column + 0.5) * size, (tile.row + 0.5) * size];
-  const { right, up, towards } = lensAt({ longitude, latitude });
-  const rows = [0, 1, 2, 3].map(
-    (row): Vector => [matrix[row] ?? 0, matrix[row + 4] ?? 0, matrix[row + 8] ?? 0],
-  );
-  const column = (way: Vector) => rows.map((row) => dot(row, way));
-  const middle = column(towards).map((value, row) => value + (matrix[row + 12] ?? 0));
-  return {
-    latitude: latitude * radians,
-    matrix: [...column(right), ...column(up), ...column(towards), ...middle],
-  };
-};
 
 export const createStreets = (catalog: Index, arrived: () => void): Streets | undefined => {
   const picture = document.createElement('canvas');
@@ -103,7 +81,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
     gl.uniform1f(at('scale'), camera.scale);
     gl.uniform1f(
       at('fine'),
-      fine.least + (1 - fine.least) * share(camera.away * earth, fine.from, fine.to),
+      fine.least + (1 - fine.least) * share(metersTo(camera), fine.from, fine.to),
     );
     gl.uniform1f(at('nearest'), camera.away * 0.1);
     gl.uniform3fv(at('ink'), partsOf(ink));
@@ -158,8 +136,27 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
     }
   };
 
+  const seenIn = (camera: Camera) =>
+    [layers.main, layers.near].map((layer) =>
+      clearnessOf(camera, layer) > 0 ? tiles.seenBy(camera, layer) : [],
+    );
+  const arrival = (seen: readonly Tile[]): number =>
+    Math.min(...seen.map(({ since }) => share(performance.now() - since, 0, fadeIn)));
+
   return {
     picture,
+    isNear: (camera) => clearnessOf(camera, layers.main) > 0,
+    isSettled: (camera) => {
+      const seen = seenIn(camera).flat();
+      return !tiles.isWaiting() && arrival(seen) >= 1;
+    },
+    clear: (camera) => {
+      const [main = []] = seenIn(camera);
+      return main.length > 0 ? clearnessOf(camera, layers.main) * arrival(main) : 0;
+    },
+    expect: (camera) => {
+      seenIn(camera);
+    },
     draw: (camera, ink) => {
       const sharpness = Math.min(devicePixelRatio, sharpest);
       const [width, height] = [camera.width * sharpness, camera.height * sharpness].map(Math.round);
@@ -167,9 +164,7 @@ export const createStreets = (catalog: Index, arrived: () => void): Streets | un
         Object.assign(picture, { width, height });
       }
       const now = performance.now();
-      const [main, near] = [layers.main, layers.near].map((layer) =>
-        clearnessOf(camera, layer) > 0 ? tiles.seenBy(camera, layer) : [],
-      );
+      const [main, near] = seenIn(camera);
       gl.viewport(0, 0, picture.width, picture.height);
       gl.enable(gl.BLEND);
       gl.enable(gl.STENCIL_TEST);

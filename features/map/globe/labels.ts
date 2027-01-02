@@ -12,6 +12,7 @@ type Label = {
 export type Labels = {
   readonly around: (camera: Camera, places: readonly Vector[]) => readonly Label[];
   readonly streets: (camera: Camera) => readonly StreetName[];
+  readonly isWaiting: () => boolean;
 };
 
 const earth = 6371;
@@ -71,9 +72,12 @@ export const createLabels = (
     }),
   );
   let streets: readonly StreetName[] | undefined;
+  let isWaiting = false;
   const wantStreets = async (): Promise<void> => {
+    isWaiting = true;
     streets = [];
     streets = await loadStreetNames();
+    isWaiting = false;
     arrived();
   };
 
@@ -93,6 +97,7 @@ export const createLabels = (
   };
 
   return {
+    isWaiting: () => isWaiting,
     around: (camera, places) => {
       const parts = withPlacesFirst(near(camera, kilometers.neighborhood, neighborhoods), places);
       const around = withPlacesFirst(near(camera, kilometers.town, towns), places).filter(

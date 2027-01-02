@@ -15,6 +15,7 @@ export type Name = {
   readonly strength: number;
   readonly turn?: number;
   readonly radius?: number;
+  readonly size?: number;
 };
 export type Box = {
   readonly left: number;
@@ -43,6 +44,7 @@ const isArea = (look: Look): boolean => look === 'neighborhood' || look === 'tow
 const shownAs = ({ text, look }: Name): string => (isArea(look) ? text.toUpperCase() : text);
 const gap = 4;
 const halo = 5;
+const haloFrom = 3;
 const air = 3;
 const dotSize = 6;
 const nudges = [0, -0.6, 0.6, -1.15, 1.15].flatMap((down) =>
@@ -112,8 +114,8 @@ const boxesFor = ({ at, look, turn = 0, radius = 0 }: Name, width: number): read
   ];
 };
 
-const setType = (pen: Pen, look: Look, family: string): void => {
-  const { size, weight, spacing } = looks[look];
+const setType = (pen: Pen, { look, size = looks[look].size }: Name, family: string): void => {
+  const { weight, spacing } = looks[look];
   pen.font = `${weight} ${size}px ${family}`;
   pen.letterSpacing = `${spacing}px`;
 };
@@ -131,7 +133,7 @@ export const placeNames = <Kind extends Name>(
     if (written.some(isTwin)) {
       continue;
     }
-    setType(pen, name.look, fontFamily);
+    setType(pen, name, fontFamily);
     const isOnMap = name.at.x >= 0 && name.at.x <= room.width;
     const boxes = boxesFor(name, pen.measureText(shownAs(name)).width);
     const best = boxes
@@ -170,12 +172,12 @@ export const writeNames = (
   pen.fillStyle = ink;
   for (const { name, box } of written) {
     const text = shownAs(name);
-    setType(pen, name.look, fontFamily);
+    setType(pen, name, fontFamily);
     pen.save();
     pen.translate((box.left + box.right) / 2, (box.top + box.bottom) / 2);
     pen.rotate(name.turn ?? 0);
     if (layers.halos.includes(name.look)) {
-      pen.globalAlpha = 0.9;
+      pen.globalAlpha = 0.9 * Math.min(name.strength * haloFrom, 1);
       pen.strokeText(text, 0, 0);
     }
     if (layers.words.includes(name.look)) {

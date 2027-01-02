@@ -3,11 +3,12 @@ import { closeUpFrom } from './close.ts';
 import type { Labels } from './labels.ts';
 import type { Name } from './names.ts';
 import type { Labeled } from './targets.ts';
-import type { Standing } from './towers.ts';
+import { focusAt, type Standing } from './towers.ts';
 
 const earth = 6371;
 const kilometers = { placesFrom: 9.5, placesFirst: 4 } as const;
 const shortest = 2;
+const pickedSize = { far: 12, near: 16 } as const;
 const quiet = { town: 0.6, neighborhood: 0.82, street: 0.6, tower: 0.85, unpicked: 0.35 } as const;
 
 const streetNames = (camera: Camera, labels: Labels): readonly Name[] =>
@@ -25,12 +26,14 @@ export const readingOrder = <Target>(
   camera: Camera,
   standing: readonly Standing<Target>[],
   labels: Labels,
+  arrived: number,
 ): readonly Labeled<Target>[] => {
   const isClose = camera.zoom > closeUpFrom;
+  const focus = focusAt(camera.zoom);
   const hasPicked = standing.some(({ tower }) => tower.isPicked);
   const fade = <One extends Name>(name: One): One =>
     hasPicked && name.look !== 'picked'
-      ? { ...name, strength: name.strength * quiet.unpicked }
+      ? { ...name, strength: name.strength * (1 - (1 - quiet.unpicked) * focus) }
       : name;
   const away = camera.away * earth;
   const places = standing
@@ -47,14 +50,16 @@ export const readingOrder = <Target>(
         tower: { text, isLit, isPicked, isPointed, isTown, target },
         tip,
         radius,
+        strength,
       }): Labeled<Target> & { isPicked: boolean } => ({
         text,
         target,
         isPicked: isPicked || isPointed,
         at: tip,
         radius,
+        ...(isPicked && { size: pickedSize.far + (pickedSize.near - pickedSize.far) * focus }),
         look: isPicked ? 'picked' : isTown ? 'neighborhood' : 'place',
-        strength: isLit || !isClose ? 1 : quiet.tower,
+        strength: strength * (isLit || !isClose ? 1 : quiet.tower),
       }),
     );
   if (!isClose) {
@@ -68,10 +73,10 @@ export const readingOrder = <Target>(
       camera,
       standing.filter(({ tower }) => tower.isPlace).map(({ tower }) => tower.at),
     )
-    .flatMap(({ text, at, kind }): readonly Name[] => {
+    .flatMap(({ text, at, kind }) => {
       const spot = camera.toScreen(at);
-      const strength = quiet[kind];
-      return spot ? [{ text, at: spot, look: kind, strength }] : [];
+      const strength = quiet[kind] * arrived;
+      return spot && arrived > 0 ? [{ text, at: spot, look: kind, strength }] : [];
     });
   return [
     ...places.filter(({ isPicked }) => isPicked),
