@@ -86,6 +86,24 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: '/ is sent with security headers',
   },
   {
+    file: 'public/_headers',
+    from: '  X-Frame-Options: DENY\n',
+    to: '',
+    caughtBy: '/ is sent with security headers',
+  },
+  {
+    file: 'worker.ts',
+    from: "  'X-Frame-Options',\n",
+    to: '',
+    caughtBy: 'www.chrissavoia.com leads to the same page',
+  },
+  {
+    file: 'wrangler.json',
+    from: '"robot", ',
+    to: '',
+    caughtBy: 'a change in any folder of the site rebuilds it',
+  },
+  {
     file: 'shared/page.ts',
     from: '/share-robot.png',
     to: '/missing.png',
