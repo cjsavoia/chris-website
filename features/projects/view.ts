@@ -7,7 +7,7 @@ const websites = await database.select().from(website).orderBy(website.place);
 
 export const projects: Html = cardsPage({
   name: 'Projects',
-  subtitle: 'Websites I built.',
+  subtitle: 'Websites I built for family and friends.',
   noun: 'website',
   cards: websites.map(({ name, ...rest }) => ({ title: name, ...rest })),
 });
