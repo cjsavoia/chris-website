@@ -1,5 +1,5 @@
-import { enableFinder, plain, type Wanted } from '../../shared/find/finder.ts';
-import { must } from '../../shared/must.ts';
+import { enableFinder, plain, type Wanted } from '../find/finder.ts';
+import { must } from '../must.ts';
 
 const isMatch = (item: HTMLElement, { words, topic }: Wanted): boolean => {
   const content = plain(item.textContent);
@@ -7,8 +7,8 @@ const isMatch = (item: HTMLElement, { words, topic }: Wanted): boolean => {
   return inTopic && words.every((word) => content.includes(word));
 };
 
-const describe = (count: number): string =>
-  count === 0 ? 'Nothing matches.' : `${count} ${count === 1 ? 'link' : 'links'}`;
+const describe = (count: number, noun: string): string =>
+  count === 0 ? 'Nothing matches.' : `${count} ${count === 1 ? noun : `${noun}s`}`;
 
 const scrollBackTo = (list: HTMLElement, pinned: HTMLElement) => {
   const room = Number.parseFloat(getComputedStyle(pinned).marginBottom);
@@ -33,7 +33,7 @@ export const enableFinding = (
       }
       const count = items.filter((item) => !item.hidden).length;
       found.toggleAttribute('data-none', count === 0);
-      found.textContent = describe(count);
+      found.textContent = describe(count, found.dataset.noun ?? '');
       scrollBackTo(list, search);
       changed();
     },
@@ -41,9 +41,11 @@ export const enableFinding = (
   });
 
   for (const item of items) {
-    const label = must(item, '.topic', HTMLButtonElement);
-    label.disabled = false;
-    label.addEventListener('click', () => showOnly(item.dataset.topic ?? ''));
+    const label = item.querySelector<HTMLButtonElement>('.topic');
+    if (label) {
+      label.disabled = false;
+      label.addEventListener('click', () => showOnly(item.dataset.topic ?? ''));
+    }
   }
   return input;
 };

@@ -1,4 +1,4 @@
-import type { Etching } from '../../shared/robot/etching.ts';
+import type { Etching } from '../robot/etching.ts';
 import { waitingIn } from './waiting.ts';
 
 const hurry = { perDrawing: 0.35, most: 1.7 } as const;

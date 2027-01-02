@@ -1,5 +1,6 @@
-import type { Etching } from '../../shared/robot/etching.ts';
+import type { Etching } from '../robot/etching.ts';
 import type { Delivery } from './delivery.ts';
+import { isInView } from './waiting.ts';
 
 export const createNext = (
   deliver: () => Delivery,
@@ -12,7 +13,8 @@ export const createNext = (
   return () => {
     const { next, hurry } = deliver();
     const now = picked();
-    const canStay = now === before && now?.isDone() && latest && shown().includes(latest);
+    const isShown = latest && shown().includes(latest) && isInView(latest);
+    const canStay = now === before && now?.isDone() && isShown;
     if (next || !canStay) {
       latest = next ?? now;
     }

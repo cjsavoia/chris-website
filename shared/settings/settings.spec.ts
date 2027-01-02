@@ -51,6 +51,7 @@ test('a page offers only the settings that do something there, the view first', 
   for (const [path, names] of [
     ['/', ['View', 'Tool', 'Speed']],
     ['/bookmarks', ['View', 'Layout', 'Tool', 'Speed']],
+    ['/projects', ['View', 'Layout', 'Tool', 'Speed']],
     ['/legal', ['View']],
   ] as const) {
     await page.goto(path);

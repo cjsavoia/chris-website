@@ -1,10 +1,10 @@
-.bookmarks {
+.cards {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.bookmarks li:not([hidden]) {
+.cards li:not([hidden]) {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 26rem) 21rem;
@@ -13,7 +13,7 @@
   min-height: 19rem;
 }
 
-.bookmarks a {
+.cards a {
   scroll-margin-top: 8rem;
   color: inherit;
   font-size: var(--link);
@@ -22,22 +22,22 @@
   text-decoration: none;
 }
 
-.bookmarks a::after {
+.cards a::after {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-.bookmarks p {
+.cards p {
   margin: 0.5rem 0 0.25rem;
   text-wrap: pretty;
 }
 
-.bookmarks :is(p, small) {
+.cards :is(p, small) {
   color: var(--quiet);
 }
 
-.bookmarks .topic {
+.cards .topic {
   position: relative;
   z-index: 1;
   margin: -0.75rem -0.5rem -0.75rem 0;
@@ -48,25 +48,25 @@
   font: inherit;
 }
 
-.bookmarks .topic:enabled {
+.cards .topic:enabled {
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  .bookmarks .topic:enabled:hover {
+  .cards .topic:enabled:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 }
 
-.bookmarks .drawing {
+.cards .drawing {
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.bookmarks .drawing:disabled {
+.cards .drawing:disabled {
   pointer-events: none;
 }
 
@@ -80,26 +80,26 @@
 }
 
 @media (width < 60rem) {
-  .bookmarks li:not([hidden]) {
+  .cards li:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-content: center;
     min-height: 25rem;
   }
 
-  .bookmarks a {
+  .cards a {
     text-wrap: balance;
   }
 
-  .bookmarks li > div {
+  .cards li > div {
     padding-right: 2.5rem;
   }
 
-  .bookmarks p {
-    max-width: 17rem;
+  .cards p {
+    max-width: min(17rem, 72vw);
   }
 
-  .bookmarks .drawing {
+  .cards .drawing {
     width: 62%;
     max-width: 22rem;
   }

@@ -1,10 +1,8 @@
-import type { Spot } from '../../shared/robot/camera.ts';
-import type { Etching } from '../../shared/robot/etching.ts';
-import { waitingIn } from './waiting.ts';
+import type { Spot } from '../robot/camera.ts';
+import type { Etching } from '../robot/etching.ts';
+import { isInView, waitingIn } from './waiting.ts';
 
 const speed = { least: 2.7, perDrawing: 0.5 } as const;
-
-const isInView = ({ top, bottom }: DOMRect): boolean => bottom > 0 && top < innerHeight;
 
 const middleOf = ({ left, top, width, height }: DOMRect): Spot => ({
   x: left + width / 2,
@@ -25,7 +23,7 @@ export const createSweep = (
   let latest: Etching | undefined;
   const waiting = () => waitingIn(shown());
   const boxInFocus = (): DOMRect => {
-    latest = waiting()[0] ?? (latest && isInView(latest.box()) ? latest : nearest());
+    latest = waiting()[0] ?? (latest && isInView(latest) ? latest : nearest());
     return latest?.box() ?? new DOMRect();
   };
 
@@ -41,6 +39,7 @@ export const createSweep = (
           .filter((box) => Math.abs(box.top - top) < 1),
       );
     },
+    isStarted: () => waiting().some(({ isStarted }) => isStarted()),
     isDone: () => waiting().length === 0,
     etch: (share) => {
       const drawings = waiting();

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
+import { list } from '../../shared/cards/cards-page.ts';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
-import { list } from './links-page.ts';
 
 const exporter = (page: Page) => page.getByRole('link', { name: 'Export bookmarks' });
 

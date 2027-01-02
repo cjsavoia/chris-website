@@ -1,10 +1,11 @@
-import { sendTypingTo } from '../../shared/find/typing.ts';
-import { calm, mouse } from '../../shared/media.ts';
-import { must } from '../../shared/must.ts';
-import type { Arm, Wish } from '../../shared/robot/arm.ts';
-import { type Etching, loadEtching } from '../../shared/robot/etching.ts';
-import { startRobot } from '../../shared/robot/robot.ts';
-import { type Choice, chosen, usual } from '../../shared/settings/switches.ts';
+import { sendTypingTo } from '../find/typing.ts';
+import { calm, mouse } from '../media.ts';
+import { must } from '../must.ts';
+import type { Arm, Wish } from '../robot/arm.ts';
+import { type Etching, loadEtching } from '../robot/etching.ts';
+import { startRobot } from '../robot/robot.ts';
+import { canStart, roomOnScreen } from '../robot/room.ts';
+import { type Choice, chosen, usual } from '../settings/switches.ts';
 import { createDelivery } from './delivery.ts';
 import { enableFinding } from './find.ts';
 import { enableHandle } from './handle.ts';
@@ -15,7 +16,7 @@ import { createSweep } from './sweep.ts';
 const readingLine = 0.5;
 const scrollPause = 260;
 
-const list = must(document, '.bookmarks', HTMLElement);
+const list = must(document, '.cards', HTMLElement);
 const search = must(document, '.find', HTMLElement);
 const handle = must(document, '.handle', HTMLElement);
 const items = [...list.querySelectorAll('li')];
@@ -35,8 +36,9 @@ const pick = (item: HTMLElement | undefined) => {
 };
 
 const drawAgain = (item: HTMLElement | undefined) => {
-  if (item) {
-    etchings.get(item)?.clear();
+  const etching = item && etchings.get(item);
+  if (etching && canStart(roomOnScreen(), etching)) {
+    etching.clear();
   }
   pick(item);
 };

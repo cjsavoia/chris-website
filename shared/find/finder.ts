@@ -1,4 +1,5 @@
 import { readAddress, writeAddress } from '../../settings/address.ts';
+import { enablePanel } from '../../settings/panel.ts';
 import { mouse } from '../media.ts';
 import { must } from '../must.ts';
 import { foldTopics } from './fold.ts';
@@ -33,7 +34,8 @@ export const enableFinder = (
   const input = must(search, 'input', HTMLInputElement);
   const clearer = must(search, '.words button', HTMLButtonElement);
   const topics = [...search.querySelectorAll<HTMLElement>('[data-topic]')];
-  const bringIntoView = enableSideways(must(search, '.topics', HTMLElement));
+  const row = search.querySelector<HTMLElement>('.topics');
+  const bringIntoView = row ? enableSideways(row) : undefined;
   let topic = everything;
   let named = '';
 
@@ -75,7 +77,7 @@ export const enableFinder = (
       const isChosen = button.dataset.topic === chosen;
       button.setAttribute('aria-pressed', String(isChosen));
       if (isChosen) {
-        bringIntoView(button);
+        bringIntoView?.(button);
       }
     }
     showHint();
@@ -110,7 +112,11 @@ export const enableFinder = (
   for (const button of topics) {
     button.addEventListener('click', () => choose(button.dataset.topic ?? everything));
   }
-  foldTopics(search);
+  if (row) {
+    foldTopics(search, row);
+  } else {
+    enablePanel(search);
+  }
   search.hidden = false;
   const asked = readAddress(group);
   const first = topics.find(({ dataset }) => dataset.topic?.toLowerCase() === asked)?.dataset.topic;

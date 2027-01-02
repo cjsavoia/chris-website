@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createGauge } from '../../robot/gauge.ts';
 import { expectWithinLimits } from '../../robot/limits.ts';
 import { hypotenuseOf, minus, originOf, type Vector } from '../../robot/matrix.ts';
+import { room } from './alone.ts';
 import type { Spot } from './camera.ts';
 import type { Etching } from './etching.ts';
 import { createRoutine } from './routine.ts';
@@ -28,6 +29,7 @@ const nameIn = (box: DOMRect): Etching => {
     box: () => box,
     corner: () => at(0),
     ahead: (more) => at(Math.min(share + more, 0.999)),
+    isStarted: () => share > 0,
     isDone: () => share >= 1,
     finish: () => undefined,
     clear: () => undefined,
@@ -50,13 +52,14 @@ const stage = (width: number, height: number, tool: Choosable, speed: number) =>
     width: across,
     height: down,
     right: left + across,
+    bottom: top + down,
   } as DOMRect);
   const view = frameWriting({ width, height }, { small, left, sharpness: 1 });
   const { robot, step: move } = createRoutine(tool, restBy(view, name.box(), tool));
   const gauge = createGauge(robot);
-  const scene = { view, tool, speed, picked: name, handle: undefined, writing: true } as const;
+  const scene = { view, room, tool, picked: name, handle: undefined, writing: true } as const;
   const step = (tapped?: Spot) => {
-    const moment = move({ ...scene, tapped, hurry: 1, calm: false }, frame);
+    const moment = move({ ...scene, speed, tapped, hurry: 1, calm: false }, frame);
     gauge.read(tools[moment.tool], frame);
     return { ...moment, tip: robot.hand().tip, joints: robot.links().map(originOf) };
   };

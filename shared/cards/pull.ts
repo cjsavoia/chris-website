@@ -1,11 +1,14 @@
-import { pullOut } from '../../shared/find/zap.ts';
-import { calm } from '../../shared/media.ts';
-import { must } from '../../shared/must.ts';
+import { pullOut } from '../find/zap.ts';
+import { calm } from '../media.ts';
+import { must } from '../must.ts';
 
 const inView = 0.9;
 
 export const pullExport = (search: HTMLElement) => {
-  const place = must(document, '.export', HTMLElement);
+  const place = document.querySelector<HTMLElement>('.export');
+  if (!place) {
+    return;
+  }
   const link = must(place, 'a', HTMLElement);
   const opener = must(search, '.opener', HTMLElement);
 

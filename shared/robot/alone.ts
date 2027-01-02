@@ -1,5 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
+export const room = { height: 9999, bottom: 9999 } as const;
+
 export type Box = {
   readonly x: number;
   readonly y: number;

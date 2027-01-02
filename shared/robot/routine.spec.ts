@@ -25,12 +25,14 @@ const gridOf = ({ isDone, etch }: Pick<Etching, 'isDone' | 'etch'>): Etching => 
   corner: () => ({ x: 0, y: 0 }),
   finish: () => undefined,
   clear: () => undefined,
+  isStarted: () => true,
   isDone,
   etch,
 });
 
 const sceneOf = (picked: Etching, handle?: Spot): Scene => ({
   view,
+  room: { height: 900, bottom: 900 },
   tool: 'laser',
   picked,
   handle,
@@ -108,6 +110,7 @@ const drawingAt = (place: () => DOMRect, done: () => void): Etching => {
     lines: [],
     box: place,
     corner: spot,
+    isStarted: () => share > 0,
     isDone: () => share >= 1,
     finish: () => draw(1),
     clear: () => undefined,

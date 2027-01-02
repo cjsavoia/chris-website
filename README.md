@@ -95,6 +95,17 @@ refuses an address that isn't `https` or that carries a tracking code, and a sum
 The drawing is `features/links/images/<name>.svg`: one path of straight lines, 400 by 300, with a title that
 says what it shows. The laser etches the lines in the order they come.
 
+### Add a website
+
+Add a row to `features/projects/content.sql`: its name, the name of its drawing, a one-sentence summary and its
+address. The page keeps the order of the rows. The drawing goes in `features/projects/images/` and follows the
+same rules as a link's. The tests read the rows, so they cover the new website without a change.
+
+### The cards
+
+Bookmarks and Projects are the same page with other rows. `shared/cards/` holds it: `cardsPage` in `view.ts` takes
+a name, a subtitle, a noun to count with, the cards and, if they have any, the topics.
+
 ### Change the contact card
 
 Edit `features/contact/details.ts`, which the page and the card share. The picture is `features/contact/headshot.jpg`:
@@ -218,7 +229,7 @@ US Census Bureau. `relief.webp` says how high the land is, and comes from
 ### The robot
 
 The arm is a Universal Robots UR10g-1750 with a Robotiq 2F-85 gripper, a laser or a pen. It brings, etches or
-writes a drawing, like a link's on Bookmarks or the name on the front page.
+writes a drawing, like a card's on Bookmarks or the name on the front page.
 
 The robot itself is in `robot/`. It knows nothing about the site, and a lint rule keeps it that way, so it can be
 used and tested on its own. It is built from parts, and a new arm, tool or rule is one more part:
@@ -270,7 +281,7 @@ const logic = [
   when(wrongTool, fetchTool),
   when(tapped, goToTap),
   when(drawingToBring, bringDrawing),
-  when(allDrawn, rest),
+  when(nothingToDraw, rest),
 ];
 ```
 
@@ -293,6 +304,7 @@ nothing but a program move the robot, and `program.spec.ts` needs a case for eve
 | `pace.ts`       | How fast each move goes, and how close is close enough                  |
 | `cell.ts`       | What the program knows about the robot and the page                     |
 | `routine.ts`    | Runs the program, one frame at a time                                   |
+| `room.ts`       | Decides which drawings the robot may start                              |
 | `scene.ts`      | Says what the robot is shown: the page, the tool and what to draw       |
 | `places.ts`     | Turns places on the page into targets for the robot                     |
 | `writing.ts`    | Writes the name on the front page                                       |
@@ -302,8 +314,12 @@ nothing but a program move the robot, and `program.spec.ts` needs a case for eve
 | `beam.ts`       | Steers the beam through the lens                                        |
 | `renderer.ts`   | Draws it all, as a scan made of points or a drawing made of edges       |
 
-In the list, the robot draws every link on the screen from top to bottom, except one that only peeks in at the bottom.
-A link that a visitor points at goes first. That is `next.ts`.
+The robot only starts a drawing that is fully on the screen, clear of the search bar and the bottom edge. That rule is
+in `room.ts`, and the program asks it before every drawing, so no page can skip it. `whole.spec.ts` checks it on every page
+with a list of drawings, so a new list is covered as soon as it exists.
+
+In the list, the robot draws the cards from top to bottom.
+A card that a visitor points at goes first. That is `next.ts`.
 
 When nothing is left to draw, the robot rests where the words and links stay clear and its tool is in view. It goes
 where a visitor taps, stays a second and returns to that place. `rest.spec.ts` checks this on every page with the
@@ -315,11 +331,11 @@ With the laser, the arm barely moves. The head hovers and its mirrors steer the 
 On its way, the robot can pass behind words. Its dots and lines fade out around them, and `words.spec.ts` checks
 that links keep the contrast that WCAG asks for.
 
-On Bookmarks, the settings can show the links as a grid instead of a list. It is the same markup, laid out
+The settings can show the cards as a grid instead of a list. It is the same markup, laid out
 by `grid.css`. The gripper brings each drawing on the screen to its tile, one by one, which is `delivery.ts`.
 The laser etches them row by row, which is `sweep.ts`. When nothing is waiting, both follow the scroll handle,
 unless the robot is too slow to get there in time. The topics fold into the settings once the page scrolls, and on a
-phone also when the settings open. "Export bookmarks" is in the settings too, and flies from there to the bottom of the
+phone also when the settings open. On Bookmarks, "Export bookmarks" is in the settings too, and flies from there to the bottom of the
 page when a visitor gets there, which is `pull.ts`.
 
 The page is a pane of glass and the robot stands behind it, so `camera.ts` can put a tool exactly on a link.
@@ -337,7 +353,7 @@ slides through the clamp on the forearm, so the loop at the wrist grows when the
 
 ### The settings
 
-Every page has them at the top right, and Bookmarks and the map have them in their search bars. `shared/settings/settings.ts` describes
+Every page has them at the top right, and a page with a search bar has them in there. `shared/settings/settings.ts` describes
 each one, in the order they appear. The first option is the usual one:
 
 ```ts

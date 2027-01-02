@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
+import { list } from '../../shared/cards/cards-page.ts';
 import { choose } from '../../shared/settings/choose.ts';
 import { expect, test } from '../../shared/test.ts';
-import { list } from './links-page.ts';
 
 const shown = (page: Page) =>
   page
@@ -50,6 +50,6 @@ test('a shared address opens with its settings, and they can be changed back', a
 test('an address with settings that do not exist opens the usual page', async ({ page }) => {
   await page.goto('/bookmarks?layout=pile&topic=nothing');
   expect(await shown(page)).toBe('dark list laser');
-  const all = await page.locator('.bookmarks li').count();
+  const all = await page.locator('.cards li').count();
   await expect(list(page)).toHaveCount(all);
 });
