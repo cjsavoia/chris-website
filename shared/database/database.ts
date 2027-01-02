@@ -2,14 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api';
 import { drizzle } from 'drizzle-orm/pglite';
-
-const describe = (cause: unknown): string => {
-  if (!(cause instanceof Error)) {
-    return String(cause);
-  }
-  const detail = 'detail' in cause ? ` ${String(cause.detail)}` : '';
-  return `${cause.message}.${detail}`;
-};
+import { addRows } from './rows.ts';
 
 const postgres = new PGlite();
 export const database = drizzle(postgres);
@@ -25,7 +18,5 @@ const statements = await generateMigration(
 );
 await postgres.exec(statements.join('\n'));
 for (const file of globSync('features/*/content.sql').sort()) {
-  await postgres.exec(readFileSync(file, 'utf8')).catch((cause: unknown) => {
-    throw new Error(`${file}: Postgres refused a row. ${describe(cause)}`, { cause });
-  });
+  await addRows(postgres, file, readFileSync(file, 'utf8'));
 }

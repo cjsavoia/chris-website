@@ -15,3 +15,6 @@ wherever the old name is still used.
 
 Every build starts from nothing and creates the tables as `tables.ts` describes them, so there are no migrations.
 A hosted Postgres would need them, and another driver in `shared/database/database.ts`.
+
+When a row breaks a rule, the build stops with the file, the line and what to fix. The sentence comes from the name of the
+rule, so a new rule in any `tables.ts` explains itself.
