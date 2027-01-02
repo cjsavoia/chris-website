@@ -49,13 +49,18 @@ const refused = [
   },
   {
     row: 'an organization without a year',
-    insert: sql`insert into organization (name, position) values ('A', 99)`,
+    insert: sql`insert into organization (name, position, drawing) values ('A', 99, 'a')`,
     because: 'organization_must_have_a_year',
   },
   {
     row: 'an organization left before it was joined',
-    insert: sql`insert into organization (name, position, joined, departed) values ('A', 99, 2020, 2010)`,
+    insert: sql`insert into organization (name, position, drawing, joined, departed) values ('A', 99, 'a', 2020, 2010)`,
     because: 'organization_must_join_before_leaving',
+  },
+  {
+    row: 'an organization whose drawing is not a file name',
+    insert: sql`insert into organization (name, position, drawing, joined) values ('A', 99, '../a.svg', 2020)`,
+    because: 'organization_drawing_must_be_a_file_name',
   },
   {
     row: 'a role without a year',

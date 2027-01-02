@@ -8,10 +8,12 @@ export const organization = pgTable(
     name: text().primaryKey(),
     position: smallint().notNull().unique(),
     link: text(),
+    drawing: text().notNull().unique(),
     joined: smallint(),
     departed: smallint(),
   },
-  ({ link, joined, departed }) => [
+  ({ link, drawing, joined, departed }) => [
+    check('organization_drawing_must_be_a_file_name', sql`${drawing} ~ '^[a-z0-9-]+$'`),
     check('organization_must_have_a_year', sql`num_nonnulls(${joined}, ${departed}) > 0`),
     check('organization_must_join_before_leaving', sql`${joined} <= ${departed}`),
     ...shareableLink('organization_link', link),

@@ -1,0 +1,121 @@
+.jobs,
+.scale {
+  --words: 26rem;
+}
+
+.belief {
+  max-width: 27rem;
+  margin: 1rem 0 0;
+  text-wrap: balance;
+}
+
+.jobs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs li {
+  display: grid;
+  grid-template-columns: minmax(0, var(--words)) 21rem;
+  gap: 4rem;
+  align-items: start;
+  padding-bottom: 4rem;
+}
+
+.jobs h2 {
+  margin: 1rem 0 0.75rem;
+  font-size: var(--link);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.jobs a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.scale,
+.job {
+  max-width: var(--words);
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 3rem 0 0;
+  color: var(--quiet);
+  font-size: var(--small);
+}
+
+.track {
+  display: block;
+  width: 100%;
+  height: 0.1875rem;
+  overflow: visible;
+  stroke: var(--line);
+  stroke-linecap: round;
+  transform: translateY(50%);
+}
+
+.track line + line {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.jobs dl {
+  margin: 0;
+}
+
+.years {
+  display: grid;
+  grid-template-columns: 5.25rem 1fr;
+  align-items: baseline;
+  margin-top: 0.25rem;
+}
+
+.jobs dt {
+  color: var(--quiet);
+  font-size: var(--small);
+}
+
+.jobs dd {
+  grid-column: 2;
+  margin: 0;
+}
+
+@media (width < 60rem) {
+  .jobs,
+  .scale {
+    --words: min(16.5rem, 100vw - 8.25rem);
+  }
+
+  .belief {
+    max-width: calc(100vw - 7.5rem);
+  }
+
+  .jobs li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: 3.5rem;
+  }
+
+  .job {
+    display: contents;
+  }
+
+  .jobs :is(.track, h2, dl) {
+    max-width: var(--words);
+  }
+
+  .jobs dl {
+    order: 1;
+    margin-top: 1rem;
+  }
+
+  .jobs .drawing {
+    width: 62%;
+    max-width: 22rem;
+  }
+}
