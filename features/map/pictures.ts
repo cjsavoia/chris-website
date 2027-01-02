@@ -3,9 +3,9 @@ import { createServer } from 'node:http';
 import { dirname, extname } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { type Browser, chromium } from '@playwright/test';
-import { groups } from './features/map/groups.ts';
-import { pictureOf } from './features/map/picture.ts';
-import { addressOf } from './features/map/words.ts';
+import { groups } from './groups.ts';
+import { pictureOf } from './picture.ts';
+import { addressOf } from './words.ts';
 
 const port = 8899;
 const site = `http://127.0.0.1:${port}`;

@@ -12,13 +12,12 @@
     "build": "node build.ts",
     "dev": "wrangler dev",
     "fix": "oxlint --fix && biome check --write",
-    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate 'dist/*.html' 'dist/map/*.html' && npm run typecheck && knip",
+    "lint": "npm run build && oxlint && biome check --error-on-warnings && html-validate 'dist/{*,!(downloads)/*}.html' && npm run typecheck && knip",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "playwright test",
     "test:breaks": "node breaks.ts",
     "check": "npm run lint && npm test",
-    "pictures": "npm run build && node pictures.ts",
-    "db:migrate": "drizzle-kit generate"
+    "pictures": "npm run build && node features/map/pictures.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

@@ -1,12 +1,7 @@
-import { globSync } from 'node:fs';
-import { basename } from 'node:path';
+import { mainPages } from './built.ts';
 import { expect, test } from './test.ts';
 
-const pages = globSync('pages/*.ts')
-  .map((file) => basename(file, '.ts'))
-  .map((name) => (name === 'index' ? '/' : `/${name}`));
-
-for (const path of pages) {
+for (const path of mainPages) {
   test(`quick taps on a button never zoom ${path}`, async ({ page }) => {
     await page.goto(path);
     const zoomed = await page
