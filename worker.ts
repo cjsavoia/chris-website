@@ -9,6 +9,7 @@ const securityHeaders = [
   'Referrer-Policy',
   'Strict-Transport-Security',
   'X-Content-Type-Options',
+  'X-Frame-Options',
 ];
 
 const goHome = (path: string, page: Response): Response => {
