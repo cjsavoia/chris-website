@@ -15,7 +15,7 @@ if (!first) {
 export const page: Page = {
   ...shared,
   title: 'Map · Chris Savoia',
-  description: 'A map of the places work and curiosity have taken Chris Savoia.',
+  description: 'A map of the places Chris Savoia tells friends about.',
   main: mapOf(first),
   menu: { name: 'Map', place: 4 },
   file: {

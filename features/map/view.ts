@@ -44,7 +44,7 @@ const card = html`
         </template>`;
 
 export const mapOf = (first: Group, group?: Group): Html => html`
-      <header class="top">${heading('Map', 'Places work and curiosity have taken me.')}${finder('Kinds', kinds, '', path)}
+      <header class="top">${heading('Map', 'Places I tell my friends about.')}${finder('Kinds', kinds, '', path)}
       </header>
       <div class="map">
         <div class="globe" hidden>
