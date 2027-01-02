@@ -39,12 +39,14 @@
 }
 
 @media (width < 60rem) {
+  .areas,
   [data-heading] button {
     scroll-margin-top: var(--least);
   }
 }
 
 @media (width >= 60rem) {
+  .areas,
   [data-heading] button {
     scroll-margin-top: calc(1.5rem + var(--bar));
   }

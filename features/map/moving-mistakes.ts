@@ -124,4 +124,10 @@ export const mistakes: readonly Mistake[] = [
     to: 'place',
     caughtBy: 'a town without places opens its card at once, and the arrow leads straight out',
   },
+  {
+    file: 'features/map/results.ts',
+    from: '.top < covered',
+    to: '.top < -9999',
+    caughtBy: 'a search from deep in the list starts at its first result, 390 wide',
+  },
 ];

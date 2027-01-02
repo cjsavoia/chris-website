@@ -51,3 +51,23 @@ test('on a phone, the globe reaches up behind the search bar', async ({ page }) 
   expect(top).toBeLessThan(search?.y ?? 0);
   expect(top).toBeGreaterThan(0);
 });
+
+for (const width of [390, 1280]) {
+  test(`a search from deep in the list starts at its first result, ${width} wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 664 });
+    await page.goto('/map');
+    await page.getByRole('button', { name: /^Europe/ }).click();
+    await page.evaluate(() => scrollTo(0, 900));
+    await page.getByRole('searchbox', { name: 'Search' }).fill('venice');
+    const first = page.locator('.areas > [data-area]:not([hidden]) h2').first();
+    await expect(first).toBeInViewport({ ratio: 1 });
+    const isCovered = await first.evaluate((name) => {
+      const { x, y, width: wide, height } = name.getBoundingClientRect();
+      const top = document.elementFromPoint(x + wide / 2, y + height / 2);
+      return !name.closest('li')?.contains(top);
+    });
+    expect(isCovered).toBe(false);
+  });
+}

@@ -37,6 +37,13 @@ export const showResults = (
   }
 };
 
+export const showFirstResult = (): void => {
+  const covered = Number.parseFloat(getComputedStyle(list).scrollMarginTop);
+  if (list.getBoundingClientRect().top < covered) {
+    list.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+};
+
 export const markLeft = ({ areas, countries }: Listing, left: Choice | undefined): void => {
   for (const { item } of [...areas, ...countries]) {
     item.toggleAttribute('data-from', item === left?.item);

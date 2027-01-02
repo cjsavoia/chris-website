@@ -8,7 +8,7 @@ import { firstIn, type Place, showMatches } from './listing.ts';
 import { now } from './now.ts';
 import { input, list, listing, memory, path, search, showPills } from './parts.ts';
 import { card, pick } from './picking.ts';
-import { markLeft, showResults } from './results.ts';
+import { markLeft, showFirstResult, showResults } from './results.ts';
 import { showSteps } from './steps.ts';
 import {
   everywhere,
@@ -95,6 +95,9 @@ const find = (next: Wanted) => {
     visit(everywhere);
   }
   refresh(wasSearch || isSearch());
+  if (isSearch()) {
+    showFirstResult();
+  }
   if (wasSearch && !(now.choice || isSearch())) {
     memory.comeBack(everywhere);
   }
