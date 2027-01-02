@@ -79,13 +79,12 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     standing = standTowers(now, towers(), { reach: reach(), arrived });
     const names = readingOrder(now, standing, subject.labels, arrived);
     const most = now.zoom > closeUpFrom ? names.length : Math.round(width / pixelsPerName);
-    const dots = standing.map(({ tip }) => tip);
     written = placeNames(pen, names, {
       width,
       height,
       most,
       taken: [...boxesOf(canvas, subject.floating()), ...markerOf(standing)],
-      dots,
+      dots: standing.map(({ tip }) => tip),
     });
     drawPlaces(pen, standing, written, inks);
     canvas.toggleAttribute('data-still', wasSettled && !isMoving);
@@ -102,13 +101,16 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
     canvas.removeAttribute('data-still');
     requestAnimationFrame((now) => {
       isWaiting = false;
-      traveler.advance(now);
-      isMoving = shift.advance(now) || traveler.isFlying();
-      paint();
-      if (isMoving) {
-        repaint();
-      }
+      advance(now);
     });
+  };
+  const advance = (now: number) => {
+    traveler.advance(now);
+    isMoving = shift.advance(now) || traveler.isFlying();
+    paint();
+    if (isMoving) {
+      repaint();
+    }
   };
 
   const flyTo = (next: Stop) => {
@@ -160,8 +162,7 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
       canvas.width = Math.round(width * sharpness);
       canvas.height = Math.round(height * sharpness);
       if (width > 0) {
-        paint();
-        repaint();
+        advance(performance.now());
       }
     },
     show: (places, isWide = false) => {
@@ -170,9 +171,8 @@ export const createGlobe = <Target>(subject: Subject<Target>): Globe => {
         flyTo(home);
         return;
       }
-      const size = { width: canvas.clientWidth, height: canvas.clientHeight };
-      const view = { ...frame(), ...size, above: above() };
-      const { center, radius } = stopOver(places, isWide, view);
+      const view = { ...frame(), width: canvas.clientWidth, height: canvas.clientHeight };
+      const { center, radius } = stopOver(places, isWide, { ...view, above: above() });
       cityRadius = isWide ? 0 : radius;
       outFrom = Math.min(wholeEarth, radius / 2);
       flyTo({ center, radius });

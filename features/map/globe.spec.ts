@@ -80,19 +80,23 @@ test('on a phone, a picked place is between the search and its card', async ({ p
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(globe(page)).toHaveAttribute('data-still');
   const marker = await page.locator('.globe canvas').evaluate((canvas) => {
+    const { width, height } = canvas as HTMLCanvasElement;
     const pen = (canvas as HTMLCanvasElement).getContext('2d');
-    const { width, height, top } = canvas.getBoundingClientRect();
     const { data } = pen?.getImageData(0, 0, width, height) ?? { data: [] };
-    const rows = Array.from(
-      { length: Math.floor(height) },
-      (_, row) =>
-        Array.from({ length: 80 }, (__, step) => {
-          const at = (row * Math.floor(width) + Math.floor(width / 2) - 40 + step) * 4;
-          const [red = 0, green = 0, blue = 255] = data.slice(at, at + 3);
-          return red > 215 && green > 160 && blue < 90;
-        }).filter(Boolean).length > 15,
-    );
-    return { first: top + rows.indexOf(true), last: top + rows.lastIndexOf(true) };
+    const { top, width: wide } = canvas.getBoundingClientRect();
+    const sharpness = width / wide;
+    const rows = Array.from({ length: height }, (_, row) => {
+      const amber = Array.from({ length: 80 * sharpness }, (__, step) => {
+        const at = (row * width + Math.floor(width / 2 - 40 * sharpness) + step) * 4;
+        const [red = 0, green = 0, blue = 255] = data.slice(at, at + 3);
+        return red > 215 && green > 160 && blue < 90;
+      });
+      return amber.filter(Boolean).length > 15 * sharpness;
+    });
+    return {
+      first: top + rows.indexOf(true) / sharpness,
+      last: top + rows.lastIndexOf(true) / sharpness,
+    };
   });
   const bar = await page.locator('.words').boundingBox();
   expect(marker.first).toBeGreaterThan((bar?.y ?? 999) + (bar?.height ?? 0));
