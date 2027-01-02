@@ -40,6 +40,9 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "$esbuild"
+    },
+    "miniflare": {
+      "ws": "8.23.4"
     }
   }
 }
