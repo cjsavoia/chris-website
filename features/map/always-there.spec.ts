@@ -6,6 +6,8 @@ import { onSphere, type Position } from './globe/sphere.ts';
 import { standTowers, type Tower } from './globe/towers.ts';
 import { parts } from './tables.ts';
 
+test.use({ isDrawn: true });
+
 const frame = { width: 390, height: 360, isPhone: true };
 const all = { reach: Number.POSITIVE_INFINITY, arrived: 1 };
 const smallestDot = 3;

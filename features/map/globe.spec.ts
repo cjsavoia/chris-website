@@ -69,53 +69,58 @@ test('on a phone, a link to a place shows its card over the globe', async ({ pag
   await expect(globe(page)).toBeInViewport({ ratio: 0.5 });
 });
 
-test('on a phone, a picked place is between the search and its card', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
-  const streets = page.waitForResponse(/images\/streets\/near\/.+\.bin/);
-  await page.goto('/map/providence');
-  expect((await streets).ok()).toBe(true);
-  await page.getByRole('link', { name: 'The Hot Club' }).click();
-  const card = page.locator('[data-picked]');
-  await expect(card).toBeInViewport({ ratio: 1 });
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await expect(globe(page)).toHaveAttribute('data-still');
-  const marker = await page.locator('.globe canvas').evaluate((canvas) => {
-    const { width, height } = canvas as HTMLCanvasElement;
-    const pen = (canvas as HTMLCanvasElement).getContext('2d');
-    const { data } = pen?.getImageData(0, 0, width, height) ?? { data: [] };
-    const { top, width: wide } = canvas.getBoundingClientRect();
-    const sharpness = width / wide;
-    const rows = Array.from({ length: height }, (_, row) => {
-      const amber = Array.from({ length: 80 * sharpness }, (__, step) => {
-        const at = (row * width + Math.floor(width / 2 - 40 * sharpness) + step) * 4;
-        const [red = 0, green = 0, blue = 255] = data.slice(at, at + 3);
-        return red > 215 && green > 160 && blue < 90;
-      });
-      return amber.filter(Boolean).length > 15 * sharpness;
-    });
-    return {
-      first: top + rows.indexOf(true) / sharpness,
-      last: top + rows.lastIndexOf(true) / sharpness,
-    };
-  });
-  const bar = await page.locator('.words').boundingBox();
-  expect(marker.first).toBeGreaterThan((bar?.y ?? 999) + (bar?.height ?? 0));
-  expect(marker.last + clear).toBeLessThan((await card.boundingBox())?.y ?? 0);
-  const middle = ((bar?.y ?? 0) + (bar?.height ?? 0) + ((await card.boundingBox())?.y ?? 0)) / 2;
-  expect(Math.abs((marker.first + marker.last) / 2 - middle)).toBeLessThan(clear / 2);
-});
+test.describe(() => {
+  test.use({ isDrawn: true });
 
-test('a city that stands still looks the same when it is drawn again', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/map/boston');
-  const look = async () => {
+  test('on a phone, a picked place is between the search and its card', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const streets = page.waitForResponse(/images\/streets\/near\/.+\.bin/);
+    await page.goto('/map/providence');
+    expect((await streets).ok()).toBe(true);
+    await page.getByRole('link', { name: 'The Hot Club' }).click();
+    const card = page.locator('[data-picked]');
+    await expect(card).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     await expect(globe(page)).toHaveAttribute('data-still');
-    return globe(page).evaluate((map: HTMLCanvasElement) => map.toDataURL());
-  };
-  const first = await look();
-  await page.setViewportSize({ width: 391, height: 664 });
-  await expect(globe(page)).toHaveJSProperty('clientWidth', 391);
-  await page.setViewportSize({ width: 390, height: 664 });
-  await expect(globe(page)).toHaveJSProperty('clientWidth', 390);
-  expect((await look()) === first, 'nothing was left over').toBe(true);
+    const marker = await page.locator('.globe canvas').evaluate((canvas) => {
+      const { width, height } = canvas as HTMLCanvasElement;
+      const pen = (canvas as HTMLCanvasElement).getContext('2d');
+      const { data } = pen?.getImageData(0, 0, width, height) ?? { data: [] };
+      const { top, width: wide } = canvas.getBoundingClientRect();
+      const sharpness = width / wide;
+      const rows = Array.from({ length: height }, (_, row) => {
+        const amber = Array.from({ length: 80 * sharpness }, (__, step) => {
+          const at = (row * width + Math.floor(width / 2 - 40 * sharpness) + step) * 4;
+          const [red = 0, green = 0, blue = 255] = data.slice(at, at + 3);
+          return red > 215 && green > 160 && blue < 90;
+        });
+        return amber.filter(Boolean).length > 15 * sharpness;
+      });
+      return {
+        first: top + rows.indexOf(true) / sharpness,
+        last: top + rows.lastIndexOf(true) / sharpness,
+      };
+    });
+    const bar = await page.locator('.words').boundingBox();
+    expect(marker.first).toBeGreaterThan((bar?.y ?? 999) + (bar?.height ?? 0));
+    expect(marker.last + clear).toBeLessThan((await card.boundingBox())?.y ?? 0);
+    const middle = ((bar?.y ?? 0) + (bar?.height ?? 0) + ((await card.boundingBox())?.y ?? 0)) / 2;
+    expect(Math.abs((marker.first + marker.last) / 2 - middle)).toBeLessThan(clear / 2);
+  });
+
+  test('a city that stands still looks the same when it is drawn again', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto('/map/boston');
+    const look = async () => {
+      await expect(globe(page)).toHaveAttribute('data-still');
+      return globe(page).evaluate((map: HTMLCanvasElement) => map.toDataURL());
+    };
+    const sharpness = await page.evaluate(() => devicePixelRatio);
+    const first = await look();
+    for (const width of [391, 390]) {
+      await page.setViewportSize({ width, height: 664 });
+      await expect(globe(page)).toHaveJSProperty('width', width * sharpness);
+    }
+    await expect.poll(async () => (await look()) === first, 'nothing was left over').toBe(true);
+  });
 });

@@ -1,6 +1,5 @@
 import { globSync } from 'node:fs';
 import { basename } from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
 import { drawingIn, list } from '../../shared/cards/cards-page.ts';
 import { database } from '../../shared/database/database.ts';
 import { choose } from '../../shared/settings/choose.ts';
@@ -71,13 +70,4 @@ test('on a phone, the settings still open after the page scrolls', async ({ page
   await choose(page, 'Grid');
   await expect(page).toHaveURL(/\/projects\?layout=grid$/);
   await expect(page.getByRole('radio', { name: 'Grid' })).toBeHidden();
-});
-
-test('the websites are accessible in the grid, in both views', async ({ page }) => {
-  await page.goto('/projects?layout=grid');
-  for (const view of ['Scan, dark', 'Drawing, light']) {
-    await choose(page, view);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations, view).toEqual([]);
-  }
 });

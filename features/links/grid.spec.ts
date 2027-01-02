@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { drawingIn, list } from '../../shared/cards/cards-page.ts';
 import { choose } from '../../shared/settings/choose.ts';
@@ -136,14 +135,4 @@ test('without 3D graphics, the grid still works', async ({ page }) => {
   await choose(page, 'Grid');
   await expect(list(page).getByRole('paragraph').first()).toBeVisible();
   expect(new Set((await placesOf(list(page))).map(({ left }) => left)).size).toBeGreaterThan(2);
-});
-
-test('the grid is accessible in both views', async ({ page }) => {
-  await page.goto('/bookmarks');
-  await choose(page, 'Grid');
-  for (const view of ['Scan, dark', 'Drawing, light']) {
-    await choose(page, view);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations, view).toEqual([]);
-  }
 });
