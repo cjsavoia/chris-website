@@ -8,7 +8,8 @@
   "plugins": [
     "./lint/named-colors.grit",
     "./lint/named-text.grit",
-    "./lint/hover-that-hovers.grit"
+    "./lint/hover-that-hovers.grit",
+    "./lint/resize-a-frame-later.grit"
   ],
   "linter": {
     "rules": {
@@ -101,8 +102,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../**", "!../../shared/**", "!../../settings/**"],
-                    "message": "A feature may import only from its own folder, shared/ and settings/. Move what two features need into shared/."
+                    "group": ["../**", "!../../shared/**", "!../../settings/**", "!../../robot/**"],
+                    "message": "A feature may import only from its own folder, shared/, settings/ and robot/. Move what two features need into shared/."
                   }
                 ]
               }
@@ -121,8 +122,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../../**", "!../../../shared/**", "!../../../settings/**"],
-                    "message": "A feature may import only from its own folder, shared/ and settings/. Move what two features need into shared/."
+                    "group": [
+                      "../../**",
+                      "!../../../shared/**",
+                      "!../../../settings/**",
+                      "!../../../robot/**"
+                    ],
+                    "message": "A feature may import only from its own folder, shared/, settings/ and robot/. Move what two features need into shared/."
                   }
                 ]
               }

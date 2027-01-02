@@ -1,0 +1,53 @@
+.places {
+  grid-row: 1;
+  grid-column: 1;
+  min-height: 60svh;
+}
+
+.places h2 {
+  margin: 0;
+  font-size: var(--link);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.chosen:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.chosen > div {
+  display: contents;
+}
+
+.chosen p {
+  margin: 0;
+}
+
+.places :is(small, p),
+.credit {
+  color: var(--quiet);
+}
+
+:is(.chosen, .card) .action {
+  gap: 0.5rem;
+  justify-content: center;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.chosen .action[hidden] {
+  display: none;
+}
+
+@media (width < 60rem) {
+  .places {
+    grid-row: 2;
+  }
+}

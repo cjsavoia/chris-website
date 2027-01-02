@@ -1,0 +1,201 @@
+@property --above {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --tall {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.chosen h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.slot {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width < 60rem) {
+  body:has(.map) {
+    --title: calc(4rem + var(--headline));
+    --full: 64svh;
+    --least: 42svh;
+  }
+
+  body:has(.chosen:not([hidden])) {
+    --title: 0.75rem;
+  }
+
+  body:has(.map)::before {
+    display: none;
+  }
+
+  main:has(.map) {
+    position: relative;
+    padding-top: 0;
+  }
+
+  body:has(.map) .beside {
+    z-index: 5;
+  }
+
+  .top:has([data-compact]) > :is(h1, p) {
+    position: absolute;
+    top: 1.25rem;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .top:has([data-compact]) > h1 a {
+    pointer-events: auto;
+  }
+
+  .top:has([data-compact]) > p {
+    top: calc(1.25rem + var(--headline));
+  }
+
+  body:has(.chosen:not([hidden])) .top > :is(h1, p) {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .find[data-compact]:not([hidden]) {
+    top: 0.75rem;
+    z-index: 4;
+    margin: var(--title) -1.25rem 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  .find[data-compact] > * {
+    pointer-events: auto;
+  }
+
+  .find[data-compact] .words input {
+    background: var(--page);
+  }
+
+  body:has(.chosen:not([hidden])) .find[data-compact] {
+    padding-right: calc(1.75rem + var(--bar));
+  }
+
+  body:has(.chosen:not([hidden])) .beside {
+    position: sticky;
+    top: 0;
+    align-items: start;
+    height: calc(1.25rem + var(--bar));
+    margin-bottom: calc(-1.25rem - var(--bar));
+    padding-top: 1.25rem;
+  }
+
+  .map {
+    --above: calc(var(--title) + 1rem + var(--bar));
+    --tall: var(--full);
+
+    margin-top: calc(-1 * var(--above));
+    transition: --tall var(--swap) cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .map:has(.slot > *) {
+    --tall: 52svh;
+  }
+
+  .map:has([data-shows="found"]) {
+    --tall: var(--least);
+  }
+
+  .globe:not([hidden]) {
+    position: sticky;
+    top: calc(var(--least) - var(--tall));
+    z-index: 2;
+    grid-column: 1;
+    width: 100vw;
+    margin-top: 0;
+    height: var(--tall);
+    margin-left: -1.25rem;
+    overflow: clip;
+  }
+
+  .globe[data-pinned] {
+    background: var(--page);
+  }
+
+  .globe::before,
+  .globe::after {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 2.5rem;
+    background: linear-gradient(transparent, var(--page));
+    pointer-events: none;
+    content: "";
+  }
+
+  .globe::before {
+    inset: 0 0 auto;
+    height: var(--above);
+    background: linear-gradient(var(--page) 55%, transparent);
+    opacity: 0;
+    transition: opacity var(--swap);
+  }
+
+  body:not(:has(.arm:not([hidden])), :has(.chosen:not([hidden])))
+    .globe:not([data-pinned])::before {
+    opacity: 1;
+  }
+
+  .globe canvas {
+    height: var(--full);
+    mask-image: none;
+    transform: translateY(
+      calc((var(--tall) - var(--full) + min(var(--scrolled, 0px), var(--tall) - var(--least))) / 2)
+    );
+  }
+
+  .globe .bar {
+    right: 1.25rem;
+    bottom: 1rem;
+    z-index: 1;
+    background: var(--page);
+  }
+
+  .places {
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+    background: var(--page);
+  }
+}
+
+@media (width < 60rem) and (height < 30rem) {
+  body:has(.map) {
+    --full: 90svh;
+    --least: 90svh;
+  }
+
+  .map,
+  .map:has(.slot > *) {
+    --tall: var(--full);
+  }
+
+  .globe:not([hidden]) {
+    position: relative;
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map {
+    transition: none;
+  }
+}

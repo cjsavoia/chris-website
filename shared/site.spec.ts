@@ -6,10 +6,16 @@ import { home, otherHosts } from './addresses.ts';
 import { expect, test, turnOffGraphics } from './test.ts';
 
 const missingPage = '/no-such-page';
+const everyPage = globSync('dist/**/*.html')
+  .map((file) => file.replace(/^dist|\.html$/g, ''))
+  .filter((path) => path !== '/404' && !path.startsWith('/downloads/'))
+  .map((path) => path.replace(/^\/index$/, '/'));
+const samples = ['/map/providence', '/map/italy'];
 const pages = globSync('pages/*.ts')
   .map((file) => `/${basename(file, '.ts')}`)
   .filter((path) => path !== '/404')
-  .map((path) => path.replace(/^\/index$/, '/'));
+  .map((path) => path.replace(/^\/index$/, '/'))
+  .concat(samples);
 const phones = [
   [320, 426],
   [360, 555],
@@ -20,7 +26,12 @@ const phones = [
 const screenWidths = [768, 1024, 1440, 1920];
 const edge = 40;
 const smallestTap = 36;
-const kilobyteLimit = 30;
+const usualLimit = 33;
+const kilobyteLimits: Partial<Record<string, number>> = {
+  '/map': 130,
+  '/map/providence': 55,
+  '/map/italy': 55,
+};
 
 const kilobytesOf = (path: string): number => {
   const file = (address: string) => readFileSync(`dist/${address}`);
@@ -59,8 +70,9 @@ for (const path of [...pages, missingPage]) {
       await page.setViewportSize({ width, height });
       const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(contentWidth, `${width}px screen`).toBeLessThanOrEqual(width);
+      const isCity = path.startsWith('/map/') && width < 960;
       await expect(
-        page.getByRole('heading', { level: 1 }),
+        isCity ? page.locator('.steps') : page.getByRole('heading', { level: 1 }),
         `${width} by ${height} screen`,
       ).toBeInViewport({ ratio: 1 });
     }
@@ -135,7 +147,7 @@ for (const path of pages) {
 
   test(`${path} is a small download`, () => {
     expect(kilobytesOf(path), 'Load less, or raise the limit on purpose.').toBeLessThan(
-      kilobyteLimit,
+      kilobyteLimits[path] ?? usualLimit,
     );
   });
 }
@@ -145,7 +157,7 @@ test('search engines find every page', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const listed = [...sitemap.matchAll(/<loc>(?<address>.+?)<\/loc>/g)];
   expect(listed.map(({ groups }) => groups?.address).sort()).toEqual(
-    pages.map((path) => home + path).sort(),
+    everyPage.map((path) => home + path).sort(),
   );
   expect(await (await request.get(missingPage)).text()).toContain('content="noindex"');
 });

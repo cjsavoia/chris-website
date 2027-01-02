@@ -149,3 +149,13 @@ test('the robot’s makers get their copyright lines and terms, one tap away', a
     expect(await (await request.get(terms ?? '')).text()).toContain(words);
   }
 });
+
+test('summaries and website names are quieter than titles', async ({ page }) => {
+  await page.goto('/bookmarks');
+  const first = page.locator('.bookmarks > li').first();
+  const colorOf = (selector: string) =>
+    first.locator(selector).evaluate((element) => getComputedStyle(element).color);
+  const title = await colorOf('a');
+  expect(await colorOf('p')).not.toBe(title);
+  expect(await colorOf('.site')).not.toBe(title);
+});

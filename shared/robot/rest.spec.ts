@@ -108,7 +108,7 @@ for (const path of paths) {
   test(`${path} keeps its words clear of the gripper, also after a tap`, async ({ page }) => {
     const rest = await visit(page, path, 'gripper');
     await allowMotion(page);
-    await page.mouse.click(12, 300);
+    await page.mouse.click(12, 12);
     const after = await expectToRestInTheClear(page, 'after a tap');
     const [from, to] = [rest, after].map((spot) => spot.split(' ').map(Number));
     const away = Math.hypot(...(from ?? []).map((place, axis) => place - (to?.[axis] ?? 0)));

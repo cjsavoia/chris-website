@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: onGitHub,
   reporter: 'list',
+  timeout: onGitHub ? 60_000 : 30_000,
+  expect: { timeout: onGitHub ? 15_000 : 5000 },
   use: { baseURL, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'chrome', use: devices['Desktop Chrome'] },

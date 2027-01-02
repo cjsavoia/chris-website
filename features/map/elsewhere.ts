@@ -1,0 +1,18 @@
+export const elsewhere: readonly string[] = [
+  'Allagash Brewing Company',
+  'Burren National Park',
+  'DC Oakes Brewhouse And Eatery',
+  'Dorothea Dix Park',
+  'Drive Shack',
+  'Hazel Mountain Chocolate',
+  'Hirebotics',
+  'Las Vegas Convention Center',
+  'Las Vegas Marriott',
+  'Masa Hibachi Steakhouse & Sushi',
+  'Meseta del Pinal',
+  'Osteria',
+  'Rally5 Crafted Eats & Bar',
+  'The Oasis On Lake Travis',
+  'Universal Robots',
+  'Vereda al Copete de las Águilas',
+];

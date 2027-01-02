@@ -22,6 +22,7 @@
     "mistakes.ts",
     "build.ts",
     "drizzle.config.ts",
+    "pictures.ts",
     "playwright.config.ts",
     "features",
     "lint",

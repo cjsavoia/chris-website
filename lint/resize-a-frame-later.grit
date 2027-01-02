@@ -1,0 +1,6 @@
+language js
+
+`new ResizeObserver($react)` as $observer where {
+  $react <: not `() => requestAnimationFrame($_)`,
+  register_diagnostic(span=$observer, message="Safari can report an error when a page changes during a resize. Wait a frame: new ResizeObserver(() => requestAnimationFrame(react)).")
+}

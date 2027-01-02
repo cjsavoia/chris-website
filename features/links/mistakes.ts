@@ -2,6 +2,12 @@ import type { Mistake } from '../../shared/mistake.ts';
 
 export const mistakes: readonly Mistake[] = [
   {
+    file: 'features/links/style.css',
+    from: '.bookmarks :is(p, small) {',
+    to: '.bookmarks em {',
+    caughtBy: 'summaries and website names are quieter than titles',
+  },
+  {
     file: 'features/links/browser.ts',
     from: "item.addEventListener('pointerenter'",
     to: "item.addEventListener('click'",
@@ -14,31 +20,31 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'a visitor narrows the links by word and topic',
   },
   {
-    file: 'features/links/typing.ts',
+    file: 'shared/find/typing.ts',
     from: 'ctrlKey || metaKey || altKey',
     to: 'altKey',
     caughtBy: 'shortcuts and Space keep their own meaning',
   },
   {
-    file: 'features/links/find.css',
+    file: 'shared/find/find.css',
     from: 'position: sticky;',
     to: 'position: static;',
     caughtBy: 'on a phone, the search stays at the top',
   },
   {
-    file: 'features/links/find.css',
+    file: 'shared/find/topics.css',
     from: ':not([aria-pressed="true"]):hover',
     to: ':hover',
     caughtBy: 'a chosen topic stays readable under the mouse',
   },
   {
-    file: 'features/links/sideways.ts',
+    file: 'shared/find/sideways.ts',
     from: 'Math.min(Math.max(wanted, 0), furthest())',
     to: 'wanted',
     caughtBy: 'the topics never slide past either end',
   },
   {
-    file: 'features/links/fold.css',
+    file: 'shared/find/fold.css',
     from: 'margin-bottom: calc(1.25rem + var(--bar));',
     to: 'margin-bottom: 0;',
     caughtBy: 'on a phone, the topics fold into the settings while the page scrolls',
@@ -86,15 +92,15 @@ export const mistakes: readonly Mistake[] = [
     caughtBy: 'on a computer, the robot draws every link on the screen',
   },
   {
-    file: 'features/links/fold.ts',
+    file: 'shared/find/fold.ts',
     from: 'isScrolled || (isOpen() && small.matches)',
     to: 'isScrolled',
     caughtBy: 'on a phone, the topics grow into the settings and back',
   },
   {
-    file: 'features/links/fold.css',
-    from: '.topics.zapping {',
-    to: '.zapping {',
+    file: 'shared/find/fold.css',
+    from: '.topics.zapping {\n  position: absolute;',
+    to: '.topics.zapping {',
     caughtBy: 'the topics fly into the settings button as the page scrolls',
   },
 ];

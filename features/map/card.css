@@ -1,0 +1,125 @@
+:is(.areas ul, .slot) [data-picked]:not([hidden]) {
+  position: relative;
+  display: block;
+  margin: 0.5rem 0 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--page);
+}
+
+[data-picked] > a {
+  display: block;
+  padding-right: 2rem;
+  font-size: var(--link);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+[data-picked] > .where {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--small);
+  text-wrap: balance;
+}
+
+[data-picked] .about {
+  display: inline;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin-block: -0.625rem -0.875rem;
+  padding: 0 1rem 0 0;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--small);
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+.copy svg {
+  flex: none;
+}
+
+.copy[data-done] path {
+  d: path("m1 7 4 4 8-8");
+}
+
+:is(.areas ul, .slot) [data-picked] > small {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-size: var(--body);
+}
+
+:is(.areas, .slot) [data-picked] p {
+  margin-bottom: 0;
+  margin-top: 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--quiet);
+  color: var(--quiet);
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.card .action {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  padding-inline: 0.5rem;
+}
+
+.card a.action {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
+}
+
+.card .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+@media (width < 60rem) {
+  .slot [data-picked]::before {
+    position: absolute;
+    top: 0.375rem;
+    left: calc(50% - 1.125rem);
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background: var(--line);
+    content: "";
+  }
+
+  .slot [data-picked] > a {
+    font-size: var(--part);
+    text-decoration: none;
+  }
+
+  .slot .card {
+    margin-top: 0.75rem;
+  }
+}
