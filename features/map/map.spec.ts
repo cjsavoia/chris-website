@@ -2,11 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test, turnOffGraphics } from '../../shared/test.ts';
 
 const item = (page: Page, name: string) =>
-  page
-    .locator('.areas > li')
-    .filter({
-      has: page.getByRole('heading', { name, level: 2, exact: true, includeHidden: true }),
-    });
+  page.locator('.areas > li').filter({
+    has: page.getByRole('heading', { name, level: 2, exact: true, includeHidden: true }),
+  });
 const placesIn = (page: Page, name: string) => item(page, name).locator('ul').getByRole('link');
 const chosen = (page: Page) => page.locator('.chosen');
 const search = (page: Page) => page.getByRole('searchbox', { name: 'Search' });

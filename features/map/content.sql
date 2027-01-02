@@ -688,7 +688,7 @@ insert into place (area, name, kind, latitude, longitude, neighborhood, town, cu
   ('Providence', 'Ogie’s Trailer Park', 'Food', 41.81713, -71.42751, 'West End', null, 'American', 'Hipster trailer park eclectic bar with great music and cocktails, and cheap beer!', false),
   ('Providence', 'Los Andes', 'Food', 41.83317, -71.43734, 'Mount Pleasant', null, 'Peruvian', 'Best Peruvian food I’ve ever had', false),
   ('Providence', 'Julian’s', 'Food', 41.81997, -71.42827, 'Federal Hill', null, 'Breakfast and brunch', 'Top spot for brunch', false),
-  ('Providence', 'Bucktown', 'Food', 41.81883, -71.42577, 'Federal Hill', null, 'Seafood', 'Glutinous and delicious fried chicken', false),
+  ('Providence', 'Bucktown', 'Food', 41.81883, -71.42577, 'Federal Hill', null, 'Seafood', 'Glutinous and delicious fried chicken', true),
   ('Providence', 'Venda Ravioli', 'Food', 41.82382, -71.42691, 'Federal Hill', null, 'Italian', 'Classic, must check out Italian bodega for great over the counter foods. Ask for the fresh ravioli to take home!', false),
   ('Providence', 'NAMI', 'Food', 41.82329, -71.42474, 'Federal Hill', null, 'Sushi', 'Good sushi', false),
   ('Providence', 'White Electric Coffee', 'Food', 41.81848, -71.41995, 'West End', null, 'Cafe', 'Great bagels', false),
